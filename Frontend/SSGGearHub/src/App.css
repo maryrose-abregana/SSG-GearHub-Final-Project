@@ -1,0 +1,373 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #202020;
+    color: #172033;
+}
+
+button,
+input {
+    font-family: inherit;
+}
+
+.App {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+}
+
+/* PHONE SCREEN */
+
+.phone-screen {
+    width: 100%;
+    max-width: 360px;
+    min-height: 844px;
+    background: #f8f9fb;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    padding: 15px;
+}
+
+.landing-screen {
+    background: #ffffff;
+    min-height: 675px;
+}
+
+/* STATUS BAR */
+
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 3px 5px;
+    margin-bottom: 30px;
+}
+
+/* BRAND LOGO */
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 25px auto 35px;
+}
+
+.gearhub-logo {
+    width: 200px;
+    height: auto;
+    display: block;
+}
+
+.brand-icon {
+    width: 100px;
+    height: 100px;
+    border: 3px solid #bd1e1e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 43px;
+    background: #ffffff;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+}
+
+.brand-text h2 {
+    font-size: 25px;
+    color: #343a40;
+    line-height: 1.1;
+}
+
+.brand-text h2 span {
+    color: #bd1e1e;
+}
+
+.brand-text small {
+    font-size: 7px;
+    color: #343a40;
+    line-height: 1.4;
+}
+
+/* LANDING PAGE */
+
+.landing-content {
+    padding: 5px 3px;
+}
+
+.landing-content h1 {
+    font-size: 35px;
+    line-height: 1.25;
+    margin-bottom: 5px;
+}
+
+.landing-content h1 span {
+    display: block;
+    color: #bd1e1e;
+}
+
+.subtitle {
+    color: #778091;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.landing-content .brand-logo {
+    margin-top: 28px;
+    margin-bottom: 30px;
+}
+
+.landing-heading {
+    font-size: 21px;
+    line-height: 1.2;
+    margin-bottom: 8px;
+}
+
+.landing-button {
+    margin-top: 18px;
+}
+
+.primary-button {
+    width: 100%;
+    padding: 13px;
+    background: #bd1e1e;
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.primary-button:hover {
+    background: #a51616;
+}
+
+.switch-text {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 16px;
+    color: #172033;
+}
+
+.switch-text span {
+    color: #bd1e1e;
+    cursor: pointer;
+}
+
+/* LOGIN PAGE */
+
+.auth-content {
+    padding: 0 0 20px;
+}
+
+.auth-logo {
+    margin-top: 25px;
+    margin-bottom: 40px;
+}
+
+.auth-heading {
+    text-align: center;
+    font-size: 20px;
+    margin-bottom: 55px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.form-group label {
+    font-size: 11px;
+    font-weight: bold;
+    color: #172033;
+    text-align: left;
+}
+
+.form-group label span {
+    color: #bd1e1e;
+}
+
+.form-group input {
+    width: 100%;
+    height: 45px;
+    padding: 0 12px;
+    border: 1px solid #e0e3e8;
+    border-radius: 10px;
+    background: #ffffff;
+    outline: none;
+    font-size: 12px;
+}
+
+.form-group input:focus {
+    border-color: #bd1e1e;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.input-wrapper input {
+    padding-right: 55px;
+}
+
+.input-icon {
+    position: absolute;
+    left: 13px;
+    z-index: 1;
+    color: #778091;
+    font-size: 17px;
+}
+
+.input-wrapper:has(.input-icon) input {
+    padding-left: 38px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    border: none;
+    background: transparent;
+    color: #778091;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.forgot-password {
+    text-align: right;
+    font-size: 11px;
+    cursor: pointer;
+    margin-top: -3px;
+    margin-bottom: 18px;
+}
+
+.back-button {
+    display: block;
+    margin: 20px auto 0;
+    border: none;
+    background: none;
+    color: #778091;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* SIGNUP PAGE */
+
+.signup-screen {
+    max-width: 300px;
+    padding: 12px 18px;
+    min-height: 650px;
+}
+
+.signup-screen .status-bar {
+    margin-bottom: 12px;
+}
+
+.signup-logo {
+    margin: 8px auto 22px;
+    gap: 8px;
+}
+
+.signup-logo .brand-icon {
+    width: 80px;
+    height: 80px;
+    font-size: 34px;
+}
+
+.signup-logo .brand-text h2 {
+    font-size: 19px;
+}
+
+.signup-heading {
+    text-align: center;
+    font-size: 15px;
+    margin-bottom: 17px;
+}
+
+.signup-form {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.signup-form .form-group {
+    gap: 6px;
+}
+
+.signup-form .form-group label {
+    font-size: 9px;
+}
+
+.signup-form .form-group input {
+    height: 37px;
+    border-radius: 8px;
+    font-size: 9px;
+    padding: 0 10px;
+}
+
+.password-note {
+    font-size: 8px;
+    color: #778091;
+    margin-top: -4px;
+}
+
+.signup-form .primary-button {
+    padding: 10px;
+    font-size: 12px;
+    border-radius: 7px;
+}
+
+.signup-content .switch-text {
+    font-size: 10px;
+    margin-top: 10px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 480px) {
+    body {
+        background: #f8f9fb;
+    }
+
+    .App {
+        padding: 0;
+        align-items: flex-start;
+    }
+
+    .phone-screen {
+        max-width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+        padding: 20px;
+    }
+
+    .signup-screen {
+        padding: 12px 20px;
+    }
+}

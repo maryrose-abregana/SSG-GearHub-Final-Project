@@ -1,0 +1,28 @@
+
+# React / Node.js
+**/node_modules/
+**/dist/
+**/build/
+**/.env
+**/.env.*
+!**/.env.example
+
+# .NET build files
+**/bin/
+**/obj/
+
+# ASP.NET Core development secrets
+**/appsettings.Development.json
+**/secrets.json
+
+# User-specific IDE files
+.vs/
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
