@@ -35,5 +35,7 @@ namespace ssg_gearhub_api.Models
         public DateTime CreatedAt { get; set; }
 
         public DateTime UpdatedAt { get; set; }
+
+        public bool IsDeleted { get; set; } = false;
     }
 }

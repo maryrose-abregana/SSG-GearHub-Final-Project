@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using ssg_gearhub_api.DTOs.Equipment;
 
 namespace ssg_gearhub_api.DTOs.Equipment
 {
