@@ -1,5 +1,7 @@
+
 import React, { useState } from 'react';
 import logo from '../assets/logo.png';
+import { registerUser } from '../services/authApi';
 
 const Signup = ({ onNavigate }) => {
 
@@ -14,6 +16,9 @@ const Signup = ({ onNavigate }) => {
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState('');
+    const [messageType, setMessageType] = useState('');
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -24,15 +29,59 @@ const Signup = ({ onNavigate }) => {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
+        if (loading) return;
+
+        setMessage('');
+        setMessageType('');
+
         if (formData.password !== formData.confirmPassword) {
-            alert('Passwords do not match!');
+            setMessage('Passwords do not match!');
+            setMessageType('error');
             return;
         }
 
-        alert('Registration submitted! Account creation is not yet connected.');
+        if (formData.password.length < 8) {
+            setMessage('Password must be at least 8 characters.');
+            setMessageType('error');
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const userData = {
+                fullName: formData.fullName.trim(),
+                studentId: formData.studentId.trim(),
+                courseSection: formData.course.trim(),
+                email: formData.email.trim(),
+                password: formData.password
+            };
+
+            const result = await registerUser(userData);
+
+            setMessage(
+                result?.message || 'Account created successfully!'
+            );
+            setMessageType('success');
+
+            setFormData({
+                fullName: '',
+                studentId: '',
+                course: '',
+                email: '',
+                password: '',
+                confirmPassword: ''
+            });
+
+        } catch (error) {
+            setMessage(error.message || 'Registration failed. Please try again.');
+            setMessageType('error');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -169,11 +218,21 @@ const Signup = ({ onNavigate }) => {
                         </div>
                     </div>
 
+                    {message && (
+                        <p
+                            role="alert"
+                            className={`signup-message ${messageType}`}
+                        >
+                            {message}
+                        </p>
+                    )}
+
                     <button
                         type="submit"
                         className="primary-button"
+                        disabled={loading}
                     >
-                        Sign Up
+                        {loading ? 'Creating Account...' : 'Sign Up'}
                     </button>
 
                 </form>

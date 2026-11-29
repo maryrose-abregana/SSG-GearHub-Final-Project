@@ -1,28 +1,48 @@
+
 import React, { useState } from 'react';
 import logo from '../assets/logo.png';
+import { loginUser } from '../services/authApi';
 
-const Login = ({ onNavigate }) => {
-
+const Login = ({ onNavigate, onSuccess, notice }) => {
     const [formData, setFormData] = useState({
         email: '',
         password: ''
     });
 
     const [showPassword, setShowPassword] = useState(false);
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
 
-        setFormData({
-            ...formData,
+        setFormData((previous) => ({
+            ...previous,
             [name]: value
-        });
+        }));
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        alert('Login submitted! Authentication is not yet connected.');
+        setError('');
+        setLoading(true);
+
+        try {
+            // Send login information to the backend
+            const result = await loginUser({
+                email: formData.email.trim(),
+                password: formData.password
+            });
+
+            // Save the login response in App.jsx
+            onSuccess(result);
+
+        } catch (err) {
+            setError(err.message || 'Login failed. Please try again.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleForgotPassword = () => {
@@ -51,29 +71,39 @@ const Login = ({ onNavigate }) => {
                     Welcome back!
                 </h2>
 
+                {notice && <p>{notice}</p>}
+
+                {error && (
+                    <p className="error-message" role="alert">
+                        {error}
+                    </p>
+                )}
+
                 <form onSubmit={handleSubmit} className="auth-form">
 
                     <div className="form-group">
-                        <label>
-                            Student ID / Email <span>*</span>
+                        <label htmlFor="login-email">
+                            Email <span>*</span>
                         </label>
 
                         <div className="input-wrapper">
                             <span className="input-icon">✉</span>
 
                             <input
-                                type="text"
+                                id="login-email"
+                                type="email"
                                 name="email"
-                                placeholder="Enter your email or student ID"
+                                placeholder="Enter your registered email"
                                 value={formData.email}
                                 onChange={handleChange}
+                                autoComplete="email"
                                 required
                             />
                         </div>
                     </div>
 
                     <div className="form-group">
-                        <label>
+                        <label htmlFor="login-password">
                             Password <span>*</span>
                         </label>
 
@@ -81,11 +111,13 @@ const Login = ({ onNavigate }) => {
                             <span className="input-icon">⬡</span>
 
                             <input
+                                id="login-password"
                                 type={showPassword ? 'text' : 'password'}
                                 name="password"
                                 placeholder="Enter your password"
                                 value={formData.password}
                                 onChange={handleChange}
+                                autoComplete="current-password"
                                 required
                             />
 
@@ -110,8 +142,9 @@ const Login = ({ onNavigate }) => {
                     <button
                         type="submit"
                         className="primary-button"
+                        disabled={loading}
                     >
-                        Login
+                        {loading ? 'Logging in...' : 'Login'}
                     </button>
 
                 </form>
