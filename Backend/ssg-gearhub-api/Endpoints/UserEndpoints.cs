@@ -1,4 +1,3 @@
-
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using ssg_gearhub_api.DTOs.Users;
@@ -59,9 +58,11 @@ namespace ssg_gearhub_api.Endpoints
                 })
                 .WithName("RegisterStudent")
                 .WithTags("Users")
+                .RequireRateLimiting("RegistrationPolicy")
                 .Produces<UserResponseDto>(StatusCodes.Status201Created)
                 .Produces(StatusCodes.Status400BadRequest)
-                .Produces(StatusCodes.Status409Conflict);
+                .Produces(StatusCodes.Status409Conflict)
+                .Produces(StatusCodes.Status429TooManyRequests);
 
             // USER LOGIN
             app.MapPost("/api/users/login",
@@ -108,9 +109,11 @@ namespace ssg_gearhub_api.Endpoints
                 })
                 .WithName("LoginUser")
                 .WithTags("Users")
+                .RequireRateLimiting("LoginPolicy")
                 .Produces<UserLoginResponseDto>(StatusCodes.Status200OK)
                 .Produces(StatusCodes.Status400BadRequest)
-                .Produces(StatusCodes.Status401Unauthorized);
+                .Produces(StatusCodes.Status401Unauthorized)
+                .Produces(StatusCodes.Status429TooManyRequests);
 
             // ADMIN CREATES SSG STAFF ACCOUNT
             app.MapPost("/api/users/staff",
