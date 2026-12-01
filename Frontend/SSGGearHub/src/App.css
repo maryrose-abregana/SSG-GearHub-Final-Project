@@ -1,3 +1,8 @@
+/* =========================================
+   1. GLOBAL STYLES AND RESET
+========================================= */
+
+
 * {
     margin: 0;
     padding: 0;
@@ -20,44 +25,39 @@ input {
 }
 
 .App {
-    min-height: 100vh;
+    height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 25px 15px;
+    overflow: hidden;
 }
 
-/* PHONE SCREEN */
+/* =========================================
+   2. SHARED APPLICATION FRAME
+========================================= */
 
 .phone-screen {
     width: 100%;
-    max-width: 430px;
-    min-height: 844px;
+    max-width: 390px;
+    height: min(844px, calc(100vh - 50px));
+    min-height: 0;
     background: #f8f9fb;
     border-radius: 12px;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
     position: relative;
     padding: 15px;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
 }
 
 .landing-screen {
     background: #ffffff;
-    min-height: 675px;
 }
 
-/* STATUS BAR */
-
-.status-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 13px;
-    font-weight: bold;
-    padding: 3px 5px;
-    margin-bottom: 30px;
-}
-
-/* BRAND LOGO */
+/* =========================================
+   3. SHARED BRANDING AND LOGO STYLES
+========================================= */
 
 .brand-logo {
     display: flex;
@@ -108,10 +108,16 @@ input {
     line-height: 1.4;
 }
 
-/* LANDING PAGE */
+/* =========================================
+   4. LANDING PAGE STYLES
+========================================= */
 
 .landing-content {
-    padding: 5px 3px;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px 3px;
 }
 
 .landing-content h1 {
@@ -176,21 +182,27 @@ input {
     cursor: pointer;
 }
 
-/* LOGIN PAGE */
+/* =========================================
+   5. LOGIN PAGE STYLES
+========================================= */
 
 .auth-content {
-    padding: 0 0 20px;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px 0;
 }
 
 .auth-logo {
-    margin-top: 25px;
-    margin-bottom: 40px;
+    margin-top: 0;
+    margin-bottom: 24px;
 }
 
 .auth-heading {
     text-align: center;
     font-size: 20px;
-    margin-bottom: 35px;
+    margin-bottom: 24px;
 }
 
 .auth-form {
@@ -286,20 +298,17 @@ input {
     cursor: pointer;
 }
 
-/* SIGNUP PAGE */
+/* =========================================
+   6. SIGNUP PAGE STYLES
+========================================= */
 
 .signup-screen {
-    max-width: 430px;
+    max-width: 390px;
     padding: 18px 24px;
-    min-height: 650px;
-}
-
-.signup-screen .status-bar {
-    margin-bottom: 12px;
 }
 
 .signup-logo {
-    margin: 8px auto 22px;
+    margin: 0 auto 14px;
     gap: 8px;
 }
 
@@ -316,7 +325,7 @@ input {
 .signup-heading {
     text-align: center;
     font-size: 20px;
-    margin-bottom: 17px;
+    margin-bottom: 14px;
 }
 
 .signup-form {
@@ -418,41 +427,26 @@ input {
     background: #f0fdf4;
 }
 
+/* =========================================
+   7. HOME / DASHBOARD PAGE STYLES
+========================================= */
+
 .dashboard {
     width: 100%;
     max-width: 390px;
-    min-height: 100vh;
+    height: min(844px, calc(100vh - 50px));
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
     margin: 0 auto;
-    padding: 8px 16px 96px;
+    padding: 16px 16px 0;
     background: #f9fafb;
     color: #172033;
     font-family: Arial, Helvetica, sans-serif;
     font-size: 14px;
     line-height: 1.4;
-}
-
-.dashboard__status-bar {
-    display: flex;
-    height: 42px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    color: #111827;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.dashboard__status-icons {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-
-.dashboard__status-icons svg {
-    width: 16px;
-    height: 16px;
 }
 
 .dashboard__header {
@@ -555,9 +549,15 @@ input {
 
 .dashboard__content {
     display: flex;
+    min-height: 0;
+    flex: 1;
     flex-direction: column;
     gap: 18px;
     padding-top: 18px;
+    padding-bottom: 82px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
 }
 
 .dashboard__summary {
@@ -889,7 +889,8 @@ BROWSE PAGE STYLES
 .browse-page.mobile-container {
     width: 100%;
     max-width: 390px;
-    min-height: 100vh;
+    height: min(844px, calc(100vh - 50px));
+    min-height: 0;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -897,30 +898,12 @@ BROWSE PAGE STYLES
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
 }
 
-.browse-page .status-bar {
-    display: flex;
-    height: 42px;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    color: #0f172a;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.browse-page .status-icons {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: #111827;
-}
-
 .browse-page .content-area {
     flex: 1;
+    min-height: 0;
     padding: 12px 16px 84px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .browse-page .header-section {
@@ -1224,7 +1207,8 @@ BROWSE PAGE STYLES
     width: 100%;
     max-width: 390px;
     min-width: 0;
-    min-height: 100vh;
+    height: min(844px, calc(100vh - 50px));
+    min-height: 0;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -1234,26 +1218,6 @@ BROWSE PAGE STYLES
     color: #0f172a;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
     font-family: Arial, Helvetica, sans-serif;
-}
-
-.my-request-page .status-bar {
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0;
-    padding: 0 17px;
-    background-color: #ffffff;
-    color: #111827;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.my-request-page .status-icons {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: #111827;
 }
 
 /* =========================================
@@ -1318,7 +1282,10 @@ BROWSE PAGE STYLES
 .my-request-page .content-area {
     flex: 1;
     min-width: 0;
+    min-height: 0;
     padding: 16px 16px 96px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .my-request-page .filter-grid {
@@ -1702,7 +1669,8 @@ BROWSE PAGE STYLES
     width: 100%;
     max-width: 390px;
     min-width: 0;
-    min-height: 100vh;
+    height: min(844px, calc(100vh - 50px));
+    min-height: 0;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -1711,27 +1679,6 @@ BROWSE PAGE STYLES
     color: #172033;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
     font-family: Arial, Helvetica, sans-serif;
-}
-
-.notifications-page .status-bar {
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex: 0 0 42px;
-    margin: 0;
-    padding: 0 17px;
-    background-color: #ffffff;
-    color: #111827;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.notifications-page .status-icons {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: #111827;
 }
 
 .notifications-page .notifications-page-header {
@@ -1771,8 +1718,11 @@ BROWSE PAGE STYLES
 
 .notifications-page .content-area {
     min-width: 0;
+    min-height: 0;
     flex: 1;
     padding: 12px 20px 96px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .notifications-page .notification-filters {
@@ -2012,7 +1962,8 @@ BROWSE PAGE STYLES
     width: 100%;
     max-width: 390px;
     min-width: 0;
-    min-height: 100vh;
+    height: min(844px, calc(100vh - 50px));
+    min-height: 0;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -2023,27 +1974,6 @@ BROWSE PAGE STYLES
     font-family: Arial, Helvetica, sans-serif;
 }
 
-.profile-page .status-bar {
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex: 0 0 42px;
-    margin: 0;
-    padding: 0 17px;
-    background-color: #ffffff;
-    color: #111827;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.profile-page .status-icons {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: #111827;
-}
-
 .profile-page .profile-page-header {
     height: 30px;
     display: flex;
@@ -2051,24 +1981,15 @@ BROWSE PAGE STYLES
     padding: 0 16px;
 }
 
-.profile-page .profile-back-button {
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: #111827;
-    cursor: pointer;
-}
+
 
 .profile-page .content-area {
     min-width: 0;
+    min-height: 0;
     flex: 1;
     padding: 0 16px 96px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .profile-page .profile-card {
@@ -2398,4 +2319,227 @@ BROWSE PAGE STYLES
     .profile-page .nav-item span {
         font-size: 9px;
     }
+}
+
+/* =========================================
+   12. SHARED BOTTOM NAVIGATION STYLES
+========================================= */
+
+.dashboard__bottom-nav,
+.browse-page .bottom-nav,
+.my-request-page .bottom-nav,
+.notifications-page .bottom-nav,
+.profile-page .bottom-nav {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    min-height: 68px;
+    margin: 0;
+    padding: 6px 3px max(6px, env(safe-area-inset-bottom));
+    transform: none;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 16px 16px 0 0;
+}
+
+/* =========================================
+   13. SHARED BUTTON AND FORM STATES
+========================================= */
+
+.primary-button,
+.back-button,
+.switch-text span,
+.password-toggle,
+.forgot-password,
+.text-button,
+.dashboard__text-action,
+.dashboard__open-button,
+.browse-details-button,
+.view-details-btn,
+.logout-button,
+.filter-pill,
+.chip-button,
+.notification-filter {
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.primary-button:active,
+.back-button:active,
+.browse-details-button:active,
+.view-details-btn:active,
+.logout-button:active {
+    transform: translateY(1px);
+}
+
+.form-group input:focus,
+.dashboard__search:focus-within,
+.browse-page .search-bar:focus-within {
+    border-color: #bd1e1e;
+    box-shadow: 0 0 0 3px rgba(189, 30, 30, 0.09);
+}
+
+.switch-text span,
+.forgot-password {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+}
+
+/* =========================================
+   14. RESPONSIVE DESIGN AND MEDIA QUERIES
+========================================= */
+
+@media (max-width: 480px) {
+    .App {
+        height: 100dvh;
+        padding: 0;
+        align-items: stretch;
+    }
+
+    .phone-screen,
+    .dashboard,
+    .browse-page.mobile-container,
+    .my-request-page.mobile-container,
+    .notifications-page.mobile-container,
+    .profile-page.mobile-container {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        min-height: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .phone-screen {
+        padding: 20px;
+    }
+
+    .signup-screen {
+        padding: 12px 20px;
+    }
+
+    .dashboard {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}
+
+/* =========================================
+   15. HIDE SCROLLBARS - KEEP SCROLLING
+========================================= */
+
+html,
+body,
+#root,
+.App,
+.phone-screen,
+.dashboard,
+.dashboard__content,
+.browse-page,
+.browse-page .content-area,
+.my-request-page,
+.my-request-page .content-area,
+.notifications-page,
+.notifications-page .content-area,
+.profile-page,
+.profile-page .content-area {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#root::-webkit-scrollbar,
+.App::-webkit-scrollbar,
+.phone-screen::-webkit-scrollbar,
+.dashboard::-webkit-scrollbar,
+.dashboard__content::-webkit-scrollbar,
+.browse-page::-webkit-scrollbar,
+.browse-page .content-area::-webkit-scrollbar,
+.my-request-page::-webkit-scrollbar,
+.my-request-page .content-area::-webkit-scrollbar,
+.notifications-page::-webkit-scrollbar,
+.notifications-page .content-area::-webkit-scrollbar,
+.profile-page::-webkit-scrollbar,
+.profile-page .content-area::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* =========================================
+   16. UNIFORM BACK BUTTONS
+========================================= */
+
+.my-request-page .back-button,
+.notifications-page .notifications-back-button {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    flex: 0 0 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+
+    background-color: #f3f4f6;
+    color: #111827;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.my-request-page .back-button:hover,
+.notifications-page .notifications-back-button:hover {
+    background-color: #e5e7eb;
+}
+
+.my-request-page .back-button svg,
+.notifications-page .notifications-back-button svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+/* =========================================
+   17. CORE PAGE HEADER SPACING
+========================================= */
+
+/* HOME */
+.dashboard {
+    padding-top: 28px;
+}
+
+/* BROWSE */
+.browse-page .content-area {
+    padding-top: 28px;
+}
+
+/* MY REQUEST */
+.my-request-page .top-header {
+    margin-top: 16px;
+}
+
+/* NOTIFICATIONS */
+.notifications-page .notifications-page-header {
+    margin-top: 16px;
+}
+
+/* PROFILE */
+.profile-page .content-area {
+    padding-top: 20px;
 }

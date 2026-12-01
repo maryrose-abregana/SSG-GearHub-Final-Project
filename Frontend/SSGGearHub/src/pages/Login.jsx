@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import logo from '../assets/logo.png';
 import { loginUser } from '../services/authApi';
 
@@ -51,11 +51,6 @@ const Login = ({ onNavigate, onSuccess, notice }) => {
 
     return (
         <div className="phone-screen auth-screen">
-
-            <div className="status-bar">
-                <span>8:00</span>
-                <span></span>
-            </div>
 
             <div className="auth-content">
 

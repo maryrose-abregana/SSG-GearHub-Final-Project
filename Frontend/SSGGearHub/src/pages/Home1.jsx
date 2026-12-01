@@ -73,13 +73,6 @@ const ICONS = {
         </>
     ),
     signal: <path d="M4 19v-3m5 3v-6m5 6V9m5 10V5" />,
-    wifi: <path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4 4 0 0 1 6 0m-3 3h.01" />,
-    battery: (
-        <>
-            <rect x="3" y="6" width="17" height="12" rx="2" />
-            <path d="M22 10v4M6 9h10v6H6z" />
-        </>
-    )
 };
 
 const NAV_ITEMS = [
@@ -148,7 +141,6 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
     const [expandedNotification, setExpandedNotification] = useState('');
     const [showAllRequests, setShowAllRequests] = useState(false);
     const [showAllNotifications, setShowAllNotifications] = useState(false);
-    const searchRef = useRef(null);
     const headerRef = useRef(null);
     const requestsRef = useRef(null);
     const notificationsRef = useRef(null);
@@ -229,15 +221,6 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
 
     return (
         <div className="dashboard">
-            <div className="dashboard__status-bar" aria-hidden="true">
-                <span>8:00</span>
-                <div className="dashboard__status-icons">
-                    <Icon name="signal" />
-                    <Icon name="wifi" />
-                    <Icon name="battery" />
-                </div>
-            </div>
-
             <header className="dashboard__header" ref={headerRef}>
                 <div className="dashboard__greeting">
                     <div className="dashboard__greeting-copy">
@@ -254,13 +237,22 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                         {initials}
                     </button>
                 </div>
-                <label className="dashboard__search">
+                <label
+                    className="dashboard__search"
+                    onClick={() => onNavigate?.('browse')}
+                >
                     <Icon name="search" />
                     <input
-                        ref={searchRef}
                         type="search"
                         aria-label="Browse equipment"
                         placeholder="Browse equipment..."
+                        readOnly
+                        onKeyDown={(event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                onNavigate?.('browse');
+                            }
+                        }}
                     />
                 </label>
             </header>

@@ -16,6 +16,7 @@ function App() {
     const [navigationHistory, setNavigationHistory] = useState([]);
     const [session, setSession] = useState(null);
     const [notice, setNotice] = useState('');
+    
 
     const handleNavigate = (page, message = '') => {
 
@@ -44,6 +45,8 @@ function App() {
 
         window.scrollTo(0, 0);
     };
+
+    
 
     const handleLogin = (loginResponse) => {
         setSession(loginResponse);

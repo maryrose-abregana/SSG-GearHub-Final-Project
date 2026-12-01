@@ -46,28 +46,6 @@ const ProfileIcon = () => (
   </svg>
 );
 
-const SignalIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4 17h2v3H4v-3Zm5-4h2v7H9v-7Zm5-4h2v11h-2V9Zm5-4h2v15h-2V5Z" fill="currentColor" />
-  </svg>
-);
-
-const WifiIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M5 10.5a10 10 0 0 1 14 0" />
-    <path d="M8.5 14a5 5 0 0 1 7 0" />
-    <circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none" />
-  </svg>
-);
-
-const BatteryIcon = () => (
-  <svg width="20" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
-    <rect x="1" y="3" width="18" height="10" rx="2" stroke="currentColor" strokeWidth="1.5" />
-    <rect x="3.5" y="5.5" width="13" height="5" rx="1" fill="currentColor" />
-    <path d="M21 6v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-
 const initialRequestsData = [
   {
     id: 'REQ-2026-010',
@@ -92,15 +70,6 @@ export default function MyRequest({ onNavigate }) {
 
   return (
     <div className="mobile-container my-request-page">
-      <header className="status-bar">
-        <span className="status-time">8:00</span>
-        <div className="status-icons" aria-hidden="true">
-          <SignalIcon />
-          <WifiIcon />
-          <BatteryIcon />
-        </div>
-      </header>
-
       <header className="top-header">
         <button
           type="button"

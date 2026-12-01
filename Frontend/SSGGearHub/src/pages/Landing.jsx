@@ -1,14 +1,8 @@
-import React from 'react';
 import logo from '../assets/logo.png';
 
 const Landing = ({ onNavigate }) => {
     return (
         <div className="phone-screen landing-screen">
-
-            <div className="status-bar">
-                <span>8:00</span>
-                <span></span>
-            </div>
 
             <div className="landing-content">
 
