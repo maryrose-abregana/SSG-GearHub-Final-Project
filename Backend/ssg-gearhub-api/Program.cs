@@ -17,6 +17,7 @@ using ssg_gearhub_api.DTOs.Penalties;
 using ssg_gearhub_api.DTOs.Feedback;
 using ssg_gearhub_api.DTOs.Notifications;
 using ssg_gearhub_api.Services;
+using ssg_gearhub_api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,8 @@ var secretKey = jwtSettings["SecretKey"]
     ?? throw new InvalidOperationException(
         "JWT Secret Key is missing from configuration."
     );
+
+
 
 var key = Encoding.UTF8.GetBytes(secretKey);
 
@@ -1499,7 +1502,7 @@ app.MapPost("/api/penalties",
                 UserId = request.UserId,
                 NotificationType = "Penalty",
                 Title = "Penalty assessed",
-                Message = $"A penalty of {penalty.Amount:C} has been assessed for your borrowing request. Reason: {penalty.Reason}",
+                Message = $"A penalty of \u20B1{penalty.Amount:F2} has been assessed for your borrowing request. Reason: {penalty.Reason}",
                 IsRead = false,
                 CreatedAt = DateTime.UtcNow
             });

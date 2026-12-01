@@ -124,6 +124,10 @@ namespace ssg_gearhub_api.Data
                 .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+                modelBuilder.Entity<Notification>()
+                .Property(n => n.Message)
+                .HasColumnType("nvarchar(max)");
+
             // NOTIFICATION PREFERENCES
             modelBuilder.Entity<NotificationPreference>()
                 .HasOne<User>()
