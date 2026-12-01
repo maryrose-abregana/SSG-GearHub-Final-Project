@@ -81,6 +81,8 @@ namespace ssg_gearhub_api.Endpoints
 
             app.MapGet("/api/borrowing-requests/my", async (ApplicationDbContext db, HttpContext context) =>
             {
+                if (!context.User.IsInRole("Student")) return Results.Forbid();
+
                 var userIdValue = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
                 if (!Guid.TryParse(userIdValue, out var userId)) return Results.Unauthorized();
                 var requests = await db.BorrowingRequests.Where(r => r.UserId == userId)
