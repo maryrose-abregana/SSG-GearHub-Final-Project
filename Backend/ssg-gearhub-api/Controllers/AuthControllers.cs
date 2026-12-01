@@ -17,28 +17,5 @@ namespace ssg_gearhub_api.Controllers
 
         // LOGIN
 
-        // REGISTER   
-        [HttpPost("register")]
-        public async Task<IActionResult> Register(
-            [FromBody] CreateUserDto dto)
-        {
-            try
-            {
-                var result = await _userService.RegisterStudentAsync(dto);
-
-                return StatusCode(
-                    StatusCodes.Status201Created,
-                    result
-                );
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Conflict(new
-                {
-                    message = ex.Message
-                });
-            }
-        }
-
     }
 }
