@@ -107,6 +107,7 @@ export default function BrowseEquipment({ onNavigate, user }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEquipment, setSelectedEquipment] = useState(null);
   const [completeRequestOpen, setCompleteRequestOpen] = useState(false);
+  const [reviewRequestOpen, setReviewRequestOpen] = useState(false);
   const [requestFormValues, setRequestFormValues] = useState({});
   const [quantityError, setQuantityError] = useState('');
   const contentAreaRef = useRef(null);
@@ -129,6 +130,7 @@ export default function BrowseEquipment({ onNavigate, user }) {
 
   const closeEquipmentDetails = () => {
     setCompleteRequestOpen(false);
+    setReviewRequestOpen(false);
     setQuantityError('');
     setSelectedEquipment(null);
   };
@@ -169,7 +171,18 @@ export default function BrowseEquipment({ onNavigate, user }) {
 
   const closeCompleteRequestForm = () => {
     setQuantityError('');
+    setReviewRequestOpen(false);
     setCompleteRequestOpen(false);
+  };
+
+  const closeReviewRequest = () => {
+    setReviewRequestOpen(false);
+    setCompleteRequestOpen(true);
+  };
+
+  const editReviewRequest = () => {
+    setReviewRequestOpen(false);
+    setCompleteRequestOpen(true);
   };
 
   const updateRequestFormValue = (field, value) => {
@@ -229,6 +242,17 @@ export default function BrowseEquipment({ onNavigate, user }) {
     ].join('-');
   })();
 
+  const formatRequestDate = (dateValue) => {
+    if (!dateValue) return '';
+    const [year, month, day] = dateValue.split('-').map(Number);
+    if (!year || !month || !day) return dateValue;
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(year, month - 1, day));
+  };
+
   const submitRequestReview = (event) => {
     event.preventDefault();
 
@@ -248,23 +272,95 @@ export default function BrowseEquipment({ onNavigate, user }) {
     }
 
     setQuantityError('');
-    console.log('Review request:', {
-      equipment: selectedEquipment,
-      quantity,
-      borrowingDate: currentRequestValues.borrowingDate,
-      expectedReturnDate: currentRequestValues.expectedReturnDate,
-      purpose: currentRequestValues.purpose,
-    });
+    setCompleteRequestOpen(false);
+    setReviewRequestOpen(true);
   };
 
   return (
-    <div className={`mobile-container browse-page${selectedEquipment ? ' is-request-entry' : ''}${completeRequestOpen ? ' is-complete-request' : ''}`}>
+    <div className={`mobile-container browse-page${selectedEquipment ? ' is-request-entry' : ''}${completeRequestOpen ? ' is-complete-request' : ''}${reviewRequestOpen ? ' is-review-request' : ''}`}>
       {/* Main Content Area */}
       <main
         ref={contentAreaRef}
-        className={`content-area${selectedEquipment ? ' request-entry-view' : ''}${completeRequestOpen ? ' complete-request-view' : ''}`}
+        className={`content-area${selectedEquipment ? ' request-entry-view' : ''}${completeRequestOpen ? ' complete-request-view' : ''}${reviewRequestOpen ? ' review-request-view' : ''}`}
       >
-        {selectedEquipment && completeRequestOpen ? (
+        {selectedEquipment && reviewRequestOpen ? (
+          /* REVIEW REQUEST SECTION */
+          <section className="review-request-page" aria-labelledby="review-request-title">
+            <header className="review-request-topbar">
+              <button
+                type="button"
+                aria-label="Back to Complete Request Form"
+                className="review-request-back-button"
+                onClick={closeReviewRequest}
+              >
+                <BackIcon />
+              </button>
+            </header>
+
+            <header className="review-request-header">
+              <h1 id="review-request-title">Review Request</h1>
+              <p>Step 2 of 2 · Check before submitting</p>
+            </header>
+
+            <section className="review-request-equipment">
+              <div className="review-request-equipment-image">
+                {selectedEquipment.imageUrl ? (
+                  <img
+                    src={selectedEquipment.imageUrl}
+                    alt={selectedEquipment.name}
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="review-request-equipment-info">
+                <h2>{selectedEquipment.name}</h2>
+                <p>Equipment ID: {selectedEquipment.id} · Owner: SSG</p>
+                <p>Quantity {currentRequestValues.quantity} · {selectedEquipment.category}</p>
+              </div>
+            </section>
+
+            <section className="review-request-summary">
+              <h2>Request summary</h2>
+              <dl>
+                <div>
+                  <dt>Borrower</dt>
+                  <dd>{user?.fullName?.trim() || 'Juan Dela Cruz'} · Student ID: {user?.studentId?.trim() || '2026-001'}</dd>
+                </div>
+                <div>
+                  <dt>Intended Borrowing Date</dt>
+                  <dd>{formatRequestDate(currentRequestValues.borrowingDate)}</dd>
+                </div>
+                <div>
+                  <dt>Expected Return Date</dt>
+                  <dd>{formatRequestDate(currentRequestValues.expectedReturnDate)}</dd>
+                </div>
+                <div>
+                  <dt>Purpose</dt>
+                  <dd>{currentRequestValues.purpose}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="review-request-notice">
+              <h2>Admin approval is required</h2>
+              <p>This request has not been submitted. It is not approved until an admin reviews it.</p>
+            </section>
+
+            <div className="review-request-actions">
+              <button type="button" className="review-request-submit">
+                Submit Request
+              </button>
+              <button
+                type="button"
+                className="review-request-edit"
+                onClick={editReviewRequest}
+              >
+                Edit Request
+              </button>
+            </div>
+          </section>
+        ) : selectedEquipment && completeRequestOpen ? (
           /* COMPLETE REQUEST FORM SECTION */
           <section className="complete-request-page" aria-labelledby="complete-request-title">
             <header className="complete-request-topbar">

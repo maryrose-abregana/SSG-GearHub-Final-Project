@@ -3016,12 +3016,216 @@ body::-webkit-scrollbar,
     color: #172033;
 }
 
+/* REVIEW REQUEST PAGE STYLES */
+
+.browse-page .content-area.review-request-view {
+    padding: 16px 16px 24px;
+}
+
+.browse-page .review-request-page {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.browse-page .review-request-topbar {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+}
+
+.browse-page .review-request-back-button {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #f3f4f6;
+    color: #111827;
+    cursor: pointer;
+}
+
+.browse-page .review-request-back-button:hover {
+    background-color: #e5e7eb;
+}
+
+.browse-page .review-request-back-button:focus-visible,
+.browse-page .review-request-actions button:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+}
+
+.browse-page .review-request-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.browse-page .review-request-header h1 {
+    color: #172033;
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.browse-page .review-request-header p {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.browse-page .review-request-equipment,
+.browse-page .review-request-summary,
+.browse-page .review-request-notice {
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.browse-page .review-request-equipment {
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+.browse-page .review-request-equipment-image {
+    width: 82px;
+    height: 68px;
+    flex: 0 0 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.browse-page .review-request-equipment-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.browse-page .review-request-equipment-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.browse-page .review-request-equipment-info h2 {
+    color: #172033;
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+.browse-page .review-request-equipment-info p {
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.browse-page .review-request-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+}
+
+.browse-page .review-request-summary h2,
+.browse-page .review-request-notice h2 {
+    color: #172033;
+    font-size: 16px;
+    line-height: 1.25;
+}
+
+.browse-page .review-request-summary dl {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+}
+
+.browse-page .review-request-summary dl div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.browse-page .review-request-summary dt {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.browse-page .review-request-summary dd {
+    margin: 0;
+    color: #172033;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.browse-page .review-request-notice {
+    border: 0;
+    padding: 12px 14px;
+    background: #eef2f7;
+}
+
+.browse-page .review-request-notice h2 {
+    font-size: 13px;
+}
+
+.browse-page .review-request-notice p {
+    margin-top: 3px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.browse-page .review-request-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.browse-page .review-request-actions button {
+    width: 100%;
+    height: 44px;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.browse-page .review-request-submit {
+    border: 0;
+    background: #bd1e1e;
+    color: #ffffff;
+}
+
+.browse-page .review-request-submit:hover {
+    background: #a71919;
+}
+
+.browse-page .review-request-edit {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #172033;
+}
+
 @media (max-width: 340px) {
     .browse-page .content-area.request-entry-view {
         padding-right: 12px;
         padding-left: 12px;
     }
     .browse-page .content-area.complete-request-view {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+    .browse-page .content-area.review-request-view {
         padding-right: 12px;
         padding-left: 12px;
     }
@@ -3061,6 +3265,20 @@ body::-webkit-scrollbar,
     }
 
     .browse-page .complete-request-form {
+        padding: 12px;
+    }
+
+    .browse-page .review-request-equipment {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .browse-page .review-request-equipment-image {
+        width: 68px;
+        flex-basis: 68px;
+    }
+
+    .browse-page .review-request-summary {
         padding: 12px;
     }
 }
