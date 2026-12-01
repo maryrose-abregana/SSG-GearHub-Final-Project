@@ -41,6 +41,47 @@ builder.Services.AddAuthentication(
 )
 .AddJwtBearer(options =>
 {
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            try
+            {
+                var db = context.HttpContext.RequestServices
+                    .GetRequiredService<ApplicationDbContext>();
+
+                var userIdValue = context.Principal?
+                    .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (!Guid.TryParse(userIdValue, out var userId))
+                {
+                    context.Fail("Invalid user identifier.");
+                    return;
+                }
+
+                var accountStatus = await db.Users
+                    .AsNoTracking()
+                    .Where(u => u.UserId == userId)
+                    .Select(u => u.AccountStatus)
+                    .FirstOrDefaultAsync();
+
+                if (accountStatus != "Active")
+                {
+                    context.Fail("Account is not active.");
+                }
+            }
+            catch (Exception ex)
+            {
+                var logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILoggerFactory>()
+                    .CreateLogger("JwtBearerAccountStatus");
+
+                logger.LogWarning(ex, "Unable to validate the account status for the authenticated user.");
+                context.Fail("Account status could not be validated.");
+            }
+        }
+    };
+
     options.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = true,
