@@ -1,0 +1,10 @@
+{
+  "name": "ssg-gearhub",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix Frontend/SSGGearHub run dev",
+    "build": "npm --prefix Frontend/SSGGearHub run build",
+    "lint": "npm --prefix Frontend/SSGGearHub run lint",
+    "preview": "npm --prefix Frontend/SSGGearHub run preview"
+  }
+}
