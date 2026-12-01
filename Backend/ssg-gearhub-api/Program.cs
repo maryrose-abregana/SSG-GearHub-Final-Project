@@ -103,6 +103,17 @@ builder.Services.AddAuthentication(
 // Authorization service
 builder.Services.AddAuthorization();
 
+// CORS configuration
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+            .AllowAnyHeader();
+    });
+});
+
 // Public endpoint rate limiting
 builder.Services.AddRateLimiter(options =>
 {
@@ -198,11 +209,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("FrontendPolicy");
 app.UseRateLimiter();
-
-// ==========================================
-// AUTHENTICATION AND AUTHORIZATION MIDDLEWARE
-// ==========================================
 app.UseAuthentication();
 app.UseAuthorization();
 

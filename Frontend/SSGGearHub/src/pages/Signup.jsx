@@ -14,6 +14,8 @@ const Signup = ({ onNavigate }) => {
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [message, setMessage] = useState({ text: '', type: '' });
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -24,15 +26,102 @@ const Signup = ({ onNavigate }) => {
         });
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (formData.password !== formData.confirmPassword) {
-            alert('Passwords do not match!');
+        if (isLoading) {
             return;
         }
 
-        alert('Registration submitted! Account creation is not yet connected.');
+        if (formData.password !== formData.confirmPassword) {
+            setMessage({
+                text: 'Passwords do not match!',
+                type: 'error'
+            });
+            return;
+        }
+
+        setIsLoading(true);
+        setMessage({ text: '', type: '' });
+
+        try {
+            const response = await fetch('https://localhost:7009/api/users/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    studentId: formData.studentId,
+                    fullName: formData.fullName,
+                    courseSection: formData.course,
+                    email: formData.email,
+                    password: formData.password
+                })
+            });
+
+            let data = null;
+            try {
+                data = await response.json();
+            } catch {
+                data = null;
+            }
+
+            if (response.status === 400) {
+                let validationMessage = 'Please check the registration fields and try again.';
+
+                if (data?.errors) {
+                    const validationMessages = Object.values(data.errors)
+                        .flat()
+                        .filter(Boolean);
+
+                    if (validationMessages.length > 0) {
+                        validationMessage = validationMessages.join(' ');
+                    }
+                }
+
+                setMessage({
+                    text: validationMessage,
+                    type: 'error'
+                });
+                return;
+            }
+
+            if (response.status === 409) {
+                setMessage({
+                    text: data?.message || 'An account with this email or student ID already exists.',
+                    type: 'error'
+                });
+                return;
+            }
+
+            if (response.status === 429) {
+                setMessage({
+                    text: 'Too many registration attempts. Please wait and try again.',
+                    type: 'error'
+                });
+                return;
+            }
+
+            if (response.status === 201) {
+                setMessage({
+                    text: 'Registration successful! You can now log in.',
+                    type: 'success'
+                });
+                return;
+            }
+
+            setMessage({
+                text: 'The registration service is unavailable. Please try again.',
+                type: 'error'
+            });
+        } catch {
+            setMessage({
+                text: 'Unable to connect to the API. Please check your connection and try again.',
+                type: 'error'
+            });
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -169,11 +258,27 @@ const Signup = ({ onNavigate }) => {
                         </div>
                     </div>
 
+                    {message.text && (
+                        <p
+                            className="switch-text"
+                            role="status"
+                            style={{
+                                marginTop: '0',
+                                marginBottom: '0',
+                                color: message.type === 'success' ? '#2e7d32' : '#bd1e1e'
+                            }}
+                        >
+                            {message.text}
+                        </p>
+                    )}
+
                     <button
                         type="submit"
                         className="primary-button"
+                        disabled={isLoading}
+                        style={{ opacity: isLoading ? 0.7 : 1 }}
                     >
-                        Sign Up
+                        {isLoading ? 'Creating account...' : 'Sign Up'}
                     </button>
 
                 </form>
