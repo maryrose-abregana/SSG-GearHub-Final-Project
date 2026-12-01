@@ -142,7 +142,7 @@ function formatIntendedDates(request) {
     ].filter(Boolean).join(' – ');
 }
 
-const Home1 = ({ user, onLogout, dashboardData }) => {
+const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
     const [activeTab, setActiveTab] = useState('Home');
     const [expandedRequest, setExpandedRequest] = useState('');
     const [expandedNotification, setExpandedNotification] = useState('');
@@ -177,30 +177,45 @@ const Home1 = ({ user, onLogout, dashboardData }) => {
         .join('')
         .toUpperCase();
 
+   
     const focusTarget = (item) => {
-        setActiveTab(item.label);
-        const targets = {
-            top: headerRef,
-            profile: headerRef,
-            requests: requestsRef,
-            notifications: notificationsRef
-        };
-
+        // Navigate to Browse Equipment
         if (item.target === 'search') {
-            searchRef.current?.focus();
+            onNavigate?.('browse');
             return;
         }
 
-        if (item.target === 'top') {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Navigate to the actual My Requests page
+        if (item.target === 'requests') {
+            onNavigate?.('requests');
             return;
         }
 
-        targets[item.target]?.current?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start'
+        // Navigate to Notifications page when available
+        if (item.target === 'notifications') {
+            setActiveTab(item.label);
+
+            notificationsRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+            return;
+        }
+
+        // Navigate to the Profile page
+        if (item.target === 'profile') {
+            onNavigate?.('profile');
+            return;
+        }
+
+        // Return to the top of Home1
+        setActiveTab(item.label);
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
         });
     };
+
 
     const openRequestDetails = (requestId) => {
         setExpandedRequest((current) => current === requestId ? '' : requestId);
@@ -239,9 +254,6 @@ const Home1 = ({ user, onLogout, dashboardData }) => {
                         {initials}
                     </button>
                 </div>
-                {isPreview && (
-                    <p className="dashboard__preview-note">Sample preview data</p>
-                )}
                 <label className="dashboard__search">
                     <Icon name="search" />
                     <input
@@ -435,7 +447,9 @@ const Home1 = ({ user, onLogout, dashboardData }) => {
                         key={item.label}
                         className={`dashboard__nav-item${activeTab === item.label ? ' is-active' : ''}`}
                         aria-current={activeTab === item.label ? 'page' : undefined}
-                        onClick={() => focusTarget(item)}
+                        onClick={() => item.target === 'notifications'
+                            ? onNavigate?.('notifications')
+                            : focusTarget(item)}
                     >
                         <Icon name={item.icon} />
                         <span>{item.label}</span>

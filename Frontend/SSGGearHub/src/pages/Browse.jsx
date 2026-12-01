@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
-import './Browse.css';
+import { useState } from 'react';
+import ProjectorImage from '../assets/Projector.svg';
+import LaptopImage from '../assets/Laptop.svg';
+import CameraImage from '../assets/Camera.svg';
+import ExtensionCordImage from '../assets/Extension Cord.svg';
 
 // SVG Icons
 const SearchIcon = () => (
@@ -47,6 +50,28 @@ const ProfileIcon = () => (
   </svg>
 );
 
+const SignalIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M4 17h2v3H4v-3Zm5-4h2v7H9v-7Zm5-4h2v11h-2V9Zm5-4h2v15h-2V5Z" fill="currentColor"/>
+  </svg>
+);
+
+const WifiIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <path d="M5 10.5a10 10 0 0 1 14 0"/>
+    <path d="M8.5 14a5 5 0 0 1 7 0"/>
+    <circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none"/>
+  </svg>
+);
+
+const BatteryIcon = () => (
+  <svg width="20" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
+    <rect x="1" y="3" width="18" height="10" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+    <rect x="3.5" y="5.5" width="13" height="5" rx="1" fill="currentColor"/>
+    <path d="M21 6v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+  </svg>
+);
+
 const initialEquipmentData = [
   {
     id: 1,
@@ -54,7 +79,7 @@ const initialEquipmentData = [
     category: 'Audio-Visual',
     status: 'Available',
     quantity: 5,
-    imageUrl: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=300&q=80',
+    imageUrl: ProjectorImage,
   },
   {
     id: 2,
@@ -62,7 +87,7 @@ const initialEquipmentData = [
     category: 'Computing',
     status: 'Available',
     quantity: 2,
-    imageUrl: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=300&q=80',
+    imageUrl: LaptopImage,
   },
   {
     id: 3,
@@ -70,7 +95,7 @@ const initialEquipmentData = [
     category: 'Media',
     status: 'Available',
     quantity: 1,
-    imageUrl: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=300&q=80',
+    imageUrl: CameraImage,
   },
   {
     id: 4,
@@ -78,14 +103,13 @@ const initialEquipmentData = [
     category: 'Accessory',
     status: 'Available',
     quantity: 7,
-    imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=300&q=80',
+    imageUrl: ExtensionCordImage,
   },
 ];
 
-export default function BrowseEquipment() {
+export default function BrowseEquipment({ onNavigate }) {
   const [activeFilter, setActiveFilter] = useState('Available');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('Browse');
 
   const filters = ['All', 'Available', 'Borrowed', 'Repair'];
 
@@ -99,14 +123,14 @@ export default function BrowseEquipment() {
   });
 
   return (
-    <div className="mobile-container">
+    <div className="mobile-container browse-page">
       {/* Status Bar */}
       <header className="status-bar">
         <span className="status-time">8:00</span>
         <div className="status-icons">
-          <span className="signal-bars"></span>
-          <span className="wifi-icon"></span>
-          <span className="battery-icon"></span>
+          <SignalIcon />
+          <WifiIcon />
+          <BatteryIcon />
         </div>
       </header>
 
@@ -163,7 +187,7 @@ export default function BrowseEquipment() {
               </div>
               <button
                 type="button"
-                className="details-button"
+                className="browse-details-button"
                 onClick={() => console.log('Viewing details for:', item.name)}
               >
                 View Details
@@ -177,40 +201,40 @@ export default function BrowseEquipment() {
       <nav className="bottom-nav">
         <button
           type="button"
-          className={`nav-item ${activeTab === 'Home' ? 'active' : ''}`}
-          onClick={() => setActiveTab('Home')}
+          className="nav-item"
+          onClick={() => onNavigate?.('home')}
         >
           <HomeIcon />
           <span>Home</span>
         </button>
         <button
           type="button"
-          className={`nav-item ${activeTab === 'Browse' ? 'active' : ''}`}
-          onClick={() => setActiveTab('Browse')}
+          className="nav-item active"
+          aria-current="page"
         >
           <BrowseIcon />
           <span>Browse</span>
         </button>
         <button
           type="button"
-          className={`nav-item ${activeTab === 'My Requests' ? 'active' : ''}`}
-          onClick={() => setActiveTab('My Requests')}
+          className="nav-item"
+          onClick={() => onNavigate?.('requests')}
         >
           <RequestsIcon />
           <span>My Requests</span>
         </button>
         <button
           type="button"
-          className={`nav-item ${activeTab === 'Notifications' ? 'active' : ''}`}
-          onClick={() => setActiveTab('Notifications')}
+          className="nav-item"
+          onClick={() => onNavigate?.('notifications')}
         >
           <NotificationsIcon />
           <span>Notifications</span>
         </button>
         <button
           type="button"
-          className={`nav-item ${activeTab === 'Profile' ? 'active' : ''}`}
-          onClick={() => setActiveTab('Profile')}
+          className="nav-item"
+          onClick={() => onNavigate?.('profile')}
         >
           <ProfileIcon />
           <span>Profile</span>
