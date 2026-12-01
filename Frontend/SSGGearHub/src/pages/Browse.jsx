@@ -102,10 +102,13 @@ const initialEquipmentData = [
   },
 ];
 
-export default function BrowseEquipment({ onNavigate }) {
+export default function BrowseEquipment({ onNavigate, user }) {
   const [activeFilter, setActiveFilter] = useState('Available');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEquipment, setSelectedEquipment] = useState(null);
+  const [completeRequestOpen, setCompleteRequestOpen] = useState(false);
+  const [requestFormValues, setRequestFormValues] = useState({});
+  const [quantityError, setQuantityError] = useState('');
   const contentAreaRef = useRef(null);
   const browseScrollPosition = useRef(0);
 
@@ -125,8 +128,86 @@ export default function BrowseEquipment({ onNavigate }) {
   };
 
   const closeEquipmentDetails = () => {
+    setCompleteRequestOpen(false);
+    setQuantityError('');
     setSelectedEquipment(null);
   };
+
+  const openCompleteRequestForm = () => {
+    if (!selectedEquipment) return;
+
+    setRequestFormValues((currentValues) => {
+      if (currentValues[selectedEquipment.id]) return currentValues;
+
+      const today = new Date();
+      const borrowingDate = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, '0'),
+        String(today.getDate()).padStart(2, '0'),
+      ].join('-');
+      const returnDate = new Date(today);
+      returnDate.setDate(returnDate.getDate() + 1);
+      const expectedReturnDate = [
+        returnDate.getFullYear(),
+        String(returnDate.getMonth() + 1).padStart(2, '0'),
+        String(returnDate.getDate()).padStart(2, '0'),
+      ].join('-');
+
+      return {
+        ...currentValues,
+        [selectedEquipment.id]: {
+          quantity: '1',
+          borrowingDate,
+          expectedReturnDate,
+          purpose: '',
+        },
+      };
+    });
+    setQuantityError('');
+    setCompleteRequestOpen(true);
+  };
+
+  const closeCompleteRequestForm = () => {
+    setQuantityError('');
+    setCompleteRequestOpen(false);
+  };
+
+  const updateRequestFormValue = (field, value) => {
+    if (!selectedEquipment) return;
+
+    setRequestFormValues((currentValues) => ({
+      ...currentValues,
+      [selectedEquipment.id]: {
+        ...currentValues[selectedEquipment.id],
+        [field]: value,
+      },
+    }));
+
+    if (field === 'quantity') {
+      const quantity = Number(value);
+      if (value === '') {
+        setQuantityError('Enter a positive whole number.');
+      } else if (!Number.isInteger(quantity) || quantity < 1) {
+        setQuantityError('Enter a positive whole number.');
+      } else if (selectedEquipment.quantity !== undefined &&
+        quantity > selectedEquipment.quantity) {
+        setQuantityError(
+          `Quantity cannot exceed the ${selectedEquipment.quantity} available units.`
+        );
+      } else {
+        setQuantityError('');
+      }
+    }
+  };
+
+  const getRequestFormValues = () => (
+    requestFormValues[selectedEquipment?.id] ?? {
+      quantity: '1',
+      borrowingDate: '',
+      expectedReturnDate: '',
+      purpose: '',
+    }
+  );
 
   const filteredEquipment = initialEquipmentData.filter((item) => {
     const matchesFilter =
@@ -136,15 +217,187 @@ export default function BrowseEquipment({ onNavigate }) {
       item.category.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesQuery;
   });
+  const currentRequestValues = selectedEquipment
+    ? getRequestFormValues()
+    : null;
+  const todayDateValue = (() => {
+    const today = new Date();
+    return [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0'),
+    ].join('-');
+  })();
+
+  const submitRequestReview = (event) => {
+    event.preventDefault();
+
+    if (!selectedEquipment || !currentRequestValues) return;
+
+    const quantity = Number(currentRequestValues.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      setQuantityError('Enter a positive whole number.');
+      return;
+    }
+
+    if (quantity > selectedEquipment.quantity) {
+      setQuantityError(
+        `Quantity cannot exceed the ${selectedEquipment.quantity} available units.`
+      );
+      return;
+    }
+
+    setQuantityError('');
+    console.log('Review request:', {
+      equipment: selectedEquipment,
+      quantity,
+      borrowingDate: currentRequestValues.borrowingDate,
+      expectedReturnDate: currentRequestValues.expectedReturnDate,
+      purpose: currentRequestValues.purpose,
+    });
+  };
 
   return (
-    <div className={`mobile-container browse-page${selectedEquipment ? ' is-request-entry' : ''}`}>
+    <div className={`mobile-container browse-page${selectedEquipment ? ' is-request-entry' : ''}${completeRequestOpen ? ' is-complete-request' : ''}`}>
       {/* Main Content Area */}
       <main
         ref={contentAreaRef}
-        className={`content-area${selectedEquipment ? ' request-entry-view' : ''}`}
+        className={`content-area${selectedEquipment ? ' request-entry-view' : ''}${completeRequestOpen ? ' complete-request-view' : ''}`}
       >
-        {selectedEquipment ? (
+        {selectedEquipment && completeRequestOpen ? (
+          /* COMPLETE REQUEST FORM SECTION */
+          <section className="complete-request-page" aria-labelledby="complete-request-title">
+            <header className="complete-request-topbar">
+              <button
+                type="button"
+                aria-label="Back to Request Entry"
+                className="complete-request-back-button"
+                onClick={closeCompleteRequestForm}
+              >
+                <BackIcon />
+              </button>
+            </header>
+
+            <header className="complete-request-header">
+              <h1 id="complete-request-title">Request equipment</h1>
+              <p>Step 1 of 2 · Enter your request</p>
+            </header>
+
+            <section className="complete-request-equipment">
+              <div className="complete-request-equipment-image">
+                {selectedEquipment.imageUrl ? (
+                  <img
+                    src={selectedEquipment.imageUrl}
+                    alt={selectedEquipment.name}
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="complete-request-equipment-info">
+                <h2>{selectedEquipment.name}</h2>
+                <p>
+                  Equipment ID: {selectedEquipment.id} · Owner: SSG
+                </p>
+                <p className="complete-request-availability">
+                  Available · {selectedEquipment.quantity} units
+                </p>
+              </div>
+            </section>
+
+            <form className="complete-request-form" onSubmit={submitRequestReview}>
+              <div className="complete-request-borrower">
+                <span>Borrower</span>
+                <strong>{user?.fullName?.trim() || 'Juan Dela Cruz'}</strong>
+                <p>Student ID: {user?.studentId?.trim() || '2026-001'}</p>
+              </div>
+
+              <p className="complete-request-required">* Required fields</p>
+
+              <label className="complete-request-field">
+                <span>Quantity <b>*</b></span>
+                <input
+                  type="number"
+                  value={currentRequestValues.quantity}
+                  onChange={(event) => updateRequestFormValue('quantity', event.target.value)}
+                  aria-describedby="complete-request-quantity-help"
+                  aria-invalid={Boolean(quantityError)}
+                  required
+                />
+                {quantityError ? (
+                  <small id="complete-request-quantity-help" className="complete-request-error" role="alert">
+                    {quantityError}
+                  </small>
+                ) : (
+                  <small id="complete-request-quantity-help">
+                    {selectedEquipment.quantity} available · Enter a whole number from 1–{selectedEquipment.quantity}.
+                  </small>
+                )}
+              </label>
+
+              <label className="complete-request-field">
+                <span>Intended Borrowing Date <b>*</b></span>
+                <input
+                  type="date"
+                  min={todayDateValue}
+                  value={currentRequestValues.borrowingDate}
+                  onChange={(event) => {
+                    const borrowingDate = event.target.value;
+                    updateRequestFormValue('borrowingDate', borrowingDate);
+                    if (
+                      currentRequestValues.expectedReturnDate &&
+                      currentRequestValues.expectedReturnDate < borrowingDate
+                    ) {
+                      updateRequestFormValue('expectedReturnDate', borrowingDate);
+                    }
+                  }}
+                  required
+                />
+              </label>
+
+              <label className="complete-request-field">
+                <span>Expected Return Date <b>*</b></span>
+                <input
+                  type="date"
+                  min={currentRequestValues.borrowingDate || todayDateValue}
+                  value={currentRequestValues.expectedReturnDate}
+                  onChange={(event) =>
+                    updateRequestFormValue('expectedReturnDate', event.target.value)
+                  }
+                  required
+                />
+                <small>Return date must be on or after borrowing date.</small>
+              </label>
+
+              <label className="complete-request-field">
+                <span>Purpose <b>*</b></span>
+                <input
+                  type="text"
+                  value={currentRequestValues.purpose}
+                  onChange={(event) => updateRequestFormValue('purpose', event.target.value)}
+                  required
+                />
+              </label>
+
+              <p className="complete-request-hint">
+                Review your details before submitting. Your request will be sent to an admin for review.
+              </p>
+
+              <div className="complete-request-actions">
+                <button type="submit" className="complete-request-submit">
+                  Review Request
+                </button>
+                <button
+                  type="button"
+                  className="complete-request-cancel"
+                  onClick={closeEquipmentDetails}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </section>
+        ) : selectedEquipment ? (
           /* REQUEST ENTRY PAGE SECTION */
           <section className="request-entry" aria-labelledby="request-entry-title">
             <header className="request-entry-topbar">
@@ -236,7 +489,7 @@ export default function BrowseEquipment({ onNavigate }) {
               <button
                 type="button"
                 className="request-entry-button request-entry-button-primary"
-                onClick={() => console.log('Proceeding to request form for:', selectedEquipment.name)}
+                onClick={openCompleteRequestForm}
               >
                 Request Equipment
               </button>

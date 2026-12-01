@@ -95,7 +95,10 @@ function App() {
             )}
 
             {currentPage === 'browse' && session && (
-                <BrowseEquipment onNavigate={handleNavigate} />
+                <BrowseEquipment
+                    user={session.user}
+                    onNavigate={handleNavigate}
+                />
             )}
 
             {currentPage === 'browse' && !session && (
