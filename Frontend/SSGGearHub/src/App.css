@@ -3216,6 +3216,207 @@ body::-webkit-scrollbar,
     color: #172033;
 }
 
+/* REQUEST SUBMITTED PAGE STYLES */
+
+.browse-page .content-area.request-submitted-view {
+    padding: 16px 16px 24px;
+}
+
+.browse-page .request-submitted-page {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.browse-page .request-submitted-topbar {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+}
+
+.browse-page .request-submitted-back-button {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background-color: #f3f4f6;
+    color: #111827;
+    cursor: pointer;
+}
+
+.browse-page .request-submitted-back-button:hover {
+    background-color: #e5e7eb;
+}
+
+.browse-page .request-submitted-back-button:focus-visible,
+.browse-page .request-submitted-actions button:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+}
+
+.browse-page .request-submitted-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.browse-page .request-submitted-check {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #d1fae5;
+    color: #047857;
+}
+
+.browse-page .request-submitted-check svg {
+    width: 26px;
+    height: 26px;
+}
+
+.browse-page .request-submitted-success h1 {
+    color: #172033;
+    font-size: 23px;
+    line-height: 1.2;
+}
+
+.browse-page .request-submitted-success p {
+    max-width: 340px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.browse-page .request-submitted-summary,
+.browse-page .request-submitted-equipment {
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.browse-page .request-submitted-summary {
+    padding: 14px;
+}
+
+.browse-page .request-submitted-card-heading h2 {
+    color: #172033;
+    font-size: 16px;
+}
+
+.browse-page .request-submitted-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 10px 0 0;
+}
+
+.browse-page .request-submitted-summary-list div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.browse-page .request-submitted-summary-list dt {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.browse-page .request-submitted-summary-list dd {
+    margin: 0;
+    color: #172033;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.browse-page .request-submitted-equipment {
+    min-height: 106px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+.browse-page .request-submitted-equipment-image {
+    width: 82px;
+    height: 68px;
+    flex: 0 0 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.browse-page .request-submitted-equipment-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.browse-page .request-submitted-equipment-info {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.browse-page .request-submitted-equipment-info h2 {
+    color: #172033;
+    font-size: 17px;
+}
+
+.browse-page .request-submitted-equipment-info p {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.browse-page .request-submitted-stock {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.browse-page .request-submitted-stock span {
+    padding: 5px 6px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.browse-page .request-submitted-stock span:last-child {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.browse-page .request-submitted-actions button {
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 11px;
+    background: #bd1e1e;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.browse-page .request-submitted-actions button:hover {
+    background: #a71919;
+}
+
 @media (max-width: 340px) {
     .browse-page .content-area.request-entry-view {
         padding-right: 12px;
@@ -3226,6 +3427,10 @@ body::-webkit-scrollbar,
         padding-left: 12px;
     }
     .browse-page .content-area.review-request-view {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+    .browse-page .content-area.request-submitted-view {
         padding-right: 12px;
         padding-left: 12px;
     }
@@ -3280,5 +3485,15 @@ body::-webkit-scrollbar,
 
     .browse-page .review-request-summary {
         padding: 12px;
+    }
+
+    .browse-page .request-submitted-equipment {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .browse-page .request-submitted-equipment-image {
+        width: 68px;
+        flex-basis: 68px;
     }
 }

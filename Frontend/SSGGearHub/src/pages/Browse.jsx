@@ -108,6 +108,7 @@ export default function BrowseEquipment({ onNavigate, user }) {
   const [selectedEquipment, setSelectedEquipment] = useState(null);
   const [completeRequestOpen, setCompleteRequestOpen] = useState(false);
   const [reviewRequestOpen, setReviewRequestOpen] = useState(false);
+  const [requestSubmittedOpen, setRequestSubmittedOpen] = useState(false);
   const [requestFormValues, setRequestFormValues] = useState({});
   const [quantityError, setQuantityError] = useState('');
   const contentAreaRef = useRef(null);
@@ -131,6 +132,7 @@ export default function BrowseEquipment({ onNavigate, user }) {
   const closeEquipmentDetails = () => {
     setCompleteRequestOpen(false);
     setReviewRequestOpen(false);
+    setRequestSubmittedOpen(false);
     setQuantityError('');
     setSelectedEquipment(null);
   };
@@ -172,17 +174,35 @@ export default function BrowseEquipment({ onNavigate, user }) {
   const closeCompleteRequestForm = () => {
     setQuantityError('');
     setReviewRequestOpen(false);
+    setRequestSubmittedOpen(false);
     setCompleteRequestOpen(false);
   };
 
   const closeReviewRequest = () => {
     setReviewRequestOpen(false);
+    setRequestSubmittedOpen(false);
     setCompleteRequestOpen(true);
   };
 
   const editReviewRequest = () => {
     setReviewRequestOpen(false);
+    setRequestSubmittedOpen(false);
     setCompleteRequestOpen(true);
+  };
+
+  const closeRequestSubmitted = () => {
+    setRequestSubmittedOpen(false);
+    setReviewRequestOpen(true);
+  };
+
+  const submitRequest = () => {
+    setReviewRequestOpen(false);
+    setCompleteRequestOpen(false);
+    setRequestSubmittedOpen(true);
+  };
+
+  const viewRequestDetails = () => {
+    onNavigate?.('requests');
   };
 
   const updateRequestFormValue = (field, value) => {
@@ -277,13 +297,87 @@ export default function BrowseEquipment({ onNavigate, user }) {
   };
 
   return (
-    <div className={`mobile-container browse-page${selectedEquipment ? ' is-request-entry' : ''}${completeRequestOpen ? ' is-complete-request' : ''}${reviewRequestOpen ? ' is-review-request' : ''}`}>
+    <div className={`mobile-container browse-page${selectedEquipment ? ' is-request-entry' : ''}${completeRequestOpen ? ' is-complete-request' : ''}${reviewRequestOpen ? ' is-review-request' : ''}${requestSubmittedOpen ? ' is-request-submitted' : ''}`}>
       {/* Main Content Area */}
       <main
         ref={contentAreaRef}
-        className={`content-area${selectedEquipment ? ' request-entry-view' : ''}${completeRequestOpen ? ' complete-request-view' : ''}${reviewRequestOpen ? ' review-request-view' : ''}`}
+        className={`content-area${selectedEquipment ? ' request-entry-view' : ''}${completeRequestOpen ? ' complete-request-view' : ''}${reviewRequestOpen ? ' review-request-view' : ''}${requestSubmittedOpen ? ' request-submitted-view' : ''}`}
       >
-        {selectedEquipment && reviewRequestOpen ? (
+        {selectedEquipment && requestSubmittedOpen ? (
+          /* REQUEST SUBMITTED SECTION */
+          <section className="request-submitted-page" aria-labelledby="request-submitted-title">
+            <header className="request-submitted-topbar">
+              <button
+                type="button"
+                aria-label="Back to Review Request"
+                className="request-submitted-back-button"
+                onClick={closeRequestSubmitted}
+              >
+                <BackIcon />
+              </button>
+            </header>
+
+            <section className="request-submitted-success">
+              <div className="request-submitted-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <h1 id="request-submitted-title">Request Submitted!</h1>
+              <p>Your request has been prepared for admin review.</p>
+            </section>
+
+            <section className="request-submitted-summary">
+              <div className="request-submitted-card-heading">
+                <h2>Request summary</h2>
+              </div>
+              <dl className="request-submitted-summary-list">
+                <div>
+                  <dt>Requester</dt>
+                  <dd>{user?.fullName?.trim() || 'Juan Dela Cruz'}</dd>
+                </div>
+                <div>
+                  <dt>Equipment + Qty</dt>
+                  <dd>{selectedEquipment.name} · qty {currentRequestValues.quantity}</dd>
+                </div>
+                <div>
+                  <dt>Intended dates</dt>
+                  <dd>
+                    {formatRequestDate(currentRequestValues.borrowingDate)} – {formatRequestDate(currentRequestValues.expectedReturnDate)}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Purpose</dt>
+                  <dd>{currentRequestValues.purpose}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section className="request-submitted-equipment">
+              <div className="request-submitted-equipment-image">
+                {selectedEquipment.imageUrl ? (
+                  <img src={selectedEquipment.imageUrl} alt={selectedEquipment.name} />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="request-submitted-equipment-info">
+                <h2>{selectedEquipment.name}</h2>
+                <p>qty {currentRequestValues.quantity} requested</p>
+                <div className="request-submitted-stock">
+                  <span>Total {selectedEquipment.totalStock}</span>
+                  <span>Available {selectedEquipment.quantity}</span>
+                </div>
+              </div>
+            </section>
+
+            <footer className="request-submitted-actions">
+              <button type="button" onClick={viewRequestDetails}>
+                View Request Details
+              </button>
+            </footer>
+          </section>
+        ) : selectedEquipment && reviewRequestOpen ? (
           /* REVIEW REQUEST SECTION */
           <section className="review-request-page" aria-labelledby="review-request-title">
             <header className="review-request-topbar">
@@ -348,7 +442,11 @@ export default function BrowseEquipment({ onNavigate, user }) {
             </section>
 
             <div className="review-request-actions">
-              <button type="button" className="review-request-submit">
+              <button
+                type="button"
+                className="review-request-submit"
+                onClick={submitRequest}
+              >
                 Submit Request
               </button>
               <button
