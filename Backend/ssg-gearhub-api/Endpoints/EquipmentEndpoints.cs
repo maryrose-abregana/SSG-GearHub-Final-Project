@@ -184,8 +184,13 @@ namespace ssg_gearhub_api.Endpoints
                 .Produces(StatusCodes.Status403Forbidden)
                 .Produces(StatusCodes.Status404NotFound);
 
-            app.MapPatch("/api/equipment/{id}/archive", async (string id, ApplicationDbContext db) =>
+            app.MapPatch("/api/equipment/{id}/archive", async (string id, ApplicationDbContext db, HttpContext context) =>
             {
+                if (!context.User.IsInRole("Admin"))
+                {
+                    return Results.Forbid();
+                }
+
                 var equipment = await db.Equipment
                     .FirstOrDefaultAsync(e => e.EquipmentId == id && !e.IsDeleted);
 
@@ -206,7 +211,13 @@ namespace ssg_gearhub_api.Endpoints
                 {
                     message = "Equipment archived successfully."
                 });
-            });
+            })
+            .WithName("ArchiveEquipment")
+            .WithTags("Equipment")
+            .RequireAuthorization()
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status404NotFound);
 
             return app;
         }
