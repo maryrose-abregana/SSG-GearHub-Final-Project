@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import ProjectorImage from '../assets/Projector.svg';
 import LaptopImage from '../assets/Laptop.svg';
 import CameraImage from '../assets/Camera.svg';
@@ -50,13 +50,24 @@ const ProfileIcon = () => (
   </svg>
 );
 
+const BackIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <line x1="19" y1="12" x2="5" y2="12" />
+    <polyline points="12 19 5 12 12 5" />
+  </svg>
+);
+
+const equipmentOwner = 'SSG';
+
 const initialEquipmentData = [
   {
     id: 1,
     name: 'Projector',
     category: 'Audio-Visual',
     status: 'Available',
+    totalStock: 5,
     quantity: 5,
+    description: 'Sonic PA503HD projector.',
     imageUrl: ProjectorImage,
   },
   {
@@ -64,7 +75,9 @@ const initialEquipmentData = [
     name: 'Laptop',
     category: 'Computing',
     status: 'Available',
+    totalStock: 5,
     quantity: 2,
+    description: 'Dell Latitude 5420 laptop.',
     imageUrl: LaptopImage,
   },
   {
@@ -72,7 +85,9 @@ const initialEquipmentData = [
     name: 'Camera',
     category: 'Media',
     status: 'Available',
+    totalStock: 5,
     quantity: 1,
+    description: 'Canon EOS 250D camera.',
     imageUrl: CameraImage,
   },
   {
@@ -80,7 +95,9 @@ const initialEquipmentData = [
     name: 'Extension Cord',
     category: 'Accessory',
     status: 'Available',
+    totalStock: 5,
     quantity: 7,
+    description: 'Belkin 8-outlet extension cord.',
     imageUrl: ExtensionCordImage,
   },
 ];
@@ -88,8 +105,28 @@ const initialEquipmentData = [
 export default function BrowseEquipment({ onNavigate }) {
   const [activeFilter, setActiveFilter] = useState('Available');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedEquipment, setSelectedEquipment] = useState(null);
+  const contentAreaRef = useRef(null);
+  const browseScrollPosition = useRef(0);
 
   const filters = ['All', 'Available', 'Borrowed', 'Repair'];
+
+  useLayoutEffect(() => {
+    if (contentAreaRef.current) {
+      contentAreaRef.current.scrollTop = selectedEquipment
+        ? 0
+        : browseScrollPosition.current;
+    }
+  }, [selectedEquipment]);
+
+  const openEquipmentDetails = (equipment) => {
+    browseScrollPosition.current = contentAreaRef.current?.scrollTop ?? 0;
+    setSelectedEquipment(equipment);
+  };
+
+  const closeEquipmentDetails = () => {
+    setSelectedEquipment(null);
+  };
 
   const filteredEquipment = initialEquipmentData.filter((item) => {
     const matchesFilter =
@@ -101,72 +138,181 @@ export default function BrowseEquipment({ onNavigate }) {
   });
 
   return (
-    <div className="mobile-container browse-page">
+    <div className={`mobile-container browse-page${selectedEquipment ? ' is-request-entry' : ''}`}>
       {/* Main Content Area */}
-      <main className="content-area">
-        {/* Page Title & Subtitle */}
-        <section className="header-section">
-          <h1 className="page-title">Browse Equipment</h1>
-          <p className="page-subtitle">Snapshot as of 15 Sep 2026</p>
-        </section>
-
-        {/* Search Bar */}
-        <div className="search-bar">
-          <SearchIcon />
-          <input
-            type="text"
-            className="search-input"
-            placeholder="Search equipment..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-        </div>
-
-        {/* Filter Pills */}
-        <div className="filter-chips">
-          {filters.map((filter) => (
-            <button
-              key={filter}
-              type="button"
-              className={`chip-button ${activeFilter === filter ? 'active' : ''}`}
-              onClick={() => setActiveFilter(filter)}
-            >
-              {filter}
-            </button>
-          ))}
-        </div>
-
-        {/* Equipment List */}
-        <div className="equipment-list">
-          {filteredEquipment.map((item) => (
-            <article key={item.id} className="equipment-card">
-              <div className="card-top">
-                <div className="image-container">
-                  <img src={item.imageUrl} alt={item.name} className="product-thumb" />
-                </div>
-                <div className="card-info">
-                  <h2 className="item-name">{item.name}</h2>
-                  <span className="item-category">{item.category}</span>
-                  <div className="badge-row">
-                    <span className="status-badge available">{item.status}</span>
-                    <span className="quantity-count">{item.quantity} available</span>
-                  </div>
-                </div>
-              </div>
+      <main
+        ref={contentAreaRef}
+        className={`content-area${selectedEquipment ? ' request-entry-view' : ''}`}
+      >
+        {selectedEquipment ? (
+          /* REQUEST ENTRY PAGE SECTION */
+          <section className="request-entry" aria-labelledby="request-entry-title">
+            <header className="request-entry-topbar">
               <button
                 type="button"
-                className="browse-details-button"
-                onClick={() => console.log('Viewing details for:', item.name)}
+                aria-label="Back to Browse Equipment"
+                className="request-entry-back-button"
+                onClick={closeEquipmentDetails}
               >
-                View Details
+                <BackIcon />
               </button>
-            </article>
-          ))}
-        </div>
+            </header>
+
+            <section className="request-entry-summary">
+              <div className="request-entry-thumb-wrapper">
+                {selectedEquipment.imageUrl ? (
+                  <img
+                    src={selectedEquipment.imageUrl}
+                    alt={selectedEquipment.name}
+                    className="request-entry-thumbnail"
+                  />
+                ) : (
+                  <span className="request-entry-image-unavailable">Image unavailable</span>
+                )}
+              </div>
+              <div className="request-entry-summary-info">
+                <h1 id="request-entry-title" className="request-entry-title">
+                  {selectedEquipment.name}
+                </h1>
+                <p className="request-entry-owner">Owner: {equipmentOwner}</p>
+                <div className="request-entry-meta-row">
+                  {selectedEquipment.status && (
+                    <span className="request-entry-status">{selectedEquipment.status}</span>
+                  )}
+                  {selectedEquipment.category && (
+                    <span className="request-entry-category">
+                      Category: {selectedEquipment.category}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section className="request-entry-details">
+              <h2 className="request-entry-section-title">Equipment Details</h2>
+              <p className="request-entry-section-subtitle">
+                {selectedEquipment.description}
+              </p>
+
+              <dl className="request-entry-details-grid">
+                {selectedEquipment.category && (
+                  <div className="request-entry-grid-item">
+                    <dt>Category</dt>
+                    <dd>{selectedEquipment.category}</dd>
+                  </div>
+                )}
+                <div className="request-entry-grid-item">
+                  <dt>Owner</dt>
+                  <dd>{equipmentOwner}</dd>
+                </div>
+                {Number.isFinite(selectedEquipment.totalStock) && (
+                  <div className="request-entry-grid-item">
+                    <dt>Total Stock</dt>
+                    <dd>{selectedEquipment.totalStock}</dd>
+                  </div>
+                )}
+                {Number.isFinite(selectedEquipment.quantity) && (
+                  <div className="request-entry-grid-item">
+                    <dt>Available Stock</dt>
+                    <dd>{selectedEquipment.quantity}</dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+
+            <p className="request-entry-instruction">
+              {selectedEquipment.name}. Request a quantity up to the currently available stock.
+              Approval is required before collection at the SSG Office.
+            </p>
+
+            <div className="request-entry-actions">
+              <button
+                type="button"
+                className="request-entry-button request-entry-button-outline"
+                onClick={closeEquipmentDetails}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="request-entry-button request-entry-button-primary"
+                onClick={() => console.log('Proceeding to request form for:', selectedEquipment.name)}
+              >
+                Request Equipment
+              </button>
+            </div>
+
+            <p className="request-entry-hint">
+              Next: complete your request form, then review before submitting.
+            </p>
+          </section>
+        ) : (
+          <>
+            {/* Page Title & Subtitle */}
+            <section className="header-section">
+              <h1 className="page-title">Browse Equipment</h1>
+              <p className="page-subtitle">Snapshot as of 15 Sep 2026</p>
+            </section>
+
+            {/* Search Bar */}
+            <div className="search-bar">
+              <SearchIcon />
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Search equipment..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+
+            {/* Filter Pills */}
+            <div className="filter-chips">
+              {filters.map((filter) => (
+                <button
+                  key={filter}
+                  type="button"
+                  className={`chip-button ${activeFilter === filter ? 'active' : ''}`}
+                  onClick={() => setActiveFilter(filter)}
+                >
+                  {filter}
+                </button>
+              ))}
+            </div>
+
+            {/* Equipment List */}
+            <div className="equipment-list">
+              {filteredEquipment.map((item) => (
+                <article key={item.id} className="equipment-card">
+                  <div className="card-top">
+                    <div className="image-container">
+                      <img src={item.imageUrl} alt={item.name} className="product-thumb" />
+                    </div>
+                    <div className="card-info">
+                      <h2 className="item-name">{item.name}</h2>
+                      <span className="item-category">{item.category}</span>
+                      <div className="badge-row">
+                        <span className="status-badge available">{item.status}</span>
+                        <span className="quantity-count">{item.quantity} available</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="browse-details-button"
+                    onClick={() => openEquipmentDetails(item)}
+                  >
+                    View Details
+                  </button>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </main>
 
       {/* Bottom Navigation */}
-      <nav className="bottom-nav">
+      {!selectedEquipment && <nav className="bottom-nav">
         <button
           type="button"
           className="nav-item"
@@ -207,7 +353,7 @@ export default function BrowseEquipment({ onNavigate }) {
           <ProfileIcon />
           <span>Profile</span>
         </button>
-      </nav>
+      </nav>}
     </div>
   );
 }
