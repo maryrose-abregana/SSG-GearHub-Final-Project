@@ -3286,7 +3286,7 @@ body::-webkit-scrollbar,
 
 .browse-page .request-submitted-success h1 {
     color: #172033;
-    font-size: 23px;
+    font-size: 24px;
     line-height: 1.2;
 }
 
@@ -3305,30 +3305,32 @@ body::-webkit-scrollbar,
 }
 
 .browse-page .request-submitted-summary {
-    padding: 14px;
+    padding: 14px 16px;
 }
 
 .browse-page .request-submitted-card-heading h2 {
     color: #172033;
-    font-size: 16px;
+    font-size: 17px;
 }
 
 .browse-page .request-submitted-summary-list {
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    margin: 10px 0 0;
+    gap: 7px;
+    margin: 12px 0 0;
 }
 
 .browse-page .request-submitted-summary-list div {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .browse-page .request-submitted-summary-list dt {
     color: #6b7280;
     font-size: 12px;
+    flex: 0 0 auto;
 }
 
 .browse-page .request-submitted-summary-list dd {
@@ -3336,15 +3338,16 @@ body::-webkit-scrollbar,
     color: #172033;
     font-size: 13px;
     font-weight: 700;
+    text-align: right;
     overflow-wrap: anywhere;
 }
 
 .browse-page .request-submitted-equipment {
-    min-height: 106px;
+    min-height: 112px;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px;
+    padding: 12px 14px;
 }
 
 .browse-page .request-submitted-equipment-image {
@@ -3382,7 +3385,7 @@ body::-webkit-scrollbar,
 
 .browse-page .request-submitted-stock {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, auto));
     gap: 6px;
 }
 
@@ -3415,6 +3418,10 @@ body::-webkit-scrollbar,
 
 .browse-page .request-submitted-actions button:hover {
     background: #a71919;
+}
+
+.my-request-page .submitted-request-card {
+    margin: 12px 0;
 }
 
 @media (max-width: 340px) {

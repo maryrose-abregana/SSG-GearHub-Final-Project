@@ -16,6 +16,7 @@ function App() {
     const [navigationHistory, setNavigationHistory] = useState([]);
     const [session, setSession] = useState(null);
     const [notice, setNotice] = useState('');
+    const [submittedRequest, setSubmittedRequest] = useState(null);
     
 
     const handleNavigate = (page, message = '') => {
@@ -50,6 +51,7 @@ function App() {
 
     const handleLogin = (loginResponse) => {
         setSession(loginResponse);
+        setSubmittedRequest(null);
         setNotice('');
         setNavigationHistory([]);
         setCurrentPage('home');
@@ -58,6 +60,7 @@ function App() {
 
     const handleLogout = () => {
         setSession(null);
+        setSubmittedRequest(null);
         setNavigationHistory([]);
         setNotice('');
         setCurrentPage('login');
@@ -98,6 +101,7 @@ function App() {
                 <BrowseEquipment
                     user={session.user}
                     onNavigate={handleNavigate}
+                    onSubmitRequest={setSubmittedRequest}
                 />
             )}
 
@@ -106,7 +110,10 @@ function App() {
             )}
 
             {currentPage === 'requests' && session && (
-                <MyRequest onNavigate={handleNavigate} />
+                <MyRequest
+                    onNavigate={handleNavigate}
+                    submittedRequest={submittedRequest}
+                />
             )}
 
             {currentPage === 'requests' && !session && (

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import ProjectorImage from '../assets/Projector.svg';
 
 const BackIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -46,27 +45,25 @@ const ProfileIcon = () => (
   </svg>
 );
 
-const initialRequestsData = [
-  {
-    id: 'REQ-2026-010',
-    title: 'Projector #01',
-    status: 'Pending review',
-    categoryTab: 'Pending',
-    quantity: 1,
-    purpose: 'Class Presentation',
-    submittedAt: '14 Sep 2026 · 9:20 AM',
-    intendedDates: '16–18 Sep 2026 · Due 18 Sep',
-    imageUrl: ProjectorImage,
-  },
-];
+const initialRequestsData = [];
 
 const filters = ['Pending', 'Active Borrowings', 'Return Pending', 'History'];
 
-export default function MyRequest({ onNavigate }) {
+export default function MyRequest({ onNavigate, submittedRequest }) {
   const [activeFilter, setActiveFilter] = useState('Pending');
   const filteredRequests = initialRequestsData.filter(
     (request) => request.categoryTab === activeFilter
   );
+  const formatRequestDate = (dateValue) => {
+    if (!dateValue) return '';
+    const [year, month, day] = dateValue.split('-').map(Number);
+    if (!year || !month || !day) return dateValue;
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(year, month - 1, day));
+  };
 
   return (
     <div className="mobile-container my-request-page">
@@ -97,9 +94,41 @@ export default function MyRequest({ onNavigate }) {
           ))}
         </section>
 
+        {submittedRequest && (
+          <article className="request-card submitted-request-card">
+            <header className="card-header">
+              <div className="card-header-left">
+                <h2 className="request-title">{submittedRequest.equipmentName}</h2>
+              </div>
+              {submittedRequest.equipmentImageUrl && (
+                <div className="card-thumb-wrapper">
+                  <img
+                    src={submittedRequest.equipmentImageUrl}
+                    alt={submittedRequest.equipmentName}
+                    className="card-thumb"
+                  />
+                </div>
+              )}
+            </header>
+
+            <div className="card-details">
+              {submittedRequest.requesterName && (
+                <p className="detail-primary">Requester: {submittedRequest.requesterName}</p>
+              )}
+              <p className="detail-primary">
+                Quantity {submittedRequest.quantity} · {submittedRequest.purpose}
+              </p>
+              <p className="detail-secondary">
+                Intended {formatRequestDate(submittedRequest.borrowingDate)} – {formatRequestDate(submittedRequest.expectedReturnDate)}
+              </p>
+            </div>
+          </article>
+        )}
+
         <p className="summary-text">
-          15 Sep 2026 · {filteredRequests.length} {activeFilter.toLowerCase()} request
-          {filteredRequests.length === 1 ? '' : 's'}
+          {filteredRequests.length + (activeFilter === 'Pending' && submittedRequest ? 1 : 0)}{' '}
+          {activeFilter.toLowerCase()} request
+          {filteredRequests.length + (activeFilter === 'Pending' && submittedRequest ? 1 : 0) === 1 ? '' : 's'}
         </p>
 
         <section className="request-list" aria-label={`${activeFilter} requests`}>

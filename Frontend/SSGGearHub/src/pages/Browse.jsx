@@ -102,7 +102,7 @@ const initialEquipmentData = [
   },
 ];
 
-export default function BrowseEquipment({ onNavigate, user }) {
+export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
   const [activeFilter, setActiveFilter] = useState('Available');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEquipment, setSelectedEquipment] = useState(null);
@@ -196,6 +196,19 @@ export default function BrowseEquipment({ onNavigate, user }) {
   };
 
   const submitRequest = () => {
+    if (selectedEquipment && currentRequestValues) {
+      onSubmitRequest?.({
+        equipmentId: selectedEquipment.id,
+        equipmentName: selectedEquipment.name,
+        equipmentImageUrl: selectedEquipment.imageUrl,
+        quantity: Number(currentRequestValues.quantity),
+        borrowingDate: currentRequestValues.borrowingDate,
+        expectedReturnDate: currentRequestValues.expectedReturnDate,
+        purpose: currentRequestValues.purpose,
+        requesterName: user?.fullName?.trim() || '',
+        requesterStudentId: user?.studentId?.trim() || '',
+      });
+    }
     setReviewRequestOpen(false);
     setCompleteRequestOpen(false);
     setRequestSubmittedOpen(true);
@@ -332,10 +345,12 @@ export default function BrowseEquipment({ onNavigate, user }) {
                 <h2>Request summary</h2>
               </div>
               <dl className="request-submitted-summary-list">
-                <div>
-                  <dt>Requester</dt>
-                  <dd>{user?.fullName?.trim() || 'Juan Dela Cruz'}</dd>
-                </div>
+                {user?.fullName?.trim() && (
+                  <div>
+                    <dt>Requester</dt>
+                    <dd>{user.fullName.trim()}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>Equipment + Qty</dt>
                   <dd>{selectedEquipment.name} · qty {currentRequestValues.quantity}</dd>
@@ -367,6 +382,12 @@ export default function BrowseEquipment({ onNavigate, user }) {
                 <div className="request-submitted-stock">
                   <span>Total {selectedEquipment.totalStock}</span>
                   <span>Available {selectedEquipment.quantity}</span>
+                  {selectedEquipment.reserved !== undefined && (
+                    <span>Reserved {selectedEquipment.reserved}</span>
+                  )}
+                  {selectedEquipment.borrowed !== undefined && (
+                    <span>Borrowed {selectedEquipment.borrowed}</span>
+                  )}
                 </div>
               </div>
             </section>
@@ -419,7 +440,10 @@ export default function BrowseEquipment({ onNavigate, user }) {
               <dl>
                 <div>
                   <dt>Borrower</dt>
-                  <dd>{user?.fullName?.trim() || 'Juan Dela Cruz'} · Student ID: {user?.studentId?.trim() || '2026-001'}</dd>
+                  <dd>
+                    {user?.fullName?.trim() || 'Requester name unavailable'}
+                    {user?.studentId?.trim() && ` · Student ID: ${user.studentId.trim()}`}
+                  </dd>
                 </div>
                 <div>
                   <dt>Intended Borrowing Date</dt>
@@ -502,8 +526,8 @@ export default function BrowseEquipment({ onNavigate, user }) {
             <form className="complete-request-form" onSubmit={submitRequestReview}>
               <div className="complete-request-borrower">
                 <span>Borrower</span>
-                <strong>{user?.fullName?.trim() || 'Juan Dela Cruz'}</strong>
-                <p>Student ID: {user?.studentId?.trim() || '2026-001'}</p>
+                {user?.fullName?.trim() && <strong>{user.fullName.trim()}</strong>}
+                {user?.studentId?.trim() && <p>Student ID: {user.studentId.trim()}</p>}
               </div>
 
               <p className="complete-request-required">* Required fields</p>
