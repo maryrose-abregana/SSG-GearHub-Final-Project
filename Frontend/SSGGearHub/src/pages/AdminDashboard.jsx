@@ -7,7 +7,16 @@ import RequestDetails from './RequestDetails';
 import RequestManagement from './RequestManagement';
 import BorrowingRecords from './BorrowingRecords';
 import EquipmentManagement from './EquipmentManagement';
+import EquipmentDetails from './EquipmentDetails';
+import ReturnsConditionCheck from './ReturnsConditionCheck';
 import FeedbackManagement from './FeedbackManagement';
+import PenaltyManagement from './PenaltyManagement';
+import PenaltyDetails from './PenaltyDetails';
+import UserManagement from './UserManagement';
+import Reports from './Reports';
+import Settings from './Settings';
+import PenaltyRules from './PenaltyRules';
+import AdminAccount from './AdminAccount';
 import { getRequestStudentName, statusClassName } from '../requestHelpers';
 
 const navigationItems = [
@@ -15,14 +24,26 @@ const navigationItems = [
     { label: 'Request Management', icon: 'requests', page: 'requests' },
     { label: 'Borrowing Records', icon: 'records', page: 'borrowing-records' },
     { label: 'Equipment Management', icon: 'equipment', page: 'equipment' },
-    { label: 'Returns & Condition Check', icon: 'return' },
-    { label: 'Penalty Management', icon: 'penalty' },
+    { label: 'Returns & Condition Check', icon: 'return', page: 'returns' },
+    { label: 'Penalty Management', icon: 'penalty', page: 'penalties' },
     { label: 'Feedback', icon: 'feedback', page: 'feedback' },
-    { label: 'User Management', icon: 'users' },
-    { label: 'Reports', icon: 'reports' },
-    { label: 'Settings', icon: 'settings' },
+    { label: 'User Management', icon: 'users', page: 'users' },
+    { label: 'Reports', icon: 'reports', page: 'reports' },
+    { label: 'Settings', icon: 'settings', page: 'settings' },
 ];
 const emptyList = [];
+const defaultNotificationPreferences = {
+    requestUpdates: true,
+    releaseInstructions: true,
+    returnConfirmation: true,
+    assessedPenalties: true,
+};
+const defaultPenaltyPolicy = {
+    reference: '',
+    effectiveDate: '',
+    approver: '',
+    amountBasis: '',
+};
 
 const formatDate = (value) => {
     if (!value) return '—';
@@ -39,6 +60,11 @@ const AdminDashboard = ({ session, onLogout }) => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [currentPage, setCurrentPage] = useState('dashboard');
     const [selectedRequestId, setSelectedRequestId] = useState('');
+    const [selectedEquipmentId, setSelectedEquipmentId] = useState('');
+    const [selectedPenaltyId, setSelectedPenaltyId] = useState('');
+    const [profileName, setProfileName] = useState(session.user?.fullName || 'SSG Administrator');
+    const [notificationPreferences, setNotificationPreferences] = useState(defaultNotificationPreferences);
+    const [penaltyPolicy, setPenaltyPolicy] = useState(defaultPenaltyPolicy);
 
     useEffect(() => {
         if (isPreviewMode) return undefined;
@@ -71,6 +97,18 @@ const AdminDashboard = ({ session, onLogout }) => {
     const equipment = dashboardData?.equipment || emptyList;
     const penalties = dashboardData?.penalties || emptyList;
     const feedback = dashboardData?.feedback || emptyList;
+    const users = dashboardData?.users || (isPreviewMode ? emptyList : requests.reduce((records, request) => {
+        const userId = request.userId || request.studentId || request.borrowerName;
+        if (!userId || records.some((user) => user.userId === userId)) return records;
+        return [...records, {
+            userId,
+            studentId: request.studentId,
+            fullName: request.borrowerName || request.studentName || 'Student',
+            courseSection: request.courseSection || request.program || request.department,
+            accountStatus: 'Active',
+            lastActivity: request.updatedAt || request.submittedAt,
+        }];
+    }, []));
     const today = new Date().toISOString().slice(0, 10);
 
     const metrics = useMemo(() => {
@@ -154,12 +192,50 @@ const AdminDashboard = ({ session, onLogout }) => {
             };
         });
     };
+    const updatePenalty = (updatedPenalty) => {
+        setDashboardData((currentData) => {
+            if (!currentData) return currentData;
+            const existing = (currentData.penalties || emptyList).some(
+                (penalty) => penalty.penaltyId === updatedPenalty.penaltyId,
+            );
+            return {
+                ...currentData,
+                penalties: existing
+                    ? currentData.penalties.map((penalty) => (
+                        penalty.penaltyId === updatedPenalty.penaltyId ? updatedPenalty : penalty
+                    ))
+                    : [...(currentData.penalties || emptyList), updatedPenalty],
+            };
+        });
+    };
+    const deactivateUser = (userId, reason) => {
+        setDashboardData((currentData) => {
+            if (!currentData) return currentData;
+            return {
+                ...currentData,
+                users: (currentData.users || emptyList).map((user) => (
+                    user.userId === userId
+                        ? { ...user, accountStatus: 'Inactive', deactivationReason: reason }
+                        : user
+                )),
+            };
+        });
+    };
     const breadcrumbByPage = {
         dashboard: 'Dashboard',
         requests: 'Request Management',
         'request-details': 'Request Management / Request Details',
         'borrowing-records': 'Borrowing Records / Equipment Release',
         equipment: 'Equipment Management',
+        'equipment-details': 'Equipment Management / Equipment Details',
+        returns: 'Returns & Condition Check',
+        penalties: 'Penalty Management',
+        'penalty-details': 'Penalty Management / Penalty Details',
+        users: 'User Management',
+        reports: 'Reports',
+        settings: 'Settings',
+        'penalty-rules': 'Settings / Penalty Rules',
+        'admin-account': 'Settings / Admin Account',
         feedback: 'Feedback Management',
     };
     const breadcrumb = breadcrumbByPage[currentPage] || 'Request Management';
@@ -204,7 +280,10 @@ const AdminDashboard = ({ session, onLogout }) => {
                     <p className="admin-nav-label">Workspace</p>
                     {navigationItems.map((item) => {
                         const isActive = currentPage === item.page
-                            || (item.page === 'requests' && currentPage === 'request-details');
+                            || (item.page === 'requests' && currentPage === 'request-details')
+                            || (item.page === 'equipment' && currentPage === 'equipment-details')
+                            || (item.page === 'penalties' && currentPage === 'penalty-details')
+                            || (item.page === 'settings' && currentPage === 'penalty-rules');
 
                         return (
                         <button
@@ -226,9 +305,17 @@ const AdminDashboard = ({ session, onLogout }) => {
                     })}
                 </nav>
                 <div className="admin-sidebar-bottom">
-                    <button className="admin-nav-item" type="button" onClick={onLogout}>
+                    <button
+                        aria-current={currentPage === 'admin-account' ? 'page' : undefined}
+                        className={`admin-nav-item${currentPage === 'admin-account' ? ' is-active' : ''}`}
+                        onClick={() => {
+                            setCurrentPage('admin-account');
+                            setSidebarOpen(false);
+                        }}
+                        type="button"
+                    >
                         <Icon name="logout" size={18} />
-                        <span>Sign out</span>
+                        <span>Logout</span>
                     </button>
                 </div>
             </aside>
@@ -254,13 +341,19 @@ const AdminDashboard = ({ session, onLogout }) => {
                                 <span className="admin-notification-count">{pendingActions.length}</span>
                             )}
                         </button>
-                        <div className="admin-profile">
+                        <button
+                            aria-current={currentPage === 'admin-account' ? 'page' : undefined}
+                            aria-label="Open admin account"
+                            className="admin-profile admin-profile-button"
+                            onClick={() => setCurrentPage('admin-account')}
+                            type="button"
+                        >
                             <div className="admin-avatar" aria-hidden="true">A</div>
                             <div className="admin-profile-copy">
-                                <strong>{session.user?.fullName || 'Administrator'}</strong>
+                                <strong>{profileName || 'Administrator'}</strong>
                                 <span>System administrator</span>
                             </div>
-                        </div>
+                        </button>
                     </div>
                 </header>
 
@@ -469,8 +562,78 @@ const AdminDashboard = ({ session, onLogout }) => {
                         <EquipmentManagement
                             equipment={equipment}
                             onEquipmentChange={updateEquipment}
+                            onViewEquipment={(equipmentId) => {
+                                setSelectedEquipmentId(equipmentId);
+                                setCurrentPage('equipment-details');
+                            }}
                             requests={requests}
                             token={session.token}
+                        />
+                    ) : currentPage === 'equipment-details' ? (
+                        <EquipmentDetails
+                            equipment={equipment.find((item) => item.equipmentId === selectedEquipmentId)}
+                            onBack={() => setCurrentPage('equipment')}
+                            requests={requests}
+                        />
+                    ) : currentPage === 'returns' ? (
+                        <ReturnsConditionCheck
+                            equipment={equipment}
+                            requests={requests}
+                        />
+                    ) : currentPage === 'penalties' ? (
+                        <PenaltyManagement
+                            equipment={equipment}
+                            onPenaltyChange={updatePenalty}
+                            onViewPenalty={(penaltyId) => {
+                                setSelectedPenaltyId(penaltyId);
+                                setCurrentPage('penalty-details');
+                            }}
+                            penalties={penalties}
+                            requests={requests}
+                            token={session.token}
+                        />
+                    ) : currentPage === 'penalty-details' ? (
+                        <PenaltyDetails
+                            equipment={equipment}
+                            onBack={() => setCurrentPage('penalties')}
+                            penalties={penalties.find((penalty) => penalty.penaltyId === selectedPenaltyId)}
+                            requests={requests}
+                        />
+                    ) : currentPage === 'users' ? (
+                        <UserManagement
+                            equipment={equipment}
+                            onUserDeactivated={deactivateUser}
+                            penalties={penalties}
+                            requests={requests}
+                            users={users}
+                        />
+                    ) : currentPage === 'reports' ? (
+                        <Reports
+                            equipment={equipment}
+                            penalties={penalties}
+                            requests={requests}
+                        />
+                    ) : currentPage === 'settings' ? (
+                        <Settings
+                            adminName={profileName}
+                            notificationPreferences={notificationPreferences}
+                            onNotificationPreferencesChange={setNotificationPreferences}
+                            onOpenPenaltyRules={() => setCurrentPage('penalty-rules')}
+                            onProfileNameChange={setProfileName}
+                        />
+                    ) : currentPage === 'penalty-rules' ? (
+                        <PenaltyRules
+                            onBack={() => setCurrentPage('settings')}
+                            onSavePolicy={setPenaltyPolicy}
+                            policy={penaltyPolicy}
+                        />
+                    ) : currentPage === 'admin-account' ? (
+                        <AdminAccount
+                            account={session.user?.email || 'SSG Administrator'}
+                            adminName={profileName}
+                            onLogout={onLogout}
+                            onProfileNameChange={setProfileName}
+                            role={session.user?.role || 'Administrator'}
                         />
                     ) : currentPage === 'feedback' ? (
                         <FeedbackManagement

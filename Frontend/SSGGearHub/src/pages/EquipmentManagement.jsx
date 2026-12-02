@@ -57,6 +57,7 @@ const getEquipmentStatus = (item, breakdown) => {
 const EquipmentManagement = ({
     equipment,
     onEquipmentChange,
+    onViewEquipment,
     requests,
     token,
 }) => {
@@ -430,7 +431,7 @@ const EquipmentManagement = ({
                                     <td><span className={`equipment-condition ${statusClassName(item.conditionLabel)}`}>{item.conditionLabel}</span></td>
                                     <td>
                                         <div className="equipment-row-actions">
-                                            <button className="request-view-button" onClick={() => selectEquipment(item)} type="button">View</button>
+                                            <button className="request-view-button" onClick={() => onViewEquipment?.(item.equipmentId)} type="button">View</button>
                                             <button className="request-mini-action" onClick={() => selectEquipment(item)} type="button">Edit</button>
                                         </div>
                                     </td>

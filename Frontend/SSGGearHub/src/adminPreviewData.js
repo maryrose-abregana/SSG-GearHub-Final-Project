@@ -264,4 +264,11 @@ export const adminPreviewData = {
             assessedDate: dateOnly(-1),
         },
     ],
+    users: [
+        { userId: 'student-009', studentId: '2026-001', fullName: 'Juan Dela Cruz', courseSection: 'BSIT - 3A', accountStatus: 'Active', lastActivity: dateOnly(0) },
+        { userId: 'student-014', studentId: '2026-002', fullName: 'Maria Santos', courseSection: 'BSIT - 3A', accountStatus: 'Active', lastActivity: dateOnly(-1) },
+        { userId: 'student-018', studentId: '2026-003', fullName: 'John Doe', courseSection: 'BSIT - 3A', accountStatus: 'Active', lastActivity: dateOnly(-2) },
+        { userId: 'student-007', studentId: '2026-004', fullName: 'Ana Reyes', courseSection: 'BSIT - 3A', accountStatus: 'Active', lastActivity: dateOnly(0) },
+        { userId: 'student-006', studentId: '2026-005', fullName: 'Alex Sarno', courseSection: 'BSIT - 3A', accountStatus: 'Active', lastActivity: dateOnly(-3) },
+    ],
 };
