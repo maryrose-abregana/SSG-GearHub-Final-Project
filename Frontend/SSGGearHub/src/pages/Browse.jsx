@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import ProjectorImage from '../assets/Projector.svg';
+import ProjectorImage from '../assets/projector.svg';
 import LaptopImage from '../assets/Laptop.svg';
 import CameraImage from '../assets/Camera.svg';
 import ExtensionCordImage from '../assets/Extension Cord.svg';

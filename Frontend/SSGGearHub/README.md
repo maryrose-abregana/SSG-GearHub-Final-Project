@@ -1,16 +1,37 @@
-# React + Vite
+# SSG GearHub Admin Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The React frontend includes administrator sign-in, the overview dashboard, request management, request details, borrowing records with equipment release, equipment management, and feedback management.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+From the repository root, install the frontend dependencies once:
 
-## React Compiler
+```powershell
+npm install --prefix Frontend/SSGGearHub
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Start the frontend from the repository root:
 
-## Expanding the ESLint configuration
+```powershell
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+In development, Preview mode is enabled by default. Enter any non-empty admin email or ID and password to open the dashboard. Preview data is sample-only and is not saved. Request review, equipment release, equipment management, and feedback actions update the in-memory preview only.
+
+## Connect to the API
+
+To test the backend integration, create `Frontend/SSGGearHub/.env.local` with:
+
+```text
+VITE_DEMO_MODE=false
+```
+
+Then start the API with its HTTPS development profile in one terminal:
+
+```powershell
+dotnet run --project .\Backend\ssg-gearhub-api\ssg-gearhub-api.csproj --launch-profile https
+```
+
+Restart `npm run dev` from the repository root. Vite proxies `/api` requests to `https://localhost:7009`. The API must be configured with a reachable database and JWT settings. Production builds always use the API.
+
+API mode authenticates through the existing login endpoint and only allows accounts with the `Admin` role. The dashboard reads borrowing requests, equipment, penalties, and feedback from the admin API endpoints. Request Management and Request Details use the admin request list, equipment, approve, and reject endpoints. Borrowing Records uses the equipment release endpoint. Equipment Management uses the equipment create, update, and archive endpoints. Feedback Management can mark feedback as reviewed. The current API does not persist release condition/accessories/notes, equipment condition/repair counts, or feedback admin notes; those fields are preview-only. Student profile details that the API does not provide are shown as unavailable rather than fabricated.

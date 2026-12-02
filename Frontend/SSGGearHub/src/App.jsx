@@ -1,5 +1,5 @@
-
 import { useState } from 'react';
+
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -9,21 +9,26 @@ import MyRequest from './pages/MyRequest';
 import Notifications from './pages/Notifications';
 import Profile from './pages/Profile';
 
+import AdminLogin from './pages/AdminLogin';
+import AdminDashboard from './pages/AdminDashboard';
+
 import './App.css';
 
 function App() {
     const [currentPage, setCurrentPage] = useState('landing');
     const [navigationHistory, setNavigationHistory] = useState([]);
+
+    // Student/user session
     const [session, setSession] = useState(null);
+
+    // Separate administrator session
+    const [adminSession, setAdminSession] = useState(null);
+
     const [notice, setNotice] = useState('');
 
     const handleNavigate = (page, message = '') => {
-
-        // Return to the actual previous page
         if (page === 'back') {
-            if (navigationHistory.length === 0) {
-                return;
-            }
+            if (navigationHistory.length === 0) return;
 
             const previousPage =
                 navigationHistory[navigationHistory.length - 1];
@@ -36,9 +41,7 @@ function App() {
             return;
         }
 
-        // Save the current page before navigating
         setNavigationHistory((history) => [...history, currentPage]);
-
         setCurrentPage(page);
         setNotice(message);
 
@@ -50,6 +53,7 @@ function App() {
         setNotice('');
         setNavigationHistory([]);
         setCurrentPage('home');
+
         window.scrollTo(0, 0);
     };
 
@@ -58,15 +62,49 @@ function App() {
         setNavigationHistory([]);
         setNotice('');
         setCurrentPage('login');
+
+        window.scrollTo(0, 0);
+    };
+
+    const handleAdminLogin = (loginResponse) => {
+        setAdminSession(loginResponse);
+        setNavigationHistory([]);
+        setCurrentPage('admin');
+
+        window.scrollTo(0, 0);
+    };
+
+    const handleAdminLogout = () => {
+        setAdminSession(null);
+        setNavigationHistory([]);
+        setCurrentPage('admin-login');
+
         window.scrollTo(0, 0);
     };
 
     return (
         <div className="App">
+            {/* User landing page */}
             {currentPage === 'landing' && (
-                <Landing onNavigate={handleNavigate} />
+                <>
+                    <Landing onNavigate={handleNavigate} />
+
+                    <button
+                        type="button"
+                        onClick={() => handleNavigate('admin-login')}
+                        style={{
+                            display: 'block',
+                            margin: '16px auto',
+                            padding: '8px 16px',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        Admin Portal
+                    </button>
+                </>
             )}
 
+            {/* User authentication */}
             {currentPage === 'login' && (
                 <Login
                     onNavigate={handleNavigate}
@@ -79,6 +117,7 @@ function App() {
                 <Signup onNavigate={handleNavigate} />
             )}
 
+            {/* User pages */}
             {currentPage === 'home' && session && (
                 <Home1
                     user={session.user}
@@ -125,6 +164,19 @@ function App() {
 
             {currentPage === 'profile' && !session && (
                 <Landing onNavigate={handleNavigate} />
+            )}
+
+            {/* Administrator authentication */}
+            {currentPage === 'admin-login' && (
+                <AdminLogin onLogin={handleAdminLogin} />
+            )}
+
+            {/* Administrator dashboard */}
+            {currentPage === 'admin' && adminSession && (
+                <AdminDashboard
+                    session={adminSession}
+                    onLogout={handleAdminLogout}
+                />
             )}
         </div>
     );
