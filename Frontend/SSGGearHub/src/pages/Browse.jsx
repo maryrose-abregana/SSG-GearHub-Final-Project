@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ProjectorImage from '../assets/Projector.svg';
 import LaptopImage from '../assets/Laptop.svg';
 import CameraImage from '../assets/Camera.svg';
@@ -109,10 +109,20 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
   const [completeRequestOpen, setCompleteRequestOpen] = useState(false);
   const [reviewRequestOpen, setReviewRequestOpen] = useState(false);
   const [requestSubmittedOpen, setRequestSubmittedOpen] = useState(false);
+  const [requestSubmittedAt, setRequestSubmittedAt] = useState(null);
+  const [, setSubmissionClockTick] = useState(0);
   const [requestFormValues, setRequestFormValues] = useState({});
   const [quantityError, setQuantityError] = useState('');
   const contentAreaRef = useRef(null);
   const browseScrollPosition = useRef(0);
+
+  useEffect(() => {
+    if (!requestSubmittedOpen) return undefined;
+    const intervalId = window.setInterval(() => {
+      setSubmissionClockTick((tick) => tick + 1);
+    }, 30000);
+    return () => window.clearInterval(intervalId);
+  }, [requestSubmittedOpen]);
 
   const filters = ['All', 'Available', 'Borrowed', 'Repair'];
 
@@ -197,7 +207,11 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
 
   const submitRequest = () => {
     if (selectedEquipment && currentRequestValues) {
+      const submittedAt = new Date().toISOString();
+      setRequestSubmittedAt(submittedAt);
       onSubmitRequest?.({
+        id: `REQ-${new Date(submittedAt).getFullYear()}-${String(new Date(submittedAt).getTime()).slice(-6)}`,
+        submittedAt,
         equipmentId: selectedEquipment.id,
         equipmentName: selectedEquipment.name,
         equipmentImageUrl: selectedEquipment.imageUrl,
@@ -286,6 +300,39 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
     }).format(new Date(year, month - 1, day));
   };
 
+  const formatSubmittedExact = (timestamp) => {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    const dateText = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(date);
+    const timeText = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+    return `${dateText} • ${timeText}`;
+  };
+
+  const formatSubmittedRelative = (timestamp) => {
+    if (!timestamp) return '';
+    const elapsedMinutes = Math.max(
+      0,
+      Math.floor((new Date().getTime() - new Date(timestamp).getTime()) / 60000)
+    );
+    if (elapsedMinutes < 1) return 'Submitted just now';
+    if (elapsedMinutes < 60) {
+      return `Submitted ${elapsedMinutes} minute${elapsedMinutes === 1 ? '' : 's'} ago`;
+    }
+    const elapsedHours = Math.floor(elapsedMinutes / 60);
+    if (elapsedHours < 24) {
+      return `Submitted ${elapsedHours} hour${elapsedHours === 1 ? '' : 's'} ago`;
+    }
+    const elapsedDays = Math.floor(elapsedHours / 24);
+    return `Submitted ${elapsedDays} day${elapsedDays === 1 ? '' : 's'} ago`;
+  };
+
   const submitRequestReview = (event) => {
     event.preventDefault();
 
@@ -345,6 +392,13 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
                 <h2>Request summary</h2>
               </div>
               <dl className="request-submitted-summary-list">
+                <div className="request-submitted-time">
+                  <dt>Submitted</dt>
+                  <dd>
+                    <span>{formatSubmittedRelative(requestSubmittedAt)}</span>
+                    <small>{formatSubmittedExact(requestSubmittedAt)}</small>
+                  </dd>
+                </div>
                 {user?.fullName?.trim() && (
                   <div>
                     <dt>Requester</dt>
@@ -389,6 +443,21 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
                     <span>Borrowed {selectedEquipment.borrowed}</span>
                   )}
                 </div>
+              </div>
+            </section>
+
+            <section className="request-status-card" aria-label="Request status">
+              <div className="request-status-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="12" y1="18" x2="12" y2="12" />
+                  <line x1="9" y1="15" x2="15" y2="15" />
+                </svg>
+              </div>
+              <div>
+                <h2>Pending Review</h2>
+                <p>Next step: Admin review</p>
               </div>
             </section>
 

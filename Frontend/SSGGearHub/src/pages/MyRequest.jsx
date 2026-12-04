@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const BackIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -51,6 +51,15 @@ const filters = ['Pending', 'Active Borrowings', 'Return Pending', 'History'];
 
 export default function MyRequest({ onNavigate, submittedRequest }) {
   const [activeFilter, setActiveFilter] = useState('Pending');
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [, setClockTick] = useState(0);
+  useEffect(() => {
+    if (activeFilter !== 'Pending' || !submittedRequest) return undefined;
+    const intervalId = window.setInterval(() => {
+      setClockTick((tick) => tick + 1);
+    }, 30000);
+    return () => window.clearInterval(intervalId);
+  }, [activeFilter, submittedRequest]);
   const filteredRequests = initialRequestsData.filter(
     (request) => request.categoryTab === activeFilter
   );
@@ -63,6 +72,39 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
       month: 'short',
       year: 'numeric',
     }).format(new Date(year, month - 1, day));
+  };
+
+  const formatSubmittedExact = (timestamp) => {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    const dateText = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(date);
+    const timeText = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+    return `${dateText} • ${timeText}`;
+  };
+
+  const formatSubmittedRelative = (timestamp) => {
+    if (!timestamp) return '';
+    const elapsedMinutes = Math.max(
+      0,
+      Math.floor((new Date().getTime() - new Date(timestamp).getTime()) / 60000)
+    );
+    if (elapsedMinutes < 1) return 'Submitted just now';
+    if (elapsedMinutes < 60) {
+      return `Submitted ${elapsedMinutes} minute${elapsedMinutes === 1 ? '' : 's'} ago`;
+    }
+    const elapsedHours = Math.floor(elapsedMinutes / 60);
+    if (elapsedHours < 24) {
+      return `Submitted ${elapsedHours} hour${elapsedHours === 1 ? '' : 's'} ago`;
+    }
+    const elapsedDays = Math.floor(elapsedHours / 24);
+    return `Submitted ${elapsedDays} day${elapsedDays === 1 ? '' : 's'} ago`;
   };
 
   return (
@@ -94,37 +136,6 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
           ))}
         </section>
 
-        {submittedRequest && (
-          <article className="request-card submitted-request-card">
-            <header className="card-header">
-              <div className="card-header-left">
-                <h2 className="request-title">{submittedRequest.equipmentName}</h2>
-              </div>
-              {submittedRequest.equipmentImageUrl && (
-                <div className="card-thumb-wrapper">
-                  <img
-                    src={submittedRequest.equipmentImageUrl}
-                    alt={submittedRequest.equipmentName}
-                    className="card-thumb"
-                  />
-                </div>
-              )}
-            </header>
-
-            <div className="card-details">
-              {submittedRequest.requesterName && (
-                <p className="detail-primary">Requester: {submittedRequest.requesterName}</p>
-              )}
-              <p className="detail-primary">
-                Quantity {submittedRequest.quantity} · {submittedRequest.purpose}
-              </p>
-              <p className="detail-secondary">
-                Intended {formatRequestDate(submittedRequest.borrowingDate)} – {formatRequestDate(submittedRequest.expectedReturnDate)}
-              </p>
-            </div>
-          </article>
-        )}
-
         <p className="summary-text">
           {filteredRequests.length + (activeFilter === 'Pending' && submittedRequest ? 1 : 0)}{' '}
           {activeFilter.toLowerCase()} request
@@ -132,6 +143,64 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
         </p>
 
         <section className="request-list" aria-label={`${activeFilter} requests`}>
+          {activeFilter === 'Pending' && submittedRequest && (
+            <article className="request-card submitted-request-card">
+              <header className="card-header">
+                <div className="card-header-left">
+                  {submittedRequest.id && (
+                    <span className="request-id">{submittedRequest.id}</span>
+                  )}
+                  <h2 className="request-title">{submittedRequest.equipmentName}</h2>
+                  <span className="status-badge pending">Pending Review</span>
+                </div>
+                {submittedRequest.equipmentImageUrl && (
+                  <div className="card-thumb-wrapper">
+                    <img
+                      src={submittedRequest.equipmentImageUrl}
+                      alt={submittedRequest.equipmentName}
+                      className="card-thumb"
+                    />
+                  </div>
+                )}
+              </header>
+
+              <div className="card-details">
+                <div className="submitted-time-details">
+                  <p className="detail-primary">{formatSubmittedRelative(submittedRequest.submittedAt)}</p>
+                  <p className="detail-secondary">{formatSubmittedExact(submittedRequest.submittedAt)}</p>
+                </div>
+                <p className="detail-primary">
+                  Quantity {submittedRequest.quantity} · {submittedRequest.purpose}
+                </p>
+                <p className="detail-secondary">
+                  Intended {formatRequestDate(submittedRequest.borrowingDate)} – {formatRequestDate(submittedRequest.expectedReturnDate)}
+                </p>
+              </div>
+
+              {detailsOpen && (
+                <div className="pending-view-details">
+                  {submittedRequest.requesterName && (
+                    <p><span>Requester</span>{submittedRequest.requesterName}</p>
+                  )}
+                  {submittedRequest.requesterStudentId && (
+                    <p><span>Student ID</span>{submittedRequest.requesterStudentId}</p>
+                  )}
+                  <p><span>Equipment</span>{submittedRequest.equipmentName}</p>
+                  <p><span>Quantity</span>{submittedRequest.quantity}</p>
+                  <p><span>Purpose</span>{submittedRequest.purpose}</p>
+                </div>
+              )}
+
+              <button
+                type="button"
+                className="view-details-btn"
+                aria-expanded={detailsOpen}
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                {detailsOpen ? 'Hide Details' : 'View Details'}
+              </button>
+            </article>
+          )}
           {filteredRequests.length > 0 ? filteredRequests.map((request) => (
             <article key={request.id} className="request-card">
               <header className="card-header">
@@ -161,9 +230,9 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
                 View Details
               </button>
             </article>
-          )) : (
+          )) : (!(activeFilter === 'Pending' && submittedRequest) && (
             <p className="empty-state">No {activeFilter.toLowerCase()} requests.</p>
-          )}
+          ))}
         </section>
 
         <p className="info-note">

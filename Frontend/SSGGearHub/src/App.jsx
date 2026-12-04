@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
@@ -16,7 +16,29 @@ function App() {
     const [navigationHistory, setNavigationHistory] = useState([]);
     const [session, setSession] = useState(null);
     const [notice, setNotice] = useState('');
-    const [submittedRequest, setSubmittedRequest] = useState(null);
+    const [submittedRequest, setSubmittedRequest] = useState(() => {
+        try {
+            const storedRequest = window.localStorage.getItem('gearhub-submitted-request');
+            return storedRequest ? JSON.parse(storedRequest) : null;
+        } catch {
+            return null;
+        }
+    });
+
+    useEffect(() => {
+        try {
+            if (submittedRequest) {
+                window.localStorage.setItem(
+                    'gearhub-submitted-request',
+                    JSON.stringify(submittedRequest)
+                );
+            } else {
+                window.localStorage.removeItem('gearhub-submitted-request');
+            }
+        } catch {
+            // Frontend walkthrough data remains available in React state if storage is unavailable.
+        }
+    }, [submittedRequest]);
     
 
     const handleNavigate = (page, message = '') => {
@@ -51,7 +73,6 @@ function App() {
 
     const handleLogin = (loginResponse) => {
         setSession(loginResponse);
-        setSubmittedRequest(null);
         setNotice('');
         setNavigationHistory([]);
         setCurrentPage('home');

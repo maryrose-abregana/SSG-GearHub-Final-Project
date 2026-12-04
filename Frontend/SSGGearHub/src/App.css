@@ -3342,6 +3342,24 @@ body::-webkit-scrollbar,
     overflow-wrap: anywhere;
 }
 
+.browse-page .request-submitted-summary-list .request-submitted-time {
+    align-items: flex-start;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.browse-page .request-submitted-time dd {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.browse-page .request-submitted-time dd small {
+    color: #667085;
+    font-size: 11px;
+    font-weight: 500;
+}
+
 .browse-page .request-submitted-equipment {
     min-height: 112px;
     display: flex;
@@ -3420,8 +3438,78 @@ body::-webkit-scrollbar,
     background: #a71919;
 }
 
+.browse-page .request-status-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 78px;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.browse-page .request-status-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fff2c6;
+    color: #b45309;
+}
+
+.browse-page .request-status-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.browse-page .request-status-card h2 {
+    color: #172033;
+    font-size: 16px;
+    line-height: 1.25;
+}
+
+.browse-page .request-status-card p {
+    margin-top: 4px;
+    color: #667085;
+    font-size: 12px;
+    line-height: 1.35;
+}
+
 .my-request-page .submitted-request-card {
     margin: 12px 0;
+}
+
+.my-request-page .submitted-time-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.my-request-page .pending-view-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.my-request-page .pending-view-details p {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #111827;
+    font-size: 12px;
+    line-height: 17px;
+}
+
+.my-request-page .pending-view-details p span {
+    color: #667085;
 }
 
 @media (max-width: 340px) {
