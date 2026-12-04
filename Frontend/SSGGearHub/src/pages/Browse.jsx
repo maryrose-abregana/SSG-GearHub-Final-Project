@@ -110,6 +110,7 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
   const [reviewRequestOpen, setReviewRequestOpen] = useState(false);
   const [requestSubmittedOpen, setRequestSubmittedOpen] = useState(false);
   const [requestSubmittedAt, setRequestSubmittedAt] = useState(null);
+  const [requestSubmittedId, setRequestSubmittedId] = useState('');
   const [, setSubmissionClockTick] = useState(0);
   const [requestFormValues, setRequestFormValues] = useState({});
   const [quantityError, setQuantityError] = useState('');
@@ -208,13 +209,16 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
   const submitRequest = () => {
     if (selectedEquipment && currentRequestValues) {
       const submittedAt = new Date().toISOString();
+      const submittedId = `REQ-${new Date(submittedAt).getFullYear()}-${String(new Date(submittedAt).getTime()).slice(-6).padStart(6, '0')}`;
       setRequestSubmittedAt(submittedAt);
+      setRequestSubmittedId(submittedId);
       onSubmitRequest?.({
-        id: `REQ-${new Date(submittedAt).getFullYear()}-${String(new Date(submittedAt).getTime()).slice(-6)}`,
+        id: submittedId,
         submittedAt,
         equipmentId: selectedEquipment.id,
         equipmentName: selectedEquipment.name,
         equipmentImageUrl: selectedEquipment.imageUrl,
+        category: selectedEquipment.category,
         quantity: Number(currentRequestValues.quantity),
         borrowingDate: currentRequestValues.borrowingDate,
         expectedReturnDate: currentRequestValues.expectedReturnDate,
@@ -364,7 +368,8 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
         className={`content-area${selectedEquipment ? ' request-entry-view' : ''}${completeRequestOpen ? ' complete-request-view' : ''}${reviewRequestOpen ? ' review-request-view' : ''}${requestSubmittedOpen ? ' request-submitted-view' : ''}`}
       >
         {selectedEquipment && requestSubmittedOpen ? (
-          /* REQUEST SUBMITTED SECTION */
+          <>
+          {/* REQUEST SUBMITTED SECTION */}
           <section className="request-submitted-page" aria-labelledby="request-submitted-title">
             <header className="request-submitted-topbar">
               <button
@@ -392,6 +397,10 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
                 <h2>Request summary</h2>
               </div>
               <dl className="request-submitted-summary-list">
+                <div>
+                  <dt>Request ID</dt>
+                  <dd>{requestSubmittedId}</dd>
+                </div>
                 <div className="request-submitted-time">
                   <dt>Submitted</dt>
                   <dd>
@@ -467,8 +476,10 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
               </button>
             </footer>
           </section>
+          </>
         ) : selectedEquipment && reviewRequestOpen ? (
-          /* REVIEW REQUEST SECTION */
+          <>
+          {/* REVIEW REQUEST SECTION */}
           <section className="review-request-page" aria-labelledby="review-request-title">
             <header className="review-request-topbar">
               <button
@@ -551,8 +562,10 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
               </button>
             </div>
           </section>
+          </>
         ) : selectedEquipment && completeRequestOpen ? (
-          /* COMPLETE REQUEST FORM SECTION */
+          <>
+          {/* COMPLETE REQUEST FORM SECTION */}
           <section className="complete-request-page" aria-labelledby="complete-request-title">
             <header className="complete-request-topbar">
               <button
@@ -684,8 +697,10 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
               </div>
             </form>
           </section>
+          </>
         ) : selectedEquipment ? (
-          /* REQUEST ENTRY PAGE SECTION */
+          <>
+          {/* REQUEST ENTRY SECTION */}
           <section className="request-entry" aria-labelledby="request-entry-title">
             <header className="request-entry-topbar">
               <button
@@ -786,8 +801,12 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
               Next: complete your request form, then review before submitting.
             </p>
           </section>
+          </>
         ) : (
           <>
+            {/* =========================================================
+                BROWSE EQUIPMENT SECTION
+            ========================================================= */}
             {/* Page Title & Subtitle */}
             <section className="header-section">
               <h1 className="page-title">Browse Equipment</h1>
