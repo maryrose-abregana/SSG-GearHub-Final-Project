@@ -712,6 +712,15 @@ input {
     font-weight: 600;
 }
 
+.dashboard__badge--approved {
+    margin-top: 8px;
+    padding: 6px 12px;
+    background: #d1fae5;
+    color: #059669;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .dashboard__request-meta {
     display: flex;
     flex-wrap: wrap;
@@ -1387,6 +1396,18 @@ BROWSE PAGE STYLES
 .my-request-page .status-badge.pending {
     background-color: #fff2c6;
     color: #9a3e06;
+}
+
+.my-request-page .status-badge.available {
+    min-height: 0;
+    margin-top: 0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background-color: #d1fae5;
+    color: #059669;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
 }
 
 .my-request-page .card-thumb-wrapper {
@@ -3487,8 +3508,7 @@ body::-webkit-scrollbar,
    ACTIVE BORROWINGS DETAILS SECTION
    ========================================================= */
 
-.my-request-page .active-borrowings-list,
-.my-request-page .active-details-view {
+.my-request-page .active-borrowings-list {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -3496,9 +3516,7 @@ body::-webkit-scrollbar,
 
 .my-request-page .active-borrowings-empty,
 .my-request-page .active-borrowings-summary,
-.my-request-page .active-borrowing-card,
-.my-request-page .active-details-equipment,
-.my-request-page .active-details-summary {
+.my-request-page .active-borrowing-card {
     border: 1px solid #e2e8f0;
     border-radius: 16px;
     background: #ffffff;
@@ -3595,25 +3613,34 @@ body::-webkit-scrollbar,
 
 .my-request-page .active-borrowing-card-header {
     display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.my-request-page .active-borrowing-card-heading {
+    min-width: 0;
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
+    gap: 8px;
 }
 
 .my-request-page .active-borrowing-card-header h2 {
-    margin-top: 8px;
     color: #111827;
     font-size: 18px;
 }
 
-.my-request-page .active-borrowing-status {
-    display: inline-flex;
-    margin-top: 10px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: #d1fae5;
-    color: #047857;
-    font-size: 12px;
-    font-weight: 700;
+.my-request-page .active-borrowing-card-image {
+    width: 76px;
+    height: 76px;
+    flex: 0 0 76px;
+}
+
+.my-request-page .active-borrowing-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .my-request-page .active-borrowing-card-details {
@@ -3625,108 +3652,6 @@ body::-webkit-scrollbar,
     font-size: 12px;
 }
 
-.my-request-page .active-details-header {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.my-request-page .active-details-header h1 {
-    color: #0f172a;
-    font-size: 26px;
-}
-
-.my-request-page .active-details-status {
-    align-self: flex-start;
-    padding: 5px 14px;
-    border-radius: 999px;
-    background: #d1fae5;
-    color: #047857;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.my-request-page .active-details-equipment {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    min-height: 100px;
-    padding: 16px 18px;
-}
-
-.my-request-page .active-details-equipment-image {
-    width: 82px;
-    height: 68px;
-    flex: 0 0 82px;
-}
-
-.my-request-page .active-details-equipment-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.my-request-page .active-details-equipment-info h2 {
-    color: #0f172a;
-    font-size: 18px;
-}
-
-.my-request-page .active-details-equipment-info p {
-    margin-top: 4px;
-    color: #64748b;
-    font-size: 13px;
-}
-
-.my-request-page .active-details-summary {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 20px;
-}
-
-.my-request-page .active-details-summary h2 {
-    color: #0f172a;
-    font-size: 18px;
-}
-
-.my-request-page .active-details-summary dl {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin: 0;
-}
-
-.my-request-page .active-details-summary dl div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.my-request-page .active-details-summary dt {
-    color: #64748b;
-    font-size: 13px;
-}
-
-.my-request-page .active-details-summary dd {
-    margin: 0;
-    color: #0f172a;
-    font-size: 15px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.my-request-page .active-details-back {
-    width: 100%;
-    height: 48px;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    background: #ffffff;
-    color: #1e293b;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
 @media (max-width: 340px) {
     .my-request-page .active-borrowings-actions {
         grid-template-columns: 1fr;
@@ -3736,20 +3661,6 @@ body::-webkit-scrollbar,
         justify-self: start;
     }
 
-    .my-request-page .active-details-equipment {
-        align-items: flex-start;
-        gap: 10px;
-        padding: 12px;
-    }
-
-    .my-request-page .active-details-equipment-image {
-        width: 68px;
-        flex-basis: 68px;
-    }
-
-    .my-request-page .active-details-summary {
-        padding: 14px;
-    }
 }
 
 /* =========================================================
@@ -3955,6 +3866,313 @@ body::-webkit-scrollbar,
 
 .my-request-page .pending-view-details p span {
     color: #667085;
+}
+
+/* =========================================================
+   REQUEST DETAILS - APPROVED SECTION
+   ========================================================= */
+
+.my-request-page .active-borrowing-card-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.my-request-page .active-borrowing-card-actions .view-details-btn,
+.my-request-page .active-borrowing-history-btn {
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.my-request-page .active-borrowing-card-actions .view-details-btn {
+    border-color: #bd1e1e;
+    background: #bd1e1e;
+    color: #ffffff;
+}
+
+.my-request-page .active-borrowing-card-actions .view-details-btn:hover {
+    background: #a71919;
+}
+
+.my-request-page .active-borrowing-history-btn:hover {
+    background: #f8fafc;
+}
+
+.my-request-page.is-approved-details .approved-details-top-header {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    justify-content: initial;
+    gap: 12px;
+    padding: 0 18px;
+}
+
+.my-request-page.is-approved-details .approved-details-top-header .header-title {
+    width: 100%;
+    text-align: center;
+    font-size: 19px;
+}
+
+.my-request-page .approved-details-more-button {
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #64748b;
+}
+
+.my-request-page.is-approved-details .content-area {
+    padding: 14px 18px 96px;
+}
+
+.my-request-page .approved-details-view {
+    width: 100%;
+    min-width: 0;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0 auto;
+    color: #0f172a;
+}
+
+.my-request-page .approved-equipment-status-card,
+.my-request-page .approved-borrowing-info-card {
+    min-width: 0;
+    border: 1px solid #eceef2;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.my-request-page .approved-equipment-status-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+}
+
+.my-request-page .approved-equipment-thumb {
+    width: 72px;
+    height: 60px;
+    flex: 0 0 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.my-request-page .approved-equipment-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.my-request-page .approved-equipment-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.my-request-page .approved-equipment-info h2 {
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .approved-equipment-meta {
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .approved-status-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.my-request-page .approved-details-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.my-request-page .approved-details-badge--approved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.my-request-page .approved-details-badge--release {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.my-request-page .approved-borrowing-info-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px;
+}
+
+.my-request-page .approved-borrowing-info-card > h2 {
+    color: #0f172a;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.my-request-page .approved-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.my-request-page .approved-info-row {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.my-request-page .approved-info-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    margin-top: 2px;
+    color: #64748b;
+}
+
+.my-request-page .approved-info-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.my-request-page .approved-info-row > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.my-request-page .approved-info-label {
+    color: #64748b;
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+.my-request-page .approved-info-row p {
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .approved-next-step-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: #e0ecff;
+}
+
+.my-request-page .approved-next-step-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.my-request-page .approved-next-step-heading > span {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.my-request-page .approved-next-step-heading h2 {
+    color: #0f172a;
+    font-size: 14.5px;
+    font-weight: 700;
+}
+
+.my-request-page .approved-next-step-box p {
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.my-request-page .approved-details-action-footer {
+    margin-top: 2px;
+}
+
+.my-request-page .approved-details-action-footer button {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 14px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+@media (max-width: 340px) {
+    .my-request-page .active-borrowing-card-actions {
+        gap: 6px;
+    }
+
+    .my-request-page .active-borrowing-card-actions .view-details-btn,
+    .my-request-page .active-borrowing-history-btn {
+        padding: 8px 5px;
+        font-size: 12px;
+    }
+
+    .my-request-page.is-approved-details .content-area {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .my-request-page .approved-equipment-status-card {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .my-request-page .approved-equipment-thumb {
+        width: 64px;
+        height: 60px;
+        flex-basis: 64px;
+    }
+
+    .my-request-page .approved-borrowing-info-card {
+        padding: 14px;
+    }
 }
 
 @media (max-width: 340px) {

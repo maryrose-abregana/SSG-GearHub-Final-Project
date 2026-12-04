@@ -11,37 +11,129 @@ import Profile from './pages/Profile';
 
 import './App.css';
 
+const getUserStorageId = (user) =>
+    user?.id || user?.studentId || user?.email || user?.fullName?.trim() || null;
+
+const requestBelongsToUser = (request, user) => {
+    const requestOwners = [
+        request.requesterUserId,
+        request.requesterStudentId,
+        request.requesterEmail,
+        request.requesterName,
+    ].filter(Boolean).map(String);
+    const userIds = [
+        user?.id,
+        user?.studentId,
+        user?.email,
+        user?.fullName?.trim(),
+    ].filter(Boolean).map(String);
+
+    return requestOwners.some((owner) => userIds.includes(owner));
+};
+
+const loadStoredRequest = (user) => {
+    const userStorageId = getUserStorageId(user);
+    if (!userStorageId) return null;
+
+    try {
+        const storageKey = `gearhub-submitted-request:${encodeURIComponent(userStorageId)}`;
+        let storedRequest = window.localStorage.getItem(storageKey);
+
+        if (!storedRequest) {
+            const legacyRequest = window.localStorage.getItem('gearhub-submitted-request');
+            if (legacyRequest) {
+                const parsedLegacyRequest = JSON.parse(legacyRequest);
+                if (requestBelongsToUser(parsedLegacyRequest, user)) {
+                    storedRequest = legacyRequest;
+                    window.localStorage.setItem(storageKey, legacyRequest);
+                    window.localStorage.removeItem('gearhub-submitted-request');
+                }
+            }
+        }
+
+        if (!storedRequest) return null;
+        const request = JSON.parse(storedRequest);
+        if (!requestBelongsToUser(request, user)) {
+            return null;
+        }
+
+        return {
+            ...request,
+            status: request.status || 'Pending Review',
+        };
+    } catch {
+        return null;
+    }
+};
+
 function App() {
     const [currentPage, setCurrentPage] = useState('landing');
     const [navigationHistory, setNavigationHistory] = useState([]);
     const [session, setSession] = useState(null);
     const [notice, setNotice] = useState('');
-    const [submittedRequest, setSubmittedRequest] = useState(() => {
-        try {
-            const storedRequest = window.localStorage.getItem('gearhub-submitted-request');
-            return storedRequest ? JSON.parse(storedRequest) : null;
-        } catch {
-            return null;
-        }
-    });
+    const [submittedRequest, setSubmittedRequest] = useState(null);
+    const [requestInitialFilter, setRequestInitialFilter] = useState('Pending');
 
     useEffect(() => {
+        if (
+            !submittedRequest ||
+            submittedRequest.status !== 'Pending Review' ||
+            !submittedRequest.submittedAt ||
+            !submittedRequest.approvalCountdownStartedAt
+        ) {
+            return undefined;
+        }
+
+        const submissionTime = new Date(submittedRequest.submittedAt).getTime();
+        if (Number.isNaN(submissionTime)) return undefined;
+
+        const remainingTime = Math.max(0, submissionTime + 20000 - Date.now());
+        const approvalTimer = window.setTimeout(() => {
+            const approvedAt = new Date().toISOString();
+            setSubmittedRequest((currentRequest) => {
+                if (
+                    !currentRequest ||
+                    currentRequest.id !== submittedRequest.id ||
+                    currentRequest.status !== 'Pending Review'
+                ) {
+                    return currentRequest;
+                }
+
+                return {
+                    ...currentRequest,
+                    status: 'Approved',
+                    approvedAt,
+                };
+            });
+        }, remainingTime);
+
+        return () => window.clearTimeout(approvalTimer);
+    }, [submittedRequest]);
+
+    useEffect(() => {
+        const userStorageId = getUserStorageId(session?.user);
+        if (!userStorageId) return;
+
         try {
+            const storageKey = `gearhub-submitted-request:${encodeURIComponent(userStorageId)}`;
             if (submittedRequest) {
                 window.localStorage.setItem(
-                    'gearhub-submitted-request',
+                    storageKey,
                     JSON.stringify(submittedRequest)
                 );
             } else {
-                window.localStorage.removeItem('gearhub-submitted-request');
+                window.localStorage.removeItem(storageKey);
             }
         } catch {
             // Frontend walkthrough data remains available in React state if storage is unavailable.
         }
-    }, [submittedRequest]);
+    }, [session, submittedRequest]);
     
 
-    const handleNavigate = (page, message = '') => {
+    const handleNavigate = (page, message = '', options = {}) => {
+        if (page === 'requests') {
+            setRequestInitialFilter(options.requestFilter || 'Pending');
+        }
 
         // Return to the actual previous page
         if (page === 'back') {
@@ -69,10 +161,13 @@ function App() {
         window.scrollTo(0, 0);
     };
 
-    
+    const handleRequestTabNavigate = (filter = 'Pending') =>
+        handleNavigate('requests', '', { requestFilter: filter });
 
     const handleLogin = (loginResponse) => {
         setSession(loginResponse);
+        setSubmittedRequest(loadStoredRequest(loginResponse.user));
+        setRequestInitialFilter('Pending');
         setNotice('');
         setNavigationHistory([]);
         setCurrentPage('home');
@@ -82,6 +177,7 @@ function App() {
     const handleLogout = () => {
         setSession(null);
         setSubmittedRequest(null);
+        setRequestInitialFilter('Pending');
         setNavigationHistory([]);
         setNotice('');
         setCurrentPage('login');
@@ -111,6 +207,8 @@ function App() {
                     user={session.user}
                     onLogout={handleLogout}
                     onNavigate={handleNavigate}
+                    onNavigateToRequests={handleRequestTabNavigate}
+                    submittedRequest={submittedRequest}
                 />
             )}
 
@@ -122,7 +220,9 @@ function App() {
                 <BrowseEquipment
                     user={session.user}
                     onNavigate={handleNavigate}
+                    onNavigateToRequests={handleRequestTabNavigate}
                     onSubmitRequest={setSubmittedRequest}
+                    submittedRequest={submittedRequest}
                 />
             )}
 
@@ -133,6 +233,7 @@ function App() {
             {currentPage === 'requests' && session && (
                 <MyRequest
                     onNavigate={handleNavigate}
+                    initialFilter={requestInitialFilter}
                     submittedRequest={submittedRequest}
                 />
             )}

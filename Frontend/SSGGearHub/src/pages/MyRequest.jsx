@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 const BackIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -45,25 +45,76 @@ const ProfileIcon = () => (
   </svg>
 );
 
+const MoreOptionsIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <circle cx="5" cy="12" r="1.75" />
+    <circle cx="12" cy="12" r="1.75" />
+    <circle cx="19" cy="12" r="1.75" />
+  </svg>
+);
+
+const ApprovedDetailIcon = ({ name }) => {
+  const paths = {
+    calendar: (
+      <>
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <line x1="16" y1="2" x2="16" y2="6" />
+        <line x1="8" y1="2" x2="8" y2="6" />
+        <line x1="3" y1="10" x2="21" y2="10" />
+      </>
+    ),
+    purpose: (
+      <>
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="14 2 14 8 20 8" />
+        <line x1="16" y1="13" x2="8" y2="13" />
+        <line x1="16" y1="17" x2="8" y2="17" />
+      </>
+    ),
+    owner: (
+      <>
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </>
+    ),
+    time: (
+      <>
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </>
+    )
+  };
+
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {paths[name]}
+    </svg>
+  );
+};
+
 const initialRequestsData = [];
 
 const filters = ['Pending', 'Active Borrowings', 'Return Pending', 'History'];
 
-export default function MyRequest({ onNavigate, submittedRequest }) {
-  const [activeFilter, setActiveFilter] = useState('Pending');
+export default function MyRequest({ onNavigate, submittedRequest, initialFilter = 'Pending' }) {
+  const [activeFilter, setActiveFilter] = useState(initialFilter);
   const [selectedPendingRequest, setSelectedPendingRequest] = useState(null);
   const [selectedActiveRequest, setSelectedActiveRequest] = useState(null);
-  const [, setClockTick] = useState(0);
-  useEffect(() => {
-    if (activeFilter !== 'Pending' || !submittedRequest) return undefined;
-    const intervalId = window.setInterval(() => {
-      setClockTick((tick) => tick + 1);
-    }, 30000);
-    return () => window.clearInterval(intervalId);
-  }, [activeFilter, submittedRequest]);
-  const filteredRequests = initialRequestsData.filter(
-    (request) => request.categoryTab === activeFilter
-  );
+  const allRequests = [
+    ...initialRequestsData,
+    ...(submittedRequest ? [submittedRequest] : []),
+  ];
+  const filteredRequests = allRequests.filter((request) => {
+    if (request.id === submittedRequest?.id) {
+      return activeFilter === 'Pending'
+        ? request.status === 'Pending Review'
+        : activeFilter === 'Active Borrowings' && request.status === 'Approved';
+    }
+    return request.categoryTab === activeFilter;
+  });
+  const pendingDetailsRequest = submittedRequest?.id === selectedPendingRequest?.id
+    ? submittedRequest
+    : selectedPendingRequest;
   const formatRequestDate = (dateValue) => {
     if (!dateValue) return '';
     const [year, month, day] = dateValue.split('-').map(Number);
@@ -73,6 +124,35 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
       month: 'short',
       year: 'numeric',
     }).format(new Date(year, month - 1, day));
+  };
+
+  const formatApprovedDate = (dateValue) => {
+    if (!dateValue) return '';
+    const dateParts = dateValue.split('-').map(Number);
+    if (dateParts.length === 3 && dateParts.every(Number.isFinite)) {
+      return new Intl.DateTimeFormat('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      }).format(new Date(dateParts[0], dateParts[1] - 1, dateParts[2]));
+    }
+    return formatRequestDate(dateValue);
+  };
+
+  const formatApprovedTimestamp = (timestamp) => {
+    if (!timestamp) return '';
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return timestamp;
+    const dateText = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(date);
+    const timeText = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+    return `${dateText} · ${timeText}`;
   };
 
   const formatSubmittedExact = (timestamp) => {
@@ -108,17 +188,21 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
     return `Submitted ${elapsedDays} day${elapsedDays === 1 ? '' : 's'} ago`;
   };
 
+  const closeActiveDetails = () => {
+    setSelectedActiveRequest(null);
+    setActiveFilter('Active Borrowings');
+  };
+
   return (
-    <div className="mobile-container my-request-page">
-      <header className="top-header">
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}`}>
+      <header className={`top-header${selectedActiveRequest ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
           aria-label={selectedActiveRequest ? 'Back to Active Borrowings' : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
             if (selectedActiveRequest) {
-              setSelectedActiveRequest(null);
-              setActiveFilter('Active Borrowings');
+              closeActiveDetails();
             } else if (selectedPendingRequest) {
               setSelectedPendingRequest(null);
             } else {
@@ -128,7 +212,12 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
         >
           <BackIcon />
         </button>
-        <h1 className="header-title">My Requests</h1>
+        <h1 className="header-title">{selectedActiveRequest ? 'Request Details' : 'My Requests'}</h1>
+        {selectedActiveRequest && (
+          <button type="button" className="approved-details-more-button" aria-label="More options">
+            <MoreOptionsIcon />
+          </button>
+        )}
       </header>
 
       <main className="content-area">
@@ -139,83 +228,74 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
           /* Navigation and view-switching logic for Active Borrowings details */
           <>
             {/* =========================================================
-                ACTIVE BORROWINGS DETAILS SECTION
+                REQUEST DETAILS - APPROVED SECTION
             ========================================================= */}
-            <section className="active-details-view" aria-labelledby="active-details-title">
-              <header className="active-details-header">
-                <h1 id="active-details-title">Borrowing details</h1>
-                <span className="active-details-status">Active Borrowing</span>
-              </header>
-
-              <section className="active-details-equipment">
+            <section className="approved-details-view" aria-label="Approved request details">
+              <section className="approved-equipment-status-card">
                 {selectedActiveRequest.equipmentImageUrl && (
-                  <div className="active-details-equipment-image">
+                  <div className="approved-equipment-thumb">
                     <img
                       src={selectedActiveRequest.equipmentImageUrl}
                       alt={selectedActiveRequest.equipmentName || selectedActiveRequest.title}
                     />
                   </div>
                 )}
-                <div className="active-details-equipment-info">
+                <div className="approved-equipment-info">
                   <h2>{selectedActiveRequest.equipmentName || selectedActiveRequest.title}</h2>
-                  {selectedActiveRequest.category && (
-                    <p>Category: {selectedActiveRequest.category}</p>
-                  )}
-                  {selectedActiveRequest.quantity !== undefined && (
-                    <p>Quantity {selectedActiveRequest.quantity}</p>
-                  )}
+                  <p className="approved-equipment-meta">
+                    {[selectedActiveRequest.id, selectedActiveRequest.requesterName, `qty ${selectedActiveRequest.quantity}`]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                  <div className="approved-status-badges">
+                    <span className="approved-details-badge approved-details-badge--approved">Approved</span>
+                    <span className="approved-details-badge approved-details-badge--release">Pending Release</span>
+                  </div>
                 </div>
               </section>
 
-              <section className="active-details-summary">
-                <h2>Borrowing summary</h2>
-                <dl>
-                  {selectedActiveRequest.id && (
-                    <div>
-                      <dt>Request ID</dt>
-                      <dd>{selectedActiveRequest.id}</dd>
-                    </div>
-                  )}
-                  {selectedActiveRequest.requesterName && (
-                    <div>
-                      <dt>Borrower</dt>
-                      <dd>
-                        {selectedActiveRequest.requesterName}
-                        {selectedActiveRequest.requesterStudentId && ` · Student ID: ${selectedActiveRequest.requesterStudentId}`}
-                      </dd>
-                    </div>
-                  )}
-                  {selectedActiveRequest.borrowingDate && (
-                    <div>
-                      <dt>Borrowing Date</dt>
-                      <dd>{formatRequestDate(selectedActiveRequest.borrowingDate)}</dd>
-                    </div>
-                  )}
-                  {selectedActiveRequest.expectedReturnDate && (
-                    <div>
-                      <dt>Expected Return Date</dt>
-                      <dd>{formatRequestDate(selectedActiveRequest.expectedReturnDate)}</dd>
-                    </div>
-                  )}
+              <section className="approved-borrowing-info-card">
+                <h2>Borrowing Information</h2>
+                <div className="approved-info-list">
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="calendar" /></span>
+                    <div><span className="approved-info-label">Intended start</span><p>{formatApprovedDate(selectedActiveRequest.borrowingDate)}</p></div>
+                  </div>
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="calendar" /></span>
+                    <div><span className="approved-info-label">Scheduled due date</span><p>{formatApprovedDate(selectedActiveRequest.expectedReturnDate)}</p></div>
+                  </div>
                   {selectedActiveRequest.purpose && (
-                    <div>
-                      <dt>Purpose</dt>
-                      <dd>{selectedActiveRequest.purpose}</dd>
+                    <div className="approved-info-row">
+                      <span className="approved-info-icon"><ApprovedDetailIcon name="purpose" /></span>
+                      <div><span className="approved-info-label">Purpose</span><p>{selectedActiveRequest.purpose}</p></div>
                     </div>
                   )}
-                </dl>
+                  {selectedActiveRequest.owner && (
+                    <div className="approved-info-row">
+                      <span className="approved-info-icon"><ApprovedDetailIcon name="owner" /></span>
+                      <div><span className="approved-info-label">Owner</span><p>{selectedActiveRequest.owner}</p></div>
+                    </div>
+                  )}
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="time" /></span>
+                    <div><span className="approved-info-label">Request Date</span><p>{formatApprovedTimestamp(selectedActiveRequest.submittedAt)}</p></div>
+                  </div>
+                </div>
               </section>
 
-              <button
-                type="button"
-                className="active-details-back"
-                onClick={() => {
-                  setSelectedActiveRequest(null);
-                  setActiveFilter('Active Borrowings');
-                }}
-              >
-                Back to Active Borrowings
-              </button>
+              <section className="approved-next-step-box">
+                <div className="approved-next-step-heading">
+                  <span aria-hidden="true">📒</span>
+                  <h2>Next Step</h2>
+                </div>
+                <p>Please read and agree to the Borrowing Agreement before picking up the equipment at the SSG Office.</p>
+                <p>Agreement acceptance is not release. Active Borrowing starts only after admin-recorded handover.</p>
+              </section>
+
+              <footer className="approved-details-action-footer">
+                <button type="button">View Borrowing Agreement</button>
+              </footer>
             </section>
           </>
         ) : selectedPendingRequest ? (
@@ -227,23 +307,29 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
             <section className="pending-details-view" aria-labelledby="pending-details-title">
               <header className="pending-details-header">
                 <h1 id="pending-details-title">Request details</h1>
-                <span className="pending-details-status">Pending Review</span>
-                <p>{selectedPendingRequest.id} is waiting for admin review.</p>
+                <span className={`status-badge ${pendingDetailsRequest.status === 'Approved' ? 'available' : 'pending'}`}>
+                  {pendingDetailsRequest.status || 'Pending Review'}
+                </span>
+                <p>
+                  {pendingDetailsRequest.status === 'Approved'
+                    ? `${pendingDetailsRequest.id} is Approved in this frontend walkthrough.`
+                    : `${pendingDetailsRequest.id} is Pending Review in this frontend walkthrough.`}
+                </p>
               </header>
 
               <section className="pending-details-equipment">
-                {selectedPendingRequest.equipmentImageUrl && (
+                {pendingDetailsRequest.equipmentImageUrl && (
                   <div className="pending-details-equipment-image">
                     <img
-                      src={selectedPendingRequest.equipmentImageUrl}
-                      alt={selectedPendingRequest.equipmentName}
+                      src={pendingDetailsRequest.equipmentImageUrl}
+                      alt={pendingDetailsRequest.equipmentName}
                     />
                   </div>
                 )}
                 <div className="pending-details-equipment-info">
-                  <h2>{selectedPendingRequest.equipmentName}</h2>
-                  <p>Equipment ID: EQ-{String(selectedPendingRequest.equipmentId).padStart(6, '0')} · Owner: SSG</p>
-                  <p>Quantity {selectedPendingRequest.quantity} · {selectedPendingRequest.category || 'Equipment'}</p>
+                  <h2>{pendingDetailsRequest.equipmentName}</h2>
+                  <p>Equipment ID: EQ-{String(pendingDetailsRequest.equipmentId).padStart(6, '0')} · Owner: {pendingDetailsRequest.owner || 'SSG'}</p>
+                  <p>Quantity {pendingDetailsRequest.quantity} · {pendingDetailsRequest.category || 'Equipment'}</p>
                 </div>
               </section>
 
@@ -252,34 +338,34 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
                 <dl>
                   <div>
                     <dt>Request ID</dt>
-                    <dd>{selectedPendingRequest.id}</dd>
+                    <dd>{pendingDetailsRequest.id}</dd>
                   </div>
                   <div>
                     <dt>Borrower</dt>
-                    <dd>{selectedPendingRequest.requesterName || 'Student'} · Student ID: {selectedPendingRequest.requesterStudentId || 'Not provided'}</dd>
+                    <dd>{pendingDetailsRequest.requesterName || 'Student'} · Student ID: {pendingDetailsRequest.requesterStudentId || 'Not provided'}</dd>
                   </div>
                   <div>
                     <dt>Submitted</dt>
-                    <dd>{formatSubmittedExact(selectedPendingRequest.submittedAt)}</dd>
+                    <dd>{formatSubmittedExact(pendingDetailsRequest.submittedAt)}</dd>
                   </div>
                   <div>
                     <dt>Intended Borrowing Date</dt>
-                    <dd>{formatRequestDate(selectedPendingRequest.borrowingDate)}</dd>
+                    <dd>{formatRequestDate(pendingDetailsRequest.borrowingDate)}</dd>
                   </div>
                   <div>
                     <dt>Expected Return Date</dt>
-                    <dd>{formatRequestDate(selectedPendingRequest.expectedReturnDate)}</dd>
+                    <dd>{formatRequestDate(pendingDetailsRequest.expectedReturnDate)}</dd>
                   </div>
                   <div>
                     <dt>Purpose</dt>
-                    <dd>{selectedPendingRequest.purpose}</dd>
+                    <dd>{pendingDetailsRequest.purpose}</dd>
                   </div>
                 </dl>
               </section>
 
               <section className="pending-details-notice">
                 <h2>What happens next?</h2>
-                <p>Your request is not yet approved. Wait for the admin review before collecting equipment.</p>
+                <p>This frontend walkthrough automatically changes the status to Approved after 20 seconds. Equipment release still requires an admin-recorded handover.</p>
               </section>
 
               <button
@@ -319,55 +405,69 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
                 {filteredRequests.length > 0 ? filteredRequests.map((request) => (
                   <article key={request.id} className="active-borrowing-card">
                     <header className="active-borrowing-card-header">
-                      {request.id && <span className="request-id">{request.id}</span>}
-                      <h2>{request.equipmentName || request.title}</h2>
-                      <span className="active-borrowing-status">Active Borrowing</span>
+                      <div className="active-borrowing-card-heading">
+                        {request.id && <span className="request-id">{request.id}</span>}
+                        <h2>{request.equipmentName || request.title}</h2>
+                        <span className="status-badge available">{request.status || 'Approved'}</span>
+                      </div>
+                      {request.equipmentImageUrl && (
+                        <div className="active-borrowing-card-image">
+                          <img src={request.equipmentImageUrl} alt={request.equipmentName} />
+                        </div>
+                      )}
                     </header>
                     <div className="active-borrowing-card-details">
+                      {request.requesterName && <p>Borrower {request.requesterName}</p>}
                       {request.quantity !== undefined && <p>Quantity {request.quantity}</p>}
                       {request.borrowingDate && <p>Borrowed {formatRequestDate(request.borrowingDate)}</p>}
                       {request.expectedReturnDate && <p>Return by {formatRequestDate(request.expectedReturnDate)}</p>}
+                      {request.purpose && <p>{request.purpose}</p>}
                     </div>
-                    <button
-                      type="button"
-                      className="view-details-btn"
-                      onClick={() => setSelectedActiveRequest(request)}
-                    >
-                      View Details
-                    </button>
+                    <div className="active-borrowing-card-actions">
+                      <button
+                        type="button"
+                        className="view-details-btn"
+                        onClick={() => setSelectedActiveRequest(request)}
+                      >
+                        View Details
+                      </button>
+                      <button type="button" className="active-borrowing-history-btn">
+                        View History
+                      </button>
+                    </div>
                   </article>
                 )) : (
                   <article className="active-borrowings-empty">
                     <h2>No active borrowings</h2>
-                    <p>No equipment has been physically released to you. Your current request is still pending review.</p>
+                    <p>No equipment has been physically released to you yet.</p>
                     <div className="active-borrowings-actions">
                       <span className="active-borrowings-awaiting">Awaiting release</span>
-                      <p>Approved requests stay in Pending until you collect the equipment.</p>
+                      <p>Approved requests remain pending release until admin-recorded handover.</p>
                       <div className="active-borrowings-action-row">
                         <button type="button" onClick={() => setActiveFilter('Pending')}>View Pending</button>
-                        <button type="button" onClick={() => setActiveFilter('History')}>View History</button>
+                        <button type="button">View History</button>
                       </div>
                     </div>
                   </article>
                 )}
                 <article className="active-borrowings-summary">
                   <strong>{new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date())} · Your requests</strong>
-                  <p>Pending {submittedRequest ? 1 : 0} · Active {filteredRequests.length} · Return Pending 0</p>
+                  <p>Pending {submittedRequest?.status === 'Pending Review' ? 1 : 0} · Active {submittedRequest?.status === 'Approved' ? 1 : 0} · Return Pending 0</p>
                 </article>
               </section>
             ) : (
               <>
                 <p className="summary-text">
-                  {filteredRequests.length + (activeFilter === 'Pending' && submittedRequest ? 1 : 0)}{' '}
+                  {filteredRequests.length}{' '}
                   {activeFilter.toLowerCase()} request
-                  {filteredRequests.length + (activeFilter === 'Pending' && submittedRequest ? 1 : 0) === 1 ? '' : 's'}
+                  {filteredRequests.length === 1 ? '' : 's'}
                 </p>
 
                 {/* =========================================================
                     PENDING REQUEST SECTION
                 ========================================================= */}
                 <section className="request-list" aria-label={`${activeFilter} requests`}>
-                  {activeFilter === 'Pending' && submittedRequest && (
+                  {activeFilter === 'Pending' && submittedRequest?.status === 'Pending Review' && (
                     <article className="request-card submitted-request-card">
                       <header className="card-header">
                         <div className="card-header-left">
@@ -396,7 +496,7 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
                       </button>
                     </article>
                   )}
-                  {filteredRequests.length > 0 ? filteredRequests.map((request) => (
+                  {filteredRequests.filter((request) => request.id !== submittedRequest?.id).length > 0 ? filteredRequests.filter((request) => request.id !== submittedRequest?.id).map((request) => (
                     <article key={request.id} className="request-card">
                       <header className="card-header">
                         <div className="card-header-left">
@@ -409,13 +509,13 @@ export default function MyRequest({ onNavigate, submittedRequest }) {
                         View Details
                       </button>
                     </article>
-                  )) : (!(activeFilter === 'Pending' && submittedRequest) && (
+                  )                  ) : (!(activeFilter === 'Pending' && submittedRequest?.status === 'Pending Review') && (
                     <p className="empty-state">No {activeFilter.toLowerCase()} requests.</p>
                   ))}
                 </section>
 
                 <p className="info-note">
-                  After approval, your request remains here as Awaiting collection until the equipment is physically released.
+                  After the frontend approval simulation, the request moves to Active Borrowings while awaiting physical release.
                 </p>
               </>
             )}

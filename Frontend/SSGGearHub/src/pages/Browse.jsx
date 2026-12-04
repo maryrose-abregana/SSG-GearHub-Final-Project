@@ -102,7 +102,13 @@ const initialEquipmentData = [
   },
 ];
 
-export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
+export default function BrowseEquipment({
+  onNavigate,
+  onNavigateToRequests,
+  onSubmitRequest,
+  user,
+  submittedRequest
+}) {
   const [activeFilter, setActiveFilter] = useState('Available');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEquipment, setSelectedEquipment] = useState(null);
@@ -215,16 +221,21 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
       onSubmitRequest?.({
         id: submittedId,
         submittedAt,
+        approvalCountdownStartedAt: submittedAt,
+        status: 'Pending Review',
         equipmentId: selectedEquipment.id,
         equipmentName: selectedEquipment.name,
         equipmentImageUrl: selectedEquipment.imageUrl,
         category: selectedEquipment.category,
+        owner: equipmentOwner,
         quantity: Number(currentRequestValues.quantity),
         borrowingDate: currentRequestValues.borrowingDate,
         expectedReturnDate: currentRequestValues.expectedReturnDate,
         purpose: currentRequestValues.purpose,
+        requesterUserId: user?.id || user?.studentId || user?.email || user?.fullName?.trim() || '',
         requesterName: user?.fullName?.trim() || '',
         requesterStudentId: user?.studentId?.trim() || '',
+        requesterEmail: user?.email || '',
       });
     }
     setReviewRequestOpen(false);
@@ -233,7 +244,11 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
   };
 
   const viewRequestDetails = () => {
-    onNavigate?.('requests');
+    if (onNavigateToRequests) {
+      onNavigateToRequests('Pending');
+    } else {
+      onNavigate?.('requests');
+    }
   };
 
   const updateRequestFormValue = (field, value) => {
@@ -284,6 +299,9 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
   const currentRequestValues = selectedEquipment
     ? getRequestFormValues()
     : null;
+  const submittedStatus = submittedRequest?.id === requestSubmittedId
+    ? submittedRequest.status
+    : 'Pending Review';
   const todayDateValue = (() => {
     const today = new Date();
     return [
@@ -389,7 +407,7 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
                 </svg>
               </div>
               <h1 id="request-submitted-title">Request Submitted!</h1>
-              <p>Your request has been prepared for admin review.</p>
+              <p>Your request is now Pending Review.</p>
             </section>
 
             <section className="request-submitted-summary">
@@ -465,8 +483,12 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
                 </svg>
               </div>
               <div>
-                <h2>Pending Review</h2>
-                <p>Next step: Admin review</p>
+                <h2>{submittedStatus}</h2>
+                <p>
+                  {submittedStatus === 'Approved'
+                    ? 'Automatically approved in this frontend walkthrough'
+                    : 'Frontend approval simulation in progress'}
+                </p>
               </div>
             </section>
 
@@ -541,8 +563,8 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
             </section>
 
             <section className="review-request-notice">
-              <h2>Admin approval is required</h2>
-              <p>This request has not been submitted. It is not approved until an admin reviews it.</p>
+              <h2>Pending Review</h2>
+              <p>After submission, this frontend walkthrough automatically changes the status to Approved after 20 seconds.</p>
             </section>
 
             <div className="review-request-actions">
@@ -680,7 +702,7 @@ export default function BrowseEquipment({ onNavigate, onSubmitRequest, user }) {
               </label>
 
               <p className="complete-request-hint">
-                Review your details before submitting. Your request will be sent to an admin for review.
+                Review your details before submitting. Approval is simulated automatically in this frontend walkthrough.
               </p>
 
               <div className="complete-request-actions">

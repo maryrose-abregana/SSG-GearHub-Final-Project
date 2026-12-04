@@ -1,34 +1,5 @@
 import { useRef, useState } from 'react';
 
-const SAMPLE_DASHBOARD_DATA = {
-    summary: {
-        pendingReview: 1,
-        activeBorrowing: 0,
-        returnPending: 0
-    },
-    recentRequests: [
-        {
-            requestId: 'REQ-2026-010',
-            equipmentName: 'Projector #01',
-            quantity: 1,
-            submittedAt: '14 Sep 2026 · 9:20 AM',
-            intendedDates: '16–18 Sep 2026',
-            purpose: 'Class Presentation',
-            status: 'Pending review'
-        }
-    ],
-    notifications: [
-        {
-            notificationId: 'preview-notification',
-            title: 'New request submitted',
-            message: 'REQ-2026-010 is waiting for admin review.',
-            createdAt: '14 Sep 2026 · 9:20 AM',
-            status: 'Pending',
-            type: 'Request update'
-        }
-    ]
-};
-
 const ICONS = {
     search: (
         <>
@@ -135,28 +106,78 @@ function formatIntendedDates(request) {
     ].filter(Boolean).join(' – ');
 }
 
-const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
+const Home1 = ({
+    user,
+    onLogout,
+    onNavigate,
+    onNavigateToRequests,
+    dashboardData,
+    submittedRequest
+}) => {
     const [activeTab, setActiveTab] = useState('Home');
     const [expandedRequest, setExpandedRequest] = useState('');
     const [expandedNotification, setExpandedNotification] = useState('');
-    const [showAllRequests, setShowAllRequests] = useState(false);
     const [showAllNotifications, setShowAllNotifications] = useState(false);
     const headerRef = useRef(null);
     const requestsRef = useRef(null);
     const notificationsRef = useRef(null);
 
-    const isPreview = !dashboardData;
-    const data = dashboardData ?? SAMPLE_DASHBOARD_DATA;
-    const requests = data.recentRequests ?? [];
-    const notifications = data.notifications ?? [];
+    const data = dashboardData ?? {
+        summary: { pendingReview: 0, activeBorrowing: 0, returnPending: 0 },
+        recentRequests: [],
+        notifications: []
+    };
+    const currentRequest = submittedRequest
+        ? {
+            ...submittedRequest,
+            requestId: submittedRequest.id,
+            intendedBorrowingDate: submittedRequest.borrowingDate,
+            submittedDateLabel: formatDateTime(submittedRequest.submittedAt),
+        }
+        : null;
+    const requests = currentRequest
+        ? [
+            currentRequest,
+            ...(data.recentRequests ?? []).filter(
+                (request) => (request.requestId ?? request.id) !== currentRequest.requestId
+            )
+        ]
+        : data.recentRequests ?? [];
+    const currentNotification = currentRequest
+        ? {
+            notificationId: currentRequest.requestId,
+            title: currentRequest.status === 'Approved' ? 'Request approved' : 'New request submitted',
+            message: currentRequest.status === 'Approved'
+                ? 'This request was automatically approved in the frontend walkthrough.'
+                : `${currentRequest.requestId} is Pending Review in the frontend walkthrough.`,
+            createdAt: currentRequest.status === 'Approved'
+                ? currentRequest.approvedAt || currentRequest.submittedAt
+                : currentRequest.submittedAt,
+            status: currentRequest.status || 'Pending Review',
+            type: 'Request update'
+        }
+        : null;
+    const notifications = currentNotification
+        ? [
+            currentNotification,
+            ...(data.notifications ?? []).filter(
+                (notification) =>
+                    (notification.notificationId ?? notification.id) !== currentNotification.notificationId
+            )
+        ]
+        : data.notifications ?? [];
     const latestRequest = requests[0];
-    const visibleRequests = showAllRequests ? requests : requests.slice(0, 1);
+    const visibleRequests = requests.slice(0, 1);
     const visibleNotifications = showAllNotifications
         ? notifications
         : notifications.slice(0, 1);
-    const pendingCount = data.summary?.pendingReview
+    const pendingCount = submittedRequest
+        ? (submittedRequest.status === 'Pending Review' ? 1 : 0)
+        : data.summary?.pendingReview
         ?? requests.filter((request) => request.status === 'Pending review').length;
-    const borrowingCount = data.summary?.activeBorrowing ?? 0;
+    const borrowingCount = submittedRequest
+        ? (submittedRequest.status === 'Approved' ? 1 : 0)
+        : data.summary?.activeBorrowing ?? 0;
     const returnCount = data.summary?.returnPending ?? 0;
     const fullName = user?.fullName?.trim() || 'Student';
     const studentInformation = user?.studentId
@@ -169,7 +190,14 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
         .join('')
         .toUpperCase();
 
-   
+    const navigateToRequests = (filter = 'Pending') => {
+        if (onNavigateToRequests) {
+            onNavigateToRequests(filter);
+        } else {
+            onNavigate?.('requests');
+        }
+    };
+
     const focusTarget = (item) => {
         // Navigate to Browse Equipment
         if (item.target === 'search') {
@@ -179,7 +207,7 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
 
         // Navigate to the actual My Requests page
         if (item.target === 'requests') {
-            onNavigate?.('requests');
+            navigateToRequests('Pending');
             return;
         }
 
@@ -268,7 +296,7 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                         </div>
                         <strong className="dashboard__summary-count">{pendingCount}</strong>
                         <p className="dashboard__summary-detail">
-                            {latestRequest
+                            {pendingCount > 0 && latestRequest
                                 ? `${latestRequest.requestId} · ${latestRequest.equipmentName}`
                                 : 'No pending requests'}
                         </p>
@@ -313,12 +341,11 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                         <button
                             type="button"
                             className="dashboard__text-action"
-                            onClick={() => {
-                                setShowAllRequests((shown) => !shown);
-                                focusTarget(NAV_ITEMS[2]);
-                            }}
+                            onClick={() => navigateToRequests(
+                                submittedRequest?.status === 'Approved' ? 'Active Borrowings' : 'Pending'
+                            )}
                         >
-                            {showAllRequests ? 'Show latest' : 'View all'}
+                            View all
                         </button>
                     </div>
 
@@ -341,14 +368,14 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                                         {formatIntendedDates(request)}
                                         {request.purpose && ` · ${request.purpose}`}
                                     </p>
-                                    <span className="dashboard__badge dashboard__badge--pending">
-                                        {request.status || 'Pending review'}
+                                    <span className={`dashboard__badge ${request.status === 'Approved' ? 'dashboard__badge--approved' : 'dashboard__badge--pending'}`}>
+                                        {request.status || 'Pending Review'}
                                     </span>
                                 </div>
                                 <div className="dashboard__request-meta">
                                     <span className="dashboard__badge dashboard__badge--date">
                                         {request.submittedDateLabel
-                                            || (isPreview ? 'Submitted 14 Sep' : formatRequestDate(request))}
+                                            || formatRequestDate(request)}
                                     </span>
                                     <span className="dashboard__badge dashboard__badge--neutral">
                                         {quantity} item{quantity === 1 ? '' : 's'}
@@ -404,7 +431,9 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                                         <h3>{notification.title}</h3>
                                         <p>{notification.message}</p>
                                     </div>
-                                    <span className="dashboard__badge dashboard__badge--pending">
+                                    <span className={`dashboard__badge ${notification.status === 'Approved'
+                                        ? 'dashboard__badge--approved'
+                                        : 'dashboard__badge--pending'}`}>
                                         {notification.status || (notification.isRead ? 'Read' : 'Pending')}
                                     </span>
                                 </div>
