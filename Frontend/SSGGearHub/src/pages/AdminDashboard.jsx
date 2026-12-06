@@ -17,6 +17,9 @@ import Reports from './Reports';
 import Settings from './Settings';
 import PenaltyRules from './PenaltyRules';
 import AdminAccount from './AdminAccount';
+import StaffManagement from './StaffManagement';
+import AuditLog from './AuditLog';
+import SystemHealth from './SystemHealth';
 import { getRequestStudentName, statusClassName } from '../requestHelpers';
 
 const navigationItems = [
@@ -28,7 +31,10 @@ const navigationItems = [
     { label: 'Penalty Management', icon: 'penalty', page: 'penalties' },
     { label: 'Feedback', icon: 'feedback', page: 'feedback' },
     { label: 'User Management', icon: 'users', page: 'users' },
+    { label: 'Staff Accounts', icon: 'users', page: 'staff' },
     { label: 'Reports', icon: 'reports', page: 'reports' },
+    { label: 'Audit Log', icon: 'records', page: 'audit' },
+    { label: 'System Health', icon: 'settings', page: 'health' },
     { label: 'Settings', icon: 'settings', page: 'settings' },
 ];
 const emptyList = [];
@@ -232,7 +238,10 @@ const AdminDashboard = ({ session, onLogout }) => {
         penalties: 'Penalty Management',
         'penalty-details': 'Penalty Management / Penalty Details',
         users: 'User Management',
+        staff: 'Staff Accounts',
         reports: 'Reports',
+        audit: 'Audit Log',
+        health: 'System Health',
         settings: 'Settings',
         'penalty-rules': 'Settings / Penalty Rules',
         'admin-account': 'Settings / Admin Account',
@@ -607,6 +616,12 @@ const AdminDashboard = ({ session, onLogout }) => {
                             requests={requests}
                             users={users}
                         />
+                    ) : currentPage === 'staff' ? (
+                        <StaffManagement />
+                    ) : currentPage === 'audit' ? (
+                        <AuditLog />
+                    ) : currentPage === 'health' ? (
+                        <SystemHealth />
                     ) : currentPage === 'reports' ? (
                         <Reports
                             equipment={equipment}
