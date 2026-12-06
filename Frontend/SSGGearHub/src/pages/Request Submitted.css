@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Return Status Stylesheet (Return Status.css)
+   Request Submitted Stylesheet (Request Submitted.css)
    Targeted for mobile viewport (~390px - 430px)
    ========================================================================== */
 
@@ -12,15 +12,12 @@
   --color-border-card: #eceef2;
   --color-primary: #b91c1c;
   --color-primary-hover: #991b1b;
+  --color-success-green: #009900;
   --color-amber-bg: #fef3c7;
   --color-amber-border: #fde68a;
-  --color-amber-text: #92400e;
   --color-amber-dot: #b45309;
-  --color-info-bg: #f1f5f9;
-  --color-info-border: #e2e8f0;
   --radius-card: 18px;
   --radius-button: 14px;
-  --radius-pill: 9999px;
   --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
@@ -31,7 +28,7 @@
 }
 
 /* Outer Mobile Frame */
-.return-status-container {
+.request-submitted-container {
   width: 100%;
   max-width: 420px;
   margin: 0 auto;
@@ -41,7 +38,7 @@
   color: var(--color-text-main);
   display: flex;
   flex-direction: column;
-  padding-bottom: 24px;
+  padding-bottom: 28px;
   position: relative;
   -webkit-font-smoothing: antialiased;
 }
@@ -74,7 +71,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 18px 14px;
+  padding: 10px 18px 16px;
 }
 
 .back-button {
@@ -109,38 +106,57 @@
 }
 
 /* Main Content */
-.return-status-content {
-  padding: 4px 18px 20px;
+.request-submitted-content {
+  padding: 20px 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
   flex: 1;
 }
 
-/* Generic Card */
-.status-card {
+/* Success Hero */
+.success-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  padding: 12px 0 18px;
+}
+
+.success-icon-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background-color: var(--color-success-green);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.success-check-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.success-heading {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text-main);
+  letter-spacing: -0.35px;
+}
+
+/* Equipment Summary Card */
+.equipment-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-card);
   border-radius: var(--radius-card);
   padding: 18px;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-}
-
-.card-title {
-  font-size: 15.5px;
-  font-weight: 700;
-  color: var(--color-text-main);
-  letter-spacing: -0.2px;
-}
-
-/* Equipment Summary Card */
-.equipment-card {
-  flex-direction: row;
   align-items: center;
   gap: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .equipment-thumb-wrapper {
@@ -182,63 +198,6 @@
   line-height: 1.35;
 }
 
-.equipment-badge-row {
-  margin-top: 6px;
-  display: flex;
-  align-items: center;
-}
-
-.badge-return-pending {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 18px;
-  border-radius: var(--radius-pill);
-  background-color: var(--color-amber-bg);
-  color: var(--color-amber-text);
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-/* Borrowing Information List */
-.info-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.info-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.info-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--color-text-muted);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.info-icon svg {
-  width: 100%;
-  height: 100%;
-}
-
-.info-icon-spacer {
-  visibility: hidden;
-}
-
-.info-line {
-  font-size: 13.5px;
-  color: var(--color-text-secondary);
-  line-height: 1.35;
-}
-
 /* Return Pending Status Box */
 .status-box {
   background-color: var(--color-amber-bg);
@@ -253,7 +212,7 @@
 .status-box-title {
   font-size: 14.5px;
   font-weight: 600;
-  color: var(--color-amber-text);
+  color: var(--color-text-main);
 }
 
 .status-box-row {
@@ -272,43 +231,8 @@
 
 .status-box-subtitle {
   font-size: 13.5px;
-  color: var(--color-amber-text);
+  color: var(--color-text-main);
   line-height: 1.35;
-}
-
-/* Next Step Box */
-.next-step-box {
-  background-color: var(--color-info-bg);
-  border: 1px solid var(--color-info-border);
-  border-radius: 16px;
-  padding: 14px 16px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.next-step-icon {
-  font-size: 18px;
-  line-height: 1.2;
-  flex-shrink: 0;
-}
-
-.next-step-content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.next-step-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-.next-step-desc {
-  font-size: 13px;
-  color: var(--color-text-secondary);
-  line-height: 1.4;
 }
 
 /* Primary Action Button */
@@ -342,8 +266,14 @@
 
 /* Footer Note */
 .footer-note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.footer-note-line {
   font-size: 12px;
   color: var(--color-text-muted);
   line-height: 1.45;
-  margin-top: 2px;
 }

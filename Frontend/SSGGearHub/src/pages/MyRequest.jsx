@@ -416,8 +416,8 @@ export default function MyRequest({
   );
 
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
-      <header className={`top-header${selectedActiveRequest ? ' approved-details-top-header' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
+      <header className={`top-header${selectedActiveRequest || showRequestReturn ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
@@ -476,19 +476,69 @@ export default function MyRequest({
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
+        {/* =========================================================
+            RETURN EQUIPMENT SECTION
+        ========================================================= */}
         {showRequestReturn && selectedReturnPendingRequest ? (
-          <section className="request-details-section request-details-placeholder" aria-label="Request Return">
-            <section className="request-details-card request-details-placeholder-card">
-              <h2 className="request-details-card-title">Request Return</h2>
-              <p className="request-details-placeholder-copy">
-                The Request Return workflow will be added in a future update. No request or status has been changed.
+          <section className="return-equipment-section" aria-label="Request Return">
+            <section className="return-equipment-prompt-header">
+              <div className="return-equipment-prompt-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M16 3v4M8 3v4M3 10h18" />
+                  <path d="M8 15l2 2 5-5" />
+                </svg>
+              </div>
+              <h2 className="return-equipment-prompt-title">Request a return?</h2>
+              <p className="return-equipment-prompt-subtitle">
+                Submit a return request for {selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'the equipment'}?
               </p>
-              <div className="request-details-placeholder-meta">
-                <p><strong>Request ID:</strong> {selectedReturnPendingRequest.id || 'Not provided'}</p>
-                <p><strong>Equipment:</strong> {selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Not provided'}</p>
-                <p><strong>Current status:</strong> {selectedReturnPendingRequest.status || 'Not provided'}</p>
+            </section>
+
+            <section className="return-equipment-card">
+              <div className="return-equipment-thumb">
+                {selectedReturnPendingRequest.equipmentImageUrl ? (
+                  <img
+                    src={selectedReturnPendingRequest.equipmentImageUrl}
+                    alt={selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Equipment'}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="return-equipment-info">
+                <h3>
+                  {selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Not provided'} · Qty {selectedReturnPendingRequest.quantity ?? 'Not provided'}
+                </h3>
+                <p>Due {formatApprovedDate(selectedReturnPendingRequest.expectedReturnDate) || 'Not provided'}</p>
+                <p>{selectedReturnPendingRequest.id || 'Not provided'}</p>
               </div>
             </section>
+
+            <section className="return-equipment-notice" role="note">
+              <p>
+                Bring all equipment and accessories to SSG Office. Admin receipt, inspection and confirmation are required before Completed.
+              </p>
+            </section>
+
+            <section className="return-equipment-actions" aria-label="Return request actions">
+              <button type="button" className="return-equipment-primary-button">
+                Request Return
+              </button>
+              <button
+                type="button"
+                className="return-equipment-cancel-button"
+                onClick={() => setShowRequestReturn(false)}
+              >
+                Cancel
+              </button>
+            </section>
+
+            <footer className="return-equipment-footer">
+              <p>Request status: {selectedReturnPendingRequest.status || 'Not provided'}.</p>
+              <p>Actual return: Not yet recorded.</p>
+            </footer>
           </section>
         ) : selectedReturnPendingRequest && showBorrowingAgreement ? (
           <section className="borrowing-agreement-container borrowing-agreement-active-container" aria-label="Borrowing Agreement">

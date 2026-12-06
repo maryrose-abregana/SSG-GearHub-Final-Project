@@ -1,46 +1,46 @@
 import React from 'react';
-import './Return Equipment.css';
+import './Request Submitted.css';
 
 /**
- * ReturnEquipment Component
- * Confirmation screen for submitting a return request for borrowed equipment.
+ * RequestSubmitted Component
+ * Confirmation screen displayed after a user submits an equipment return request.
  */
-export default function ReturnEquipment({
+export default function RequestSubmitted({
+  pageTitle = 'Return Request',
+  heading = 'Return request submitted',
   equipment = {
     name: 'Projector #01',
     quantity: 1,
-    dueDate: '18 Sep 2026',
     requestId: 'REQ-2026-010',
+    intendedDates: '16–18 Sep 2026',
+    purpose: 'Class Presentation',
     imageUrl:
       'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=400&q=80',
   },
-  noticeText = 'Bring all equipment and accessories to SSG Office. Admin receipt, inspection and confirmation are required before Completed.',
+  statusBox = {
+    title: 'Return Pending',
+    subtitle: 'Awaiting physical return',
+  },
   footerLines = [
-    'Simulated future stage · Intended 16–18 Sep 2026.',
+    'Simulated future stage, not a live return record.',
     'Admin snapshot, 15 Sep 2026: Pending review.',
-    'Actual return: Not yet recorded.',
+    'Actual return and inspection: Not yet recorded.',
   ],
   onBack,
-  onConfirmReturn,
-  onCancel,
+  onViewMyRequest,
 }) {
   const handleBack = () => {
     if (onBack) onBack();
     else if (window.history.length > 1) window.history.back();
   };
 
-  const handleConfirm = () => {
-    if (onConfirmReturn) onConfirmReturn(equipment);
-    else console.log('Return requested for:', equipment.requestId);
-  };
-
-  const handleCancel = () => {
-    if (onCancel) onCancel();
-    else handleBack();
+  const handleViewRequest = () => {
+    if (onViewMyRequest) onViewMyRequest(equipment.requestId);
+    else console.log('View My Request clicked for:', equipment.requestId);
   };
 
   return (
-    <div className="return-equipment-container">
+    <div className="request-submitted-container">
       {/* Mobile Status Bar Simulation */}
       <header className="status-bar">
         <span className="status-time">8:00</span>
@@ -72,27 +72,28 @@ export default function ReturnEquipment({
           </svg>
         </button>
 
-        <h1 className="page-title">Request Return</h1>
+        <h1 className="page-title">{pageTitle}</h1>
       </nav>
 
       {/* Main Content */}
-      <main className="return-equipment-content">
-        {/* Hero Icon & Prompt */}
-        <section className="prompt-header">
-          <div className="prompt-icon-circle" aria-hidden="true">
+      <main className="request-submitted-content">
+        {/* Success Hero */}
+        <section className="success-hero">
+          <div className="success-icon-circle" aria-hidden="true">
             <svg
-              className="prompt-icon"
+              className="success-check-icon"
               viewBox="0 0 24 24"
-              fill="currentColor"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
             >
-              <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zm-8.5-2.5l-3.5-3.5 1.4-1.4 2.1 2.1 4.6-4.6 1.4 1.4-6 6z" />
+              <polyline points="20 6 9 17 4 12" />
             </svg>
           </div>
 
-          <h2 className="prompt-title">Request a return?</h2>
-          <p className="prompt-subtitle">
-            Submit a return request for {equipment.name}?
-          </p>
+          <h2 className="success-heading">{heading}</h2>
         </section>
 
         {/* Equipment Summary Card */}
@@ -110,34 +111,33 @@ export default function ReturnEquipment({
             <h3 className="equipment-name">
               {equipment.name} · Qty {equipment.quantity}
             </h3>
-            <p className="equipment-meta">Due {equipment.dueDate}</p>
             <p className="equipment-meta">{equipment.requestId}</p>
+            <p className="equipment-meta">
+              Intended: {equipment.intendedDates}
+            </p>
+            <p className="equipment-meta">{equipment.purpose}</p>
           </div>
         </section>
 
-        {/* Amber Notice Box */}
-        {noticeText && (
-          <section className="notice-box" role="note">
-            <p className="notice-text">{noticeText}</p>
+        {/* Return Pending Status Box */}
+        {statusBox && (
+          <section className="status-box" role="status">
+            <h3 className="status-box-title">{statusBox.title}</h3>
+            <div className="status-box-row">
+              <span className="status-dot" aria-hidden="true" />
+              <p className="status-box-subtitle">{statusBox.subtitle}</p>
+            </div>
           </section>
         )}
 
-        {/* Action Buttons */}
-        <section className="actions-stack">
+        {/* Primary Action Button */}
+        <section className="actions-section">
           <button
             type="button"
-            className="btn btn-primary"
-            onClick={handleConfirm}
+            className="btn-primary"
+            onClick={handleViewRequest}
           >
-            Request Return
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={handleCancel}
-          >
-            Cancel
+            View My Request
           </button>
         </section>
 
