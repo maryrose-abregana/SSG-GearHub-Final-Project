@@ -5194,6 +5194,227 @@ body::-webkit-scrollbar,
 }
 
 /* =========================================================
+   REQUEST SUBMITTED SECTION
+   ========================================================= */
+
+.my-request-page.is-request-submitted .approved-details-top-header {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    justify-content: initial;
+    gap: 12px;
+    padding: 0 18px;
+}
+
+.my-request-page.is-request-submitted .approved-details-top-header .header-title {
+    width: 100%;
+    text-align: center;
+    font-size: 19px;
+}
+
+.my-request-page .request-submitted-section {
+    width: 100%;
+    max-width: 420px;
+    min-width: 0;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.my-request-page .request-submitted-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding-top: 74px;
+    margin-bottom: 90px;
+    text-align: center;
+}
+
+.my-request-page .request-submitted-success-icon {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #009900;
+    color: #ffffff;
+}
+
+.my-request-page .request-submitted-success-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.my-request-page .request-submitted-hero h2 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.35px;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .request-submitted-equipment-card {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
+}
+
+.my-request-page .request-submitted-equipment-thumb {
+    width: 78px;
+    height: 60px;
+    flex: 0 0 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 10px;
+    text-align: center;
+}
+
+.my-request-page .request-submitted-equipment-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.my-request-page .request-submitted-equipment-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.my-request-page .request-submitted-equipment-info h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .request-submitted-equipment-info p {
+    margin: 0;
+    color: #0f172a;
+    font-size: 13.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .request-submitted-status-box {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    background: #fef3c7;
+}
+
+.my-request-page .request-submitted-status-box h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.my-request-page .request-submitted-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.my-request-page .request-submitted-status-row > span {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #b45309;
+}
+
+.my-request-page .request-submitted-status-row p {
+    margin: 0;
+    color: #0f172a;
+    font-size: 13.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .request-submitted-view-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.my-request-page .request-submitted-view-button:hover {
+    background: #991b1b;
+}
+
+.my-request-page .request-submitted-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 28px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.my-request-page .request-submitted-footer p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+    .my-request-page .request-submitted-section {
+        gap: 14px;
+    }
+
+    .my-request-page .request-submitted-hero {
+        padding-top: 50px;
+        margin-bottom: 54px;
+    }
+
+    .my-request-page .request-submitted-equipment-card {
+        gap: 10px;
+        padding: 14px 12px;
+    }
+
+    .my-request-page .request-submitted-equipment-thumb {
+        width: 62px;
+        flex-basis: 62px;
+    }
+
+    .my-request-page .request-submitted-footer {
+        margin-top: 16px;
+    }
+}
+
+/* =========================================================
    REQUEST DETAILS SECTION
    ========================================================= */
 

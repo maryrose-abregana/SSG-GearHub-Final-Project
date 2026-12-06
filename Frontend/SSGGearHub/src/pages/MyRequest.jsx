@@ -184,6 +184,7 @@ export default function MyRequest({
   const [showBorrowingAgreement, setShowBorrowingAgreement] = useState(false);
   const [showAgreementConfirmed, setShowAgreementConfirmed] = useState(false);
   const [showRequestReturn, setShowRequestReturn] = useState(false);
+  const [showRequestSubmitted, setShowRequestSubmitted] = useState(false);
   const [agreementCheckboxChecked, setAgreementCheckboxChecked] = useState(false);
   const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
   const allRequests = [
@@ -349,6 +350,7 @@ export default function MyRequest({
     setShowAgreementConfirmed(false);
     setShowBorrowingAgreement(false);
     setShowRequestReturn(false);
+    setShowRequestSubmitted(false);
     setSelectedReturnPendingRequestId(null);
     setSelectedActiveRequest(null);
     setActiveFilter('Active Borrowings');
@@ -361,6 +363,7 @@ export default function MyRequest({
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
+    setShowRequestSubmitted(false);
     setHistoryReturnFilter(null);
     setActiveFilter(filter);
   };
@@ -395,6 +398,7 @@ export default function MyRequest({
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
+    setShowRequestSubmitted(false);
     setHistoryReturnFilter(returnFilter);
     setActiveFilter('History');
   };
@@ -416,12 +420,14 @@ export default function MyRequest({
   );
 
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
-      <header className={`top-header${selectedActiveRequest || showRequestReturn ? ' approved-details-top-header' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
+      <header className={`top-header${selectedActiveRequest || showRequestReturn || showRequestSubmitted ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
-          aria-label={showRequestReturn || showAgreementConfirmed || (showBorrowingAgreement && selectedReturnPendingRequest)
+          aria-label={showRequestSubmitted
+            ? 'Back to Return Equipment'
+            : showRequestReturn || showAgreementConfirmed || (showBorrowingAgreement && selectedReturnPendingRequest)
             ? 'Back to request details'
             : showBorrowingAgreement
               ? 'Back to approved request details'
@@ -431,7 +437,9 @@ export default function MyRequest({
                 ? 'Back to Active Borrowings'
                 : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
-            if (showRequestReturn) {
+            if (showRequestSubmitted) {
+              setShowRequestSubmitted(false);
+            } else if (showRequestReturn) {
               setShowRequestReturn(false);
             } else if (showAgreementConfirmed) {
               setShowAgreementConfirmed(false);
@@ -455,7 +463,9 @@ export default function MyRequest({
           <BackIcon />
         </button>
         <h1 className="header-title">
-          {showAgreementConfirmed
+          {showRequestSubmitted
+            ? 'Return Request'
+            : showAgreementConfirmed
             ? 'Agreement Confirmed'
             : showRequestReturn
               ? 'Request Return'
@@ -477,10 +487,65 @@ export default function MyRequest({
             MY REQUESTS MAIN SECTION
         ========================================================= */}
         {/* =========================================================
-            RETURN EQUIPMENT SECTION
+            REQUEST SUBMITTED SECTION
         ========================================================= */}
-        {showRequestReturn && selectedReturnPendingRequest ? (
+        {showRequestSubmitted && selectedReturnPendingRequest ? (
+          <section className="request-submitted-section" aria-label="Return request submitted">
+            <section className="request-submitted-hero">
+              <div className="request-submitted-success-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <h2>Return request submitted</h2>
+            </section>
+
+            <section className="request-submitted-equipment-card" aria-label="Equipment summary">
+              <div className="request-submitted-equipment-thumb">
+                {selectedReturnPendingRequest.equipmentImageUrl ? (
+                  <img
+                    src={selectedReturnPendingRequest.equipmentImageUrl}
+                    alt={selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Equipment'}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="request-submitted-equipment-info">
+                <h3>
+                  {selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Not provided'} · Qty {selectedReturnPendingRequest.quantity ?? 'Not provided'}
+                </h3>
+                <p>{selectedReturnPendingRequest.id || 'Not provided'}</p>
+                <p>
+                  Intended: {formatApprovedDate(selectedReturnPendingRequest.borrowingDate) || 'Not provided'} – {formatApprovedDate(selectedReturnPendingRequest.expectedReturnDate) || 'Not provided'}
+                </p>
+                <p>{selectedReturnPendingRequest.purpose || 'Not provided'}</p>
+              </div>
+            </section>
+
+            <section className="request-submitted-status-box" role="status">
+              <h3>Return Pending</h3>
+              <div className="request-submitted-status-row">
+                <span aria-hidden="true" />
+                <p>Awaiting physical return</p>
+              </div>
+            </section>
+
+            <button type="button" className="request-submitted-view-button">
+              View My Request
+            </button>
+
+            <footer className="request-submitted-footer">
+              <p>Simulated future stage; not a live return record.</p>
+              <p>Actual return and inspection: Not yet recorded.</p>
+            </footer>
+          </section>
+        ) : showRequestReturn && selectedReturnPendingRequest ? (
           <section className="return-equipment-section" aria-label="Request Return">
+            {/* =========================================================
+                RETURN EQUIPMENT SECTION
+            ========================================================= */}
             <section className="return-equipment-prompt-header">
               <div className="return-equipment-prompt-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -523,7 +588,11 @@ export default function MyRequest({
             </section>
 
             <section className="return-equipment-actions" aria-label="Return request actions">
-              <button type="button" className="return-equipment-primary-button">
+              <button
+                type="button"
+                className="return-equipment-primary-button"
+                onClick={() => setShowRequestSubmitted(true)}
+              >
                 Request Return
               </button>
               <button
