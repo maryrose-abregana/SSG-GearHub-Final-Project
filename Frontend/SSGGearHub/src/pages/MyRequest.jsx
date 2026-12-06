@@ -100,11 +100,17 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
   const [activeFilter, setActiveFilter] = useState(initialFilter);
   const [selectedPendingRequest, setSelectedPendingRequest] = useState(null);
   const [selectedActiveRequest, setSelectedActiveRequest] = useState(null);
+  const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
   const allRequests = [
     ...initialRequestsData,
     ...(submittedRequest ? [submittedRequest] : []),
   ];
+  const isHistoryRequest = (request) =>
+    request.categoryTab === 'History' ||
+    request.status === 'Completed' ||
+    request.status === 'Returned';
   const filteredRequests = allRequests.filter((request) => {
+    if (activeFilter === 'History') return isHistoryRequest(request);
     if (request.id === submittedRequest?.id) {
       return activeFilter === 'Pending'
         ? request.status === 'Pending Review'
@@ -124,6 +130,41 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
       month: 'short',
       year: 'numeric',
     }).format(new Date(year, month - 1, day));
+  };
+
+  const formatHistoryDate = (dateValue) => {
+    if (!dateValue) return 'Not provided';
+    const dateParts = dateValue.split('-').map(Number);
+    if (dateParts.length === 3 && dateParts.every(Number.isFinite)) {
+      return new Intl.DateTimeFormat('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date(dateParts[0], dateParts[1] - 1, dateParts[2]));
+    }
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return dateValue;
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+  };
+
+  const formatHistoryRequestDate = (timestamp) => {
+    if (!timestamp) return 'Not provided';
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) return timestamp;
+    const dateText = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(date);
+    const timeText = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+    return `${dateText} · ${timeText}`;
   };
 
   const formatApprovedDate = (dateValue) => {
@@ -193,18 +234,30 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
     setActiveFilter('Active Borrowings');
   };
 
+  const openHistory = (returnFilter = null) => {
+    setSelectedPendingRequest(null);
+    setSelectedActiveRequest(null);
+    setHistoryReturnFilter(returnFilter);
+    setActiveFilter('History');
+  };
+
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}`}>
       <header className={`top-header${selectedActiveRequest ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
-          aria-label={selectedActiveRequest ? 'Back to Active Borrowings' : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
+          aria-label={selectedActiveRequest || historyReturnFilter === 'Active Borrowings'
+            ? 'Back to Active Borrowings'
+            : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
             if (selectedActiveRequest) {
               closeActiveDetails();
             } else if (selectedPendingRequest) {
               setSelectedPendingRequest(null);
+            } else if (historyReturnFilter) {
+              setActiveFilter(historyReturnFilter);
+              setHistoryReturnFilter(null);
             } else {
               onNavigate?.('home');
             }
@@ -220,7 +273,7 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
         )}
       </header>
 
-      <main className="content-area">
+      <main className={`content-area${activeFilter === 'History' ? ' my-requests-history-content' : ''}`}>
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
@@ -389,6 +442,7 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
                   onClick={() => {
                     setSelectedPendingRequest(null);
                     setSelectedActiveRequest(null);
+                    setHistoryReturnFilter(null);
                     setActiveFilter(filter);
                   }}
                 >
@@ -397,7 +451,64 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
               ))}
             </section>
 
-            {activeFilter === 'Active Borrowings' ? (
+            {activeFilter === 'History' ? (
+              <>
+                {/* =========================================================
+                    MY REQUESTS - HISTORY SECTION
+                ========================================================= */}
+                <section className="history-list" aria-label="Request history">
+                  {filteredRequests.length > 0 ? filteredRequests.map((request) => (
+                    <article key={request.id} className="history-card">
+                      <div className="history-thumb-wrapper">
+                        {request.equipmentImageUrl ? (
+                          <img
+                            src={request.equipmentImageUrl}
+                            alt={request.equipmentName || request.title || 'Equipment'}
+                            className="history-thumbnail"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span className="history-image-unavailable">Image unavailable</span>
+                        )}
+                      </div>
+                      <div className="history-details">
+                        <h2 className="history-item-name">
+                          {request.equipmentName || request.title || 'Equipment not provided'}
+                        </h2>
+                        <div className="history-meta-group">
+                          <p className="history-meta-line">
+                            Request date: {formatHistoryRequestDate(request.submittedAt)}
+                          </p>
+                          <p className="history-meta-line">
+                            Borrowing {formatHistoryDate(request.borrowingDate)} – {formatHistoryDate(request.expectedReturnDate)}
+                            {' · '}Due {formatHistoryDate(request.expectedReturnDate)}
+                          </p>
+                          {request.id && (
+                            <p className="history-meta-line">Request ID: {request.id}</p>
+                          )}
+                        </div>
+                        {(request.quantity !== undefined || request.purpose) && (
+                          <p className="history-note-line">
+                            {request.quantity !== undefined && `Quantity ${request.quantity}`}
+                            {request.quantity !== undefined && request.purpose && ' · '}
+                            {request.purpose}
+                          </p>
+                        )}
+                        <div className="history-card-footer">
+                          <span className="history-status-text">{request.status || 'Status not provided'}</span>
+                          <span className="history-dot" aria-hidden="true">·</span>
+                          <button type="button" className="view-details-link">
+                            View Details
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  )) : (
+                    <p className="history-empty-state">No completed requests to show.</p>
+                  )}
+                </section>
+              </>
+            ) : activeFilter === 'Active Borrowings' ? (
               <section className="active-borrowings-list" aria-label="Active Borrowings requests">
                 {/* =========================================================
                     ACTIVE BORROWINGS SECTION
@@ -431,7 +542,11 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
                       >
                         View Details
                       </button>
-                      <button type="button" className="active-borrowing-history-btn">
+                      <button
+                        type="button"
+                        className="active-borrowing-history-btn"
+                        onClick={() => openHistory('Active Borrowings')}
+                      >
                         View History
                       </button>
                     </div>
@@ -445,7 +560,7 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
                       <p>Approved requests remain pending release until admin-recorded handover.</p>
                       <div className="active-borrowings-action-row">
                         <button type="button" onClick={() => setActiveFilter('Pending')}>View Pending</button>
-                        <button type="button">View History</button>
+                        <button type="button" onClick={() => openHistory('Active Borrowings')}>View History</button>
                       </div>
                     </div>
                   </article>
