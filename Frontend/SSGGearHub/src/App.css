@@ -4012,6 +4012,10 @@ body::-webkit-scrollbar,
     margin-top: 4px;
 }
 
+.my-request-page .approved-status-badges .status-badge {
+    margin-top: 0;
+}
+
 .my-request-page .approved-details-badge {
     display: inline-flex;
     align-items: center;
@@ -4428,6 +4432,13 @@ body::-webkit-scrollbar,
     margin-bottom: 12px;
 }
 
+.borrowing-agreement-container .borrowing-agreement-snapshot-header .status-badge {
+    max-width: 130px;
+    margin-top: 0;
+    white-space: normal;
+    text-align: center;
+}
+
 .borrowing-agreement-container .borrowing-agreement-snapshot-title-group {
     min-width: 0;
     flex: 1;
@@ -4439,28 +4450,6 @@ body::-webkit-scrollbar,
     font-size: 12.5px;
     line-height: 1.4;
     overflow-wrap: anywhere;
-}
-
-.borrowing-agreement-container .borrowing-agreement-status-badge {
-    display: inline-flex;
-    align-items: center;
-    max-width: 100%;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-weight: 600;
-    line-height: 1.25;
-    text-align: center;
-}
-
-.borrowing-agreement-container .borrowing-agreement-status-badge--release {
-    background: #fef3c7;
-    color: #92400e;
-}
-
-.borrowing-agreement-container .borrowing-agreement-status-badge--approved {
-    background: #d1fae5;
-    color: #065f46;
 }
 
 .borrowing-agreement-container .borrowing-agreement-snapshot-details {
@@ -4644,6 +4633,11 @@ body::-webkit-scrollbar,
     background: #991b1b;
 }
 
+.borrowing-agreement-container .borrowing-agreement-continue-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 @media (max-width: 360px) {
     .borrowing-agreement-container .borrowing-agreement-card {
         padding: 14px 12px;
@@ -4661,5 +4655,256 @@ body::-webkit-scrollbar,
     .borrowing-agreement-container .borrowing-agreement-equipment-thumb-wrapper {
         width: 64px;
         flex-basis: 64px;
+    }
+}
+
+/* =========================================================
+   AGREEMENT CONFIRMED SECTION
+   ========================================================= */
+
+.agreement-confirmed-container {
+    width: 100%;
+    min-width: 0;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0 auto;
+    color: #0f172a;
+}
+
+.agreement-confirmed-container .agreement-confirmed-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 2px;
+}
+
+.agreement-confirmed-container .agreement-confirmed-status-line {
+    color: #1e293b;
+    font-size: 13.5px;
+    line-height: 1.4;
+}
+
+.agreement-confirmed-container .agreement-confirmed-meta-note {
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.agreement-confirmed-container .agreement-confirmed-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.agreement-confirmed-container .agreement-confirmed-summary-header {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.agreement-confirmed-container .agreement-confirmed-summary-heading {
+    min-width: 0;
+}
+
+.agreement-confirmed-container .agreement-confirmed-card-title {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.agreement-confirmed-container .agreement-confirmed-card-subtitle {
+    margin-top: 3px;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.agreement-confirmed-container .agreement-confirmed-status-badge {
+    flex: 0 0 auto;
+    margin-top: 0;
+    white-space: normal;
+    text-align: center;
+}
+
+.agreement-confirmed-container .agreement-confirmed-equipment-image,
+.agreement-confirmed-container .agreement-confirmed-equipment-image-fallback {
+    width: 78px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    object-fit: contain;
+}
+
+.agreement-confirmed-container .agreement-confirmed-equipment-image-fallback {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.agreement-confirmed-container .agreement-confirmed-summary-details {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.agreement-confirmed-container .agreement-confirmed-summary-row {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.agreement-confirmed-container .agreement-confirmed-summary-label {
+    flex: 0 0 auto;
+    color: #64748b;
+}
+
+.agreement-confirmed-container .agreement-confirmed-summary-value {
+    min-width: 0;
+    color: #0f172a;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.agreement-confirmed-container .agreement-confirmed-card-description {
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.agreement-confirmed-container .agreement-confirmed-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.agreement-confirmed-container .agreement-confirmed-checklist-item {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.agreement-confirmed-container .agreement-confirmed-checklist-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #dbeafe;
+}
+
+.agreement-confirmed-container .agreement-confirmed-checklist-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.agreement-confirmed-container .agreement-confirmed-checklist-text {
+    min-width: 0;
+    color: #475569;
+    font-size: 12.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.agreement-confirmed-container .agreement-confirmed-qr-box {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+    padding: 16px 12px;
+    border-radius: 14px;
+    background: #f8fafc;
+    text-align: center;
+}
+
+.agreement-confirmed-container .agreement-confirmed-qr-graphic {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.agreement-confirmed-container .agreement-confirmed-qr-graphic svg {
+    width: 108px;
+    height: 108px;
+}
+
+.agreement-confirmed-container .agreement-confirmed-qr-caption {
+    max-width: 280px;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.agreement-confirmed-container .agreement-confirmed-back-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 0;
+    border-radius: 11px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.agreement-confirmed-container .agreement-confirmed-back-button:hover {
+    background: #991b1b;
+}
+
+@media (max-width: 360px) {
+    .agreement-confirmed-container .agreement-confirmed-card {
+        padding: 14px 12px;
+    }
+
+    .agreement-confirmed-container .agreement-confirmed-summary-header {
+        flex-direction: column;
+    }
+
+    .agreement-confirmed-container .agreement-confirmed-summary-row {
+        gap: 8px;
+        font-size: 12px;
+    }
+
+    .agreement-confirmed-container .agreement-confirmed-equipment-image,
+    .agreement-confirmed-container .agreement-confirmed-equipment-image-fallback {
+        width: 68px;
+        height: 68px;
     }
 }

@@ -235,6 +235,13 @@ function App() {
                     onNavigate={handleNavigate}
                     initialFilter={requestInitialFilter}
                     submittedRequest={submittedRequest}
+                    onUpdateSubmittedRequest={(updatedRequest) => {
+                        setSubmittedRequest((currentRequest) =>
+                            currentRequest?.id === updatedRequest.id
+                                ? updatedRequest
+                                : currentRequest
+                        );
+                    }}
                 />
             )}
 
