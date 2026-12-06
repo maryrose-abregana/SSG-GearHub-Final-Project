@@ -111,6 +111,45 @@ function App() {
     }, [submittedRequest]);
 
     useEffect(() => {
+        if (
+            !submittedRequest ||
+            submittedRequest.status !== 'Awaiting Release' ||
+            !submittedRequest.handoverStartedAt
+        ) {
+            return undefined;
+        }
+
+        const handoverStartedAt = new Date(submittedRequest.handoverStartedAt).getTime();
+        if (Number.isNaN(handoverStartedAt)) return undefined;
+
+        const scheduledHandoverAt = handoverStartedAt + 20000;
+        const remainingTime = Math.max(0, scheduledHandoverAt - Date.now());
+        const handoverTimer = window.setTimeout(() => {
+            const handedOverAt = new Date(scheduledHandoverAt).toISOString();
+            setSubmittedRequest((currentRequest) => {
+                if (
+                    !currentRequest ||
+                    currentRequest.id !== submittedRequest.id ||
+                    currentRequest.status !== 'Awaiting Release' ||
+                    currentRequest.handoverStartedAt !== submittedRequest.handoverStartedAt
+                ) {
+                    return currentRequest;
+                }
+
+                return {
+                    ...currentRequest,
+                    status: 'Return Pending',
+                    activeBorrowingAt: handedOverAt,
+                    handedOverAt,
+                    returnPendingAt: handedOverAt,
+                };
+            });
+        }, remainingTime);
+
+        return () => window.clearTimeout(handoverTimer);
+    }, [submittedRequest]);
+
+    useEffect(() => {
         const userStorageId = getUserStorageId(session?.user);
         if (!userStorageId) return;
 
@@ -250,7 +289,10 @@ function App() {
             )}
 
             {currentPage === 'notifications' && session && (
-                <Notifications onNavigate={handleNavigate} />
+                <Notifications
+                    onNavigate={handleNavigate}
+                    submittedRequest={submittedRequest}
+                />
             )}
 
             {currentPage === 'notifications' && !session && (

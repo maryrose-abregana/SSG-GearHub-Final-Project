@@ -184,16 +184,16 @@ export default function MyRequest({
   const [showAgreementConfirmed, setShowAgreementConfirmed] = useState(false);
   const [agreementCheckboxChecked, setAgreementCheckboxChecked] = useState(false);
   const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
+  const isReturnPendingView =
+    activeFilter === 'Return Pending' && !selectedActiveRequest && !selectedPendingRequest;
   const allRequests = [
     ...initialRequestsData,
     ...(submittedRequest ? [submittedRequest] : []),
   ];
-  const isHistoryRequest = (request) =>
-    request.categoryTab === 'History' ||
-    request.status === 'Completed' ||
-    request.status === 'Returned';
+  const isHistoryRequest = (request) => request.status === 'Returned';
   const filteredRequests = allRequests.filter((request) => {
     if (activeFilter === 'History') return isHistoryRequest(request);
+    if (activeFilter === 'Return Pending') return request.status === 'Return Pending';
     if (request.id === submittedRequest?.id) {
       return activeFilter === 'Pending'
         ? request.status === 'Pending Review'
@@ -202,6 +202,15 @@ export default function MyRequest({
     }
     return request.categoryTab === activeFilter;
   });
+  const pendingRequestCount = allRequests.filter(
+    (request) => request.status === 'Pending Review'
+  ).length;
+  const activeRequestCount = allRequests.filter(
+    (request) => ['Approved', 'Awaiting Release', 'Active Borrowing'].includes(request.status)
+  ).length;
+  const returnPendingRequestCount = allRequests.filter(
+    (request) => request.status === 'Return Pending'
+  ).length;
   const pendingDetailsRequest = submittedRequest?.id === selectedPendingRequest?.id
     ? submittedRequest
     : selectedPendingRequest;
@@ -319,10 +328,29 @@ export default function MyRequest({
   };
 
   const returnToActiveBorrowings = () => {
+    if (
+      selectedActiveRequest?.status === 'Awaiting Release' &&
+      !selectedActiveRequest.handoverStartedAt
+    ) {
+      onUpdateSubmittedRequest({
+        ...selectedActiveRequest,
+        handoverStartedAt: new Date().toISOString(),
+      });
+    }
+
     setShowAgreementConfirmed(false);
     setShowBorrowingAgreement(false);
     setSelectedActiveRequest(null);
     setActiveFilter('Active Borrowings');
+  };
+
+  const selectRequestFilter = (filter) => {
+    setSelectedPendingRequest(null);
+    setSelectedActiveRequest(null);
+    setShowBorrowingAgreement(false);
+    setShowAgreementConfirmed(false);
+    setHistoryReturnFilter(null);
+    setActiveFilter(filter);
   };
 
   const acceptBorrowingAgreement = () => {
@@ -357,14 +385,30 @@ export default function MyRequest({
     setActiveFilter('History');
   };
 
+  const requestFilterGrid = (
+    <section className="filter-grid" aria-label="Filter requests">
+      {filters.map((filter) => (
+        <button
+          key={filter}
+          type="button"
+          className={`filter-pill${activeFilter === filter ? ' active' : ''}`}
+          aria-pressed={activeFilter === filter}
+          onClick={() => selectRequestFilter(filter)}
+        >
+          {filter}
+        </button>
+      ))}
+    </section>
+  );
+
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
       <header className={`top-header${selectedActiveRequest ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
           aria-label={showAgreementConfirmed
-            ? 'Back to Active Borrowings'
+            ? 'Back to request details'
             : showBorrowingAgreement
               ? 'Back to approved request details'
               : selectedActiveRequest || historyReturnFilter === 'Active Borrowings'
@@ -372,7 +416,8 @@ export default function MyRequest({
                 : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
             if (showAgreementConfirmed) {
-              returnToActiveBorrowings();
+              setShowAgreementConfirmed(false);
+              setShowBorrowingAgreement(false);
             } else if (showBorrowingAgreement) {
               setShowBorrowingAgreement(false);
             } else if (selectedActiveRequest) {
@@ -405,7 +450,117 @@ export default function MyRequest({
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
-        {selectedActiveRequest && showAgreementConfirmed ? (
+        {isReturnPendingView ? (
+          <>
+            {/* =========================================================
+                RETURN PENDING SECTION
+            ========================================================= */}
+            {requestFilterGrid}
+            <div className="return-pending-info-banner" role="note">
+              <p>
+                {filteredRequests.length > 0
+                  ? 'A return request is pending. An administrator must confirm physical receipt and inspect the equipment before the return is complete.'
+                  : 'No requests are currently pending physical return.'}
+              </p>
+            </div>
+
+            <p className="summary-text">
+              {filteredRequests.length} return pending{filteredRequests.length === 1 ? '' : ' requests'}
+            </p>
+
+            <section className="active-borrowings-list" aria-label="Return pending requests">
+              {filteredRequests.length > 0 ? filteredRequests.map((request) => {
+                const equipmentId = request.equipmentId
+                  ? String(request.equipmentId).startsWith('EQ-')
+                    ? request.equipmentId
+                    : `EQ-${String(request.equipmentId).padStart(6, '0')}`
+                  : 'Not provided';
+                const equipmentName = request.equipmentName || request.title || 'Not provided';
+
+                return (
+                  <article key={request.id} className="active-borrowing-card return-pending-request-card">
+                    <header className="active-borrowing-card-header">
+                      <span className="request-id">{request.id || 'Not provided'}</span>
+                    </header>
+
+                    <div className="approved-equipment-status-card">
+                      <div className="approved-equipment-thumb">
+                        {request.equipmentImageUrl ? (
+                          <img
+                            src={request.equipmentImageUrl}
+                            alt={equipmentName}
+                            loading="lazy"
+                          />
+                        ) : (
+                          <span className="return-pending-image-fallback">Image not provided</span>
+                        )}
+                      </div>
+                      <div className="approved-equipment-info">
+                        <h2>{equipmentName}</h2>
+                        <p className="approved-equipment-meta">Equipment ID: {equipmentId} · Owner: {request.owner || 'Not provided'}</p>
+                        <p className="approved-equipment-meta">Quantity {request.quantity ?? 'Not provided'} · {request.category || 'Not provided'}</p>
+                      </div>
+                    </div>
+
+                    <div className="approved-status-badges">
+                      <span className="status-badge pending">{request.status || 'Not provided'}</span>
+                    </div>
+
+                    <div className="approved-info-list">
+                      <div className="approved-info-row">
+                        <div>
+                          <span className="approved-info-label">Borrower</span>
+                          <p>{request.requesterName || 'Not provided'} · Student ID: {request.requesterStudentId || 'Not provided'}</p>
+                        </div>
+                      </div>
+                      <div className="approved-info-row">
+                        <div>
+                          <span className="approved-info-label">Submitted</span>
+                          <p>{formatApprovedTimestamp(request.submittedAt) || 'Not provided'}</p>
+                        </div>
+                      </div>
+                      <div className="approved-info-row">
+                        <div>
+                          <span className="approved-info-label">Intended borrowing → Expected return</span>
+                          <p>{formatApprovedDate(request.borrowingDate) || 'Not provided'} → {formatApprovedDate(request.expectedReturnDate) || 'Not provided'}</p>
+                        </div>
+                      </div>
+                      <div className="approved-info-row">
+                        <div>
+                          <span className="approved-info-label">Purpose</span>
+                          <p>{request.purpose || 'Not provided'}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="active-borrowing-history-btn return-pending-view-details-button"
+                      disabled
+                    >
+                      View Details
+                    </button>
+                  </article>
+                );
+              }) : (
+                <p className="empty-state">No requests are currently pending physical return.</p>
+              )}
+            </section>
+
+            <section className="return-pending-instructions-box">
+              <h2>Return to the SSG Office</h2>
+              <p>
+                Bring {filteredRequests[0]?.equipmentName || filteredRequests[0]?.title || 'the equipment'} and all supplied accessories to the SSG Office, CTU Argao Campus. An administrator must confirm physical receipt and inspection before the request is considered returned.
+              </p>
+            </section>
+
+            {filteredRequests.length > 0 && (
+              <p className="info-note">
+                A return is already pending for this request. Do not submit a duplicate return request.
+              </p>
+            )}
+          </>
+        ) : selectedActiveRequest && showAgreementConfirmed ? (
           <>
             {/* =========================================================
                 AGREEMENT CONFIRMED SECTION
@@ -818,24 +973,7 @@ export default function MyRequest({
           </>
         ) : (
           <>
-            <section className="filter-grid" aria-label="Filter requests">
-              {filters.map((filter) => (
-                <button
-                  key={filter}
-                  type="button"
-                  className={`filter-pill${activeFilter === filter ? ' active' : ''}`}
-                  aria-pressed={activeFilter === filter}
-                  onClick={() => {
-                    setSelectedPendingRequest(null);
-                    setSelectedActiveRequest(null);
-                    setHistoryReturnFilter(null);
-                    setActiveFilter(filter);
-                  }}
-                >
-                  {filter}
-                </button>
-              ))}
-            </section>
+            {requestFilterGrid}
 
             {activeFilter === 'History' ? (
               <>
@@ -955,7 +1093,11 @@ export default function MyRequest({
                 )}
                 <article className="active-borrowings-summary">
                   <strong>{new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date())} · Your requests</strong>
-                  <p>Pending {submittedRequest?.status === 'Pending Review' ? 1 : 0} · Active {submittedRequest?.status === 'Approved' || submittedRequest?.status === 'Awaiting Release' ? 1 : 0} · Return Pending 0</p>
+                  <p>
+                    Pending {pendingRequestCount}
+                    {' · '}Active {activeRequestCount}
+                    {' · '}Return Pending {returnPendingRequestCount}
+                  </p>
                 </article>
               </section>
             ) : (

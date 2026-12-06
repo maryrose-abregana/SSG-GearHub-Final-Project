@@ -106,6 +106,57 @@ function formatIntendedDates(request) {
     ].filter(Boolean).join(' – ');
 }
 
+function getRequestNotificationUpdate(request) {
+    const status = request.status || 'Pending Review';
+    const updates = {
+        'Pending Review': {
+            title: 'New request submitted',
+            message: `${request.requestId} is pending review.`,
+            createdAt: request.submittedAt,
+        },
+        Approved: {
+            title: 'Request approved',
+            message: `${request.requestId} was approved and is awaiting release.`,
+            createdAt: request.approvedAt || request.submittedAt,
+        },
+        'Awaiting Release': {
+            title: 'Agreement accepted',
+            message: `${request.requestId} is awaiting collection at the SSG Office.`,
+            createdAt: request.agreementAcceptedAt || request.submittedAt,
+        },
+        'Active Borrowing': {
+            title: 'Borrowing started',
+            message: `${request.requestId} has been handed over.`,
+            createdAt: request.handedOverAt || request.submittedAt,
+        },
+        'Return Pending': {
+            title: 'Return pending',
+            message: `${request.requestId} must be returned to the SSG Office for inspection.`,
+            createdAt: request.returnPendingAt || request.handedOverAt || request.submittedAt,
+        },
+        Returned: {
+            title: 'Return confirmed',
+            message: `${request.requestId} has been returned and confirmed.`,
+            createdAt: request.returnedAt || request.submittedAt,
+        },
+    };
+
+    return updates[status] || {
+        title: 'Request update',
+        message: `${request.requestId} status: ${status}.`,
+        createdAt: request.updatedAt || request.submittedAt,
+    };
+}
+
+function getRequestFilterForStatus(status) {
+    if (status === 'Return Pending') return 'Return Pending';
+    if (status === 'Returned') return 'History';
+    if (status === 'Approved' || status === 'Awaiting Release' || status === 'Active Borrowing') {
+        return 'Active Borrowings';
+    }
+    return 'Pending';
+}
+
 const Home1 = ({
     user,
     onLogout,
@@ -146,13 +197,7 @@ const Home1 = ({
     const currentNotification = currentRequest
         ? {
             notificationId: currentRequest.requestId,
-            title: currentRequest.status === 'Approved' ? 'Request approved' : 'New request submitted',
-            message: currentRequest.status === 'Approved'
-                ? 'This request was automatically approved in the frontend walkthrough.'
-                : `${currentRequest.requestId} is Pending Review in the frontend walkthrough.`,
-            createdAt: currentRequest.status === 'Approved'
-                ? currentRequest.approvedAt || currentRequest.submittedAt
-                : currentRequest.submittedAt,
+            ...getRequestNotificationUpdate(currentRequest),
             status: currentRequest.status || 'Pending Review',
             type: 'Request update'
         }
@@ -171,14 +216,22 @@ const Home1 = ({
     const visibleNotifications = showAllNotifications
         ? notifications
         : notifications.slice(0, 1);
+    const requestCounts = {
+        pending: requests.filter((request) => request.status === 'Pending Review').length,
+        borrowing: requests.filter((request) =>
+            ['Approved', 'Awaiting Release', 'Active Borrowing'].includes(request.status)
+        ).length,
+        returnPending: requests.filter((request) => request.status === 'Return Pending').length,
+    };
     const pendingCount = submittedRequest
-        ? (submittedRequest.status === 'Pending Review' ? 1 : 0)
-        : data.summary?.pendingReview
-        ?? requests.filter((request) => request.status === 'Pending review').length;
+        ? requestCounts.pending
+        : Math.max(data.summary?.pendingReview ?? 0, requestCounts.pending);
     const borrowingCount = submittedRequest
-        ? (submittedRequest.status === 'Approved' ? 1 : 0)
-        : data.summary?.activeBorrowing ?? 0;
-    const returnCount = data.summary?.returnPending ?? 0;
+        ? requestCounts.borrowing
+        : Math.max(data.summary?.activeBorrowing ?? 0, requestCounts.borrowing);
+    const returnCount = submittedRequest
+        ? requestCounts.returnPending
+        : Math.max(data.summary?.returnPending ?? 0, requestCounts.returnPending);
     const fullName = user?.fullName?.trim() || 'Student';
     const studentInformation = user?.studentId
         ? `Student ID ${user.studentId}`
@@ -326,7 +379,9 @@ const Home1 = ({
                         </div>
                         <strong className="dashboard__summary-count">{returnCount}</strong>
                         <p className="dashboard__summary-detail">
-                            No return requests awaiting confirmation.
+                            {returnCount > 0
+                                ? `${returnCount} request${returnCount === 1 ? '' : 's'} awaiting admin receipt and inspection`
+                                : 'No return requests awaiting confirmation.'}
                         </p>
                     </article>
                 </section>
@@ -342,7 +397,7 @@ const Home1 = ({
                             type="button"
                             className="dashboard__text-action"
                             onClick={() => navigateToRequests(
-                                submittedRequest?.status === 'Approved' ? 'Active Borrowings' : 'Pending'
+                                getRequestFilterForStatus(submittedRequest?.status)
                             )}
                         >
                             View all

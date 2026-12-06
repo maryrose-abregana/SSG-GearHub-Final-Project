@@ -53,35 +53,100 @@ const ProfileIcon = () => (
   </svg>
 );
 
-const notificationData = [
-  {
-    id: 1,
-    category: 'Requests',
-    header: 'Return pending · Unread',
-    subHeader: 'REQ-2026-010 · Projector #01 · Qty 1',
-    description: 'Physical return is still required. Admin receipt, inspection and confirmation must follow.',
-    timestamp: 'Timestamp: Not provided',
-    actionText: 'View return request',
-    actionLink: '#',
-    isUnread: true,
-  },
-  {
-    id: 2,
-    category: 'Reminders',
-    header: 'Track your other requests · Read',
-    subHeader: '',
-    description: 'Approved requests await collection in Pending, not Active.',
-    timestamp: 'Timestamp: Not provided',
-    actionText: 'View Pending requests',
-    actionLink: '#',
-    isUnread: false,
-  },
-];
+function formatNotificationTimestamp(value) {
+  if (!value) return 'Timestamp: Not provided';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return `Timestamp: ${value}`;
+  return `Timestamp: ${new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)}`;
+}
 
-export default function Notifications({ onNavigate }) {
+function getRequestNotification(request) {
+  const requestId = request.id || 'Not provided';
+  const equipmentName = request.equipmentName || request.title || 'Not provided';
+  const status = request.status || 'Pending Review';
+  const statusNotifications = {
+    'Pending Review': {
+      header: 'Request submitted · Unread',
+      description: `${requestId} is pending review.`,
+      timestamp: request.submittedAt,
+      actionFilter: 'Pending',
+    },
+    Approved: {
+      header: 'Request approved · Unread',
+      description: `${requestId} is approved and awaiting release.`,
+      timestamp: request.approvedAt || request.submittedAt,
+      actionFilter: 'Active Borrowings',
+    },
+    'Awaiting Release': {
+      header: 'Agreement accepted · Unread',
+      description: `${requestId} is awaiting collection at the SSG Office.`,
+      timestamp: request.agreementAcceptedAt || request.submittedAt,
+      actionFilter: 'Active Borrowings',
+    },
+    'Active Borrowing': {
+      header: 'Borrowing started · Unread',
+      description: `${requestId} has been handed over.`,
+      timestamp: request.handedOverAt || request.submittedAt,
+      actionFilter: 'Active Borrowings',
+    },
+    'Return Pending': {
+      header: 'Return pending · Unread',
+      description: `${requestId} must be returned to the SSG Office for inspection.`,
+      timestamp: request.returnPendingAt || request.handedOverAt || request.submittedAt,
+      actionFilter: 'Return Pending',
+    },
+    Returned: {
+      header: 'Return confirmed · Unread',
+      description: `${requestId} has been returned and confirmed.`,
+      timestamp: request.returnedAt || request.submittedAt,
+      actionFilter: 'History',
+    },
+  };
+  const statusNotification = statusNotifications[status] || {
+    header: `Request update · Unread`,
+    description: `${requestId} status: ${status}.`,
+    timestamp: request.updatedAt || request.submittedAt,
+    actionFilter: 'Pending',
+  };
+
+  return {
+    id: requestId,
+    category: 'Requests',
+    header: statusNotification.header,
+    subHeader: `${requestId} · ${equipmentName} · Qty ${request.quantity ?? 'Not provided'}`,
+    description: statusNotification.description,
+    timestamp: formatNotificationTimestamp(statusNotification.timestamp),
+    actionText: status === 'Return Pending' ? 'View return request' : 'View request',
+    actionLink: '#',
+    actionFilter: statusNotification.actionFilter,
+    isUnread: true,
+  };
+}
+
+const requestReminder = {
+  id: 'request-reminder',
+  category: 'Reminders',
+  header: 'Request reminder · Read',
+  subHeader: '',
+  description: 'Review your request status and the instructions shown in My Requests.',
+  timestamp: 'Reminder',
+  actionText: 'View My Requests',
+  actionLink: '#',
+  actionFilter: 'Pending',
+  isUnread: false,
+};
+
+export default function Notifications({ onNavigate, submittedRequest }) {
   const [activeFilter, setActiveFilter] = useState('All');
 
   const filters = ['All', 'Requests', 'Reminders', 'Penalties'];
+  const notificationData = [
+    ...(submittedRequest ? [getRequestNotification(submittedRequest)] : []),
+    requestReminder,
+  ];
 
   const filteredNotifications = notificationData.filter((item) => {
     if (activeFilter === 'All') return true;
@@ -117,7 +182,9 @@ export default function Notifications({ onNavigate }) {
           ))}
         </div>
 
-        <p className="notifications-date">15 Sep 2026 · Today</p>
+        <p className="notifications-date">
+          {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date())} · Today
+        </p>
 
         <section className="notifications-list" aria-label="Notifications">
           {filteredNotifications.length > 0 ? filteredNotifications.map((notif) => (
@@ -136,7 +203,7 @@ export default function Notifications({ onNavigate }) {
                   className="card-action-link"
                   onClick={(event) => {
                     event.preventDefault();
-                    console.log('Action clicked:', notif.actionText);
+                    onNavigate?.('requests', '', { requestFilter: notif.actionFilter });
                   }}
                 >
                   {notif.actionText}
