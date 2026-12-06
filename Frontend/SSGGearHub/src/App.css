@@ -4180,7 +4180,7 @@ body::-webkit-scrollbar,
 }
 
 /* =========================================================
-   MY REQUESTS - HISTORY SECTION
+   HISTORY SECTION
    ========================================================= */
 
 .my-requests-history-container .history-list {
@@ -5415,6 +5415,302 @@ body::-webkit-scrollbar,
 }
 
 /* =========================================================
+   RETURN STATUS SECTION
+   ========================================================= */
+
+.my-request-page.is-return-status .approved-details-top-header {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    justify-content: initial;
+    gap: 12px;
+    padding: 0 18px;
+}
+
+.my-request-page.is-return-status .approved-details-top-header .header-title {
+    width: 100%;
+    text-align: center;
+    font-size: 19px;
+}
+
+.my-request-page .return-status-section {
+    width: 100%;
+    max-width: 420px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0 auto;
+}
+
+.my-request-page .return-status-equipment-card,
+.my-request-page .return-status-information-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.02);
+}
+
+.my-request-page .return-status-equipment-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.my-request-page .return-status-equipment-thumb {
+    width: 78px;
+    height: 68px;
+    flex: 0 0 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.my-request-page .return-status-equipment-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.my-request-page .return-status-equipment-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.my-request-page .return-status-equipment-info h2,
+.my-request-page .return-status-equipment-info p {
+    margin: 0;
+    color: #0f172a;
+    font-size: 13.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .return-status-equipment-info h2 {
+    font-weight: 500;
+}
+
+.my-request-page .return-status-equipment-badge {
+    max-width: 100%;
+    min-height: 27px;
+    margin-top: 12px;
+    padding: 5px 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #fff2c6;
+    color: #9a3e06;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 17px;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .return-status-information-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.my-request-page .return-status-card-title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+}
+
+.my-request-page .return-status-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.my-request-page .return-status-info-row {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.my-request-page .return-status-info-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+}
+
+.my-request-page .return-status-info-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.my-request-page .return-status-info-icon-spacer {
+    visibility: hidden;
+}
+
+.my-request-page .return-status-info-line {
+    min-width: 0;
+    margin: 0;
+    color: #475569;
+    font-size: 13.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .return-status-box {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid #fde68a;
+    border-radius: 14px;
+    background: #fef3c7;
+}
+
+.my-request-page .return-status-box h3 {
+    margin: 0;
+    color: #92400e;
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .return-status-box-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.my-request-page .return-status-box-row > span {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #b45309;
+}
+
+.my-request-page .return-status-box-row p {
+    margin: 0;
+    color: #92400e;
+    font-size: 13.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .return-status-next-step {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #eff6ff;
+}
+
+.my-request-page .return-status-next-step-icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+    line-height: 1.2;
+}
+
+.my-request-page .return-status-next-step h3,
+.my-request-page .return-status-next-step p {
+    margin: 0;
+    color: #475569;
+}
+
+.my-request-page .return-status-next-step h3 {
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.my-request-page .return-status-next-step p {
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .return-status-actions {
+    margin-top: 2px;
+}
+
+.my-request-page .return-status-home-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.my-request-page .return-status-home-button:hover {
+    background: #991b1b;
+}
+
+.my-request-page .return-status-home-button:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+}
+
+.my-request-page .return-status-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 2px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.my-request-page .return-status-footer p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+    .my-request-page .return-status-equipment-card,
+    .my-request-page .return-status-information-card {
+        padding: 14px 12px;
+    }
+
+    .my-request-page .return-status-equipment-card {
+        gap: 10px;
+    }
+
+    .my-request-page .return-status-equipment-thumb {
+        width: 62px;
+        flex-basis: 62px;
+    }
+}
+
+/* =========================================================
    REQUEST DETAILS SECTION
    ========================================================= */
 
@@ -5450,6 +5746,17 @@ body::-webkit-scrollbar,
     font-size: 12.5px;
     font-weight: 600;
     line-height: 1.3;
+}
+
+.request-details-section .request-details-status-badge.return-pending-status-badge {
+    min-height: 27px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #fff2c6;
+    color: #9a3e06;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 17px;
 }
 
 .request-details-section .request-details-status-banner p {

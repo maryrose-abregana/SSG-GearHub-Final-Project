@@ -150,6 +150,43 @@ function App() {
     }, [submittedRequest]);
 
     useEffect(() => {
+        if (
+            !submittedRequest ||
+            submittedRequest.status !== 'Awaiting Physical Return' ||
+            !submittedRequest.returnCompletionDeadline
+        ) {
+            return undefined;
+        }
+
+        const completionDeadline = new Date(
+            submittedRequest.returnCompletionDeadline
+        ).getTime();
+        if (Number.isNaN(completionDeadline)) return undefined;
+
+        const returnTimer = window.setTimeout(() => {
+            const completedAt = new Date(completionDeadline).toISOString();
+            setSubmittedRequest((currentRequest) => {
+                if (
+                    !currentRequest ||
+                    currentRequest.id !== submittedRequest.id ||
+                    currentRequest.status !== 'Awaiting Physical Return' ||
+                    currentRequest.returnCompletionDeadline !== submittedRequest.returnCompletionDeadline
+                ) {
+                    return currentRequest;
+                }
+
+                return {
+                    ...currentRequest,
+                    status: 'Completed',
+                    returnCompletedAt: completedAt,
+                };
+            });
+        }, Math.max(0, completionDeadline - Date.now()));
+
+        return () => window.clearTimeout(returnTimer);
+    }, [submittedRequest]);
+
+    useEffect(() => {
         const userStorageId = getUserStorageId(session?.user);
         if (!userStorageId) return;
 

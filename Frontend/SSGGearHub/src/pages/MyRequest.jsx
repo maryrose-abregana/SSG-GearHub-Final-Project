@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 const BackIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -185,8 +185,10 @@ export default function MyRequest({
   const [showAgreementConfirmed, setShowAgreementConfirmed] = useState(false);
   const [showRequestReturn, setShowRequestReturn] = useState(false);
   const [showRequestSubmitted, setShowRequestSubmitted] = useState(false);
+  const [showReturnStatus, setShowReturnStatus] = useState(false);
   const [agreementCheckboxChecked, setAgreementCheckboxChecked] = useState(false);
   const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
+  const returnCompletionStartedFor = useRef(null);
   const allRequests = [
     ...initialRequestsData,
     ...(submittedRequest ? [submittedRequest] : []),
@@ -199,10 +201,13 @@ export default function MyRequest({
     !selectedActiveRequest &&
     !selectedPendingRequest &&
     !selectedReturnPendingRequest;
-  const isHistoryRequest = (request) => request.status === 'Returned';
+  const isHistoryRequest = (request) =>
+    ['Completed', 'Returned'].includes(request.status);
+  const isReturnPendingStatus = (status) =>
+    ['Return Pending', 'Awaiting Physical Return'].includes(status);
   const filteredRequests = allRequests.filter((request) => {
     if (activeFilter === 'History') return isHistoryRequest(request);
-    if (activeFilter === 'Return Pending') return request.status === 'Return Pending';
+    if (activeFilter === 'Return Pending') return isReturnPendingStatus(request.status);
     if (request.id === submittedRequest?.id) {
       return activeFilter === 'Pending'
         ? request.status === 'Pending Review'
@@ -218,7 +223,7 @@ export default function MyRequest({
     (request) => ['Approved', 'Awaiting Release', 'Active Borrowing'].includes(request.status)
   ).length;
   const returnPendingRequestCount = allRequests.filter(
-    (request) => request.status === 'Return Pending'
+    (request) => isReturnPendingStatus(request.status)
   ).length;
   const pendingDetailsRequest = submittedRequest?.id === selectedPendingRequest?.id
     ? submittedRequest
@@ -298,6 +303,11 @@ export default function MyRequest({
     return `${dateText} · ${timeText}`;
   };
 
+  const formatReturnRecord = (value, timestamp) => {
+    if (timestamp) return formatApprovedTimestamp(timestamp) || timestamp;
+    return value || 'Not yet recorded';
+  };
+
   const formatSubmittedExact = (timestamp) => {
     if (!timestamp) return '';
     const date = new Date(timestamp);
@@ -351,6 +361,7 @@ export default function MyRequest({
     setShowBorrowingAgreement(false);
     setShowRequestReturn(false);
     setShowRequestSubmitted(false);
+    setShowReturnStatus(false);
     setSelectedReturnPendingRequestId(null);
     setSelectedActiveRequest(null);
     setActiveFilter('Active Borrowings');
@@ -364,6 +375,7 @@ export default function MyRequest({
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
     setShowRequestSubmitted(false);
+    setShowReturnStatus(false);
     setHistoryReturnFilter(null);
     setActiveFilter(filter);
   };
@@ -399,8 +411,47 @@ export default function MyRequest({
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
     setShowRequestSubmitted(false);
+    setShowReturnStatus(false);
     setHistoryReturnFilter(returnFilter);
     setActiveFilter('History');
+  };
+
+  const submitReturnRequest = () => {
+    if (!selectedReturnPendingRequest) return;
+
+    if (!selectedReturnPendingRequest.returnSubmittedAt) {
+      onUpdateSubmittedRequest({
+        ...selectedReturnPendingRequest,
+        returnSubmittedAt: new Date().toISOString(),
+      });
+    }
+
+    setShowRequestSubmitted(true);
+  };
+
+  const startReturnCompletion = () => {
+    if (!selectedReturnPendingRequest) return;
+
+    if (returnCompletionStartedFor.current === selectedReturnPendingRequest.id) return;
+
+    if (['Completed', 'Returned'].includes(selectedReturnPendingRequest.status)) {
+      onNavigate?.('home');
+      return;
+    }
+
+    const storedDeadline = selectedReturnPendingRequest.returnCompletionDeadline;
+    const parsedDeadline = storedDeadline ? new Date(storedDeadline).getTime() : NaN;
+    const returnCompletionDeadline = Number.isNaN(parsedDeadline)
+      ? new Date(new Date().getTime() + 20000).toISOString()
+      : storedDeadline;
+
+    returnCompletionStartedFor.current = selectedReturnPendingRequest.id;
+    onUpdateSubmittedRequest({
+      ...selectedReturnPendingRequest,
+      status: 'Awaiting Physical Return',
+      returnCompletionDeadline,
+    });
+    onNavigate?.('home');
   };
 
   const requestFilterGrid = (
@@ -420,13 +471,15 @@ export default function MyRequest({
   );
 
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
-      <header className={`top-header${selectedActiveRequest || showRequestReturn || showRequestSubmitted ? ' approved-details-top-header' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
+      <header className={`top-header${selectedActiveRequest || showRequestReturn || showRequestSubmitted || showReturnStatus ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
-          aria-label={showRequestSubmitted
-            ? 'Back to Return Equipment'
+          aria-label={showReturnStatus
+            ? 'Back to Request Submitted'
+            : showRequestSubmitted
+              ? 'Back to Return Equipment'
             : showRequestReturn || showAgreementConfirmed || (showBorrowingAgreement && selectedReturnPendingRequest)
             ? 'Back to request details'
             : showBorrowingAgreement
@@ -437,7 +490,9 @@ export default function MyRequest({
                 ? 'Back to Active Borrowings'
                 : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
-            if (showRequestSubmitted) {
+            if (showReturnStatus) {
+              setShowReturnStatus(false);
+            } else if (showRequestSubmitted) {
               setShowRequestSubmitted(false);
             } else if (showRequestReturn) {
               setShowRequestReturn(false);
@@ -463,8 +518,10 @@ export default function MyRequest({
           <BackIcon />
         </button>
         <h1 className="header-title">
-          {showRequestSubmitted
-            ? 'Return Request'
+          {showReturnStatus
+            ? 'Request Details'
+            : showRequestSubmitted
+              ? 'Return Request'
             : showAgreementConfirmed
             ? 'Agreement Confirmed'
             : showRequestReturn
@@ -487,10 +544,150 @@ export default function MyRequest({
             MY REQUESTS MAIN SECTION
         ========================================================= */}
         {/* =========================================================
-            REQUEST SUBMITTED SECTION
+            RETURN STATUS SECTION
         ========================================================= */}
-        {showRequestSubmitted && selectedReturnPendingRequest ? (
+        {showReturnStatus && selectedReturnPendingRequest ? (
+          <section className="return-status-section" aria-label="Return status details">
+            <section className="return-status-equipment-card">
+              <div className="return-status-equipment-thumb">
+                {selectedReturnPendingRequest.equipmentImageUrl ? (
+                  <img
+                    src={selectedReturnPendingRequest.equipmentImageUrl}
+                    alt={selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Equipment'}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="return-status-equipment-info">
+                <h2>
+                  {selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Not provided'} · Qty {selectedReturnPendingRequest.quantity ?? 'Not provided'}
+                </h2>
+                <p>{selectedReturnPendingRequest.id || 'Not provided'}</p>
+                <p>
+                  {formatApprovedDate(selectedReturnPendingRequest.borrowingDate) || 'Not provided'} – {formatApprovedDate(selectedReturnPendingRequest.expectedReturnDate) || 'Not provided'} (intended)
+                </p>
+                <span className="return-status-equipment-badge">
+                  {selectedReturnPendingRequest.status || 'Not provided'}
+                </span>
+              </div>
+            </section>
+
+            <section className="return-status-information-card">
+              <h3 className="return-status-card-title">Borrowing Information</h3>
+              <div className="return-status-info-list">
+                <div className="return-status-info-row">
+                  <span className="return-status-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="5" />
+                      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <p className="return-status-info-line">Purpose: {selectedReturnPendingRequest.purpose || 'Not provided'}</p>
+                </div>
+                <div className="return-status-info-row">
+                  <span className="return-status-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                      <line x1="8" y1="9" x2="16" y2="9" />
+                      <line x1="8" y1="13" x2="14" y2="13" />
+                    </svg>
+                  </span>
+                  <p className="return-status-info-line">Owner: {selectedReturnPendingRequest.owner || 'Not provided'}</p>
+                </div>
+                <div className="return-status-info-row">
+                  <span className="return-status-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                    </svg>
+                  </span>
+                  <p className="return-status-info-line">
+                    Submitted: {formatApprovedTimestamp(selectedReturnPendingRequest.returnSubmittedAt) || 'Not yet recorded'}
+                  </p>
+                </div>
+                <div className="return-status-info-row">
+                  <span className="return-status-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                      <circle cx="15" cy="15" r="3" />
+                      <path d="m14 15 1 1 2-2" />
+                    </svg>
+                  </span>
+                  <p className="return-status-info-line">
+                    Physical return: {formatReturnRecord(selectedReturnPendingRequest.physicalReturn, selectedReturnPendingRequest.physicalReturnAt)}
+                  </p>
+                </div>
+                <div className="return-status-info-row">
+                  <span className="return-status-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M12 2v12" />
+                      <path d="M8 18h8l-1-4H9l-1 4z" />
+                      <line x1="6" y1="21" x2="18" y2="21" />
+                    </svg>
+                  </span>
+                  <p className="return-status-info-line">
+                    Inspection: {formatReturnRecord(selectedReturnPendingRequest.inspection, selectedReturnPendingRequest.inspectionAt)}
+                  </p>
+                </div>
+                <div className="return-status-info-row">
+                  <span className="return-status-info-icon return-status-info-icon-spacer" aria-hidden="true" />
+                  <p className="return-status-info-line">
+                    Admin confirmation: {formatReturnRecord(
+                      selectedReturnPendingRequest.adminConfirmation,
+                      selectedReturnPendingRequest.adminConfirmationAt || selectedReturnPendingRequest.adminConfirmedAt
+                    )}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <section className="return-status-box" role="status">
+              <h3>{selectedReturnPendingRequest.status || 'Not provided'}</h3>
+              <div className="return-status-box-row">
+                <span aria-hidden="true" />
+                <p>
+                  {['Completed', 'Returned'].includes(selectedReturnPendingRequest.status)
+                    ? 'Return completed'
+                    : 'Awaiting physical return'}
+                </p>
+              </div>
+            </section>
+
+            <section className="return-status-next-step" role="note">
+              <span className="return-status-next-step-icon" aria-hidden="true">📒</span>
+              <div>
+                <h3>Next step</h3>
+                <p>
+                  Bring all equipment and accessories to SSG Office. Admin receipt, inspection and confirmation are required before Completed.
+                </p>
+              </div>
+            </section>
+
+            <section className="return-status-actions">
+              <button
+                type="button"
+                className="return-status-home-button"
+                onClick={startReturnCompletion}
+              >
+                Back to Home
+              </button>
+            </section>
+
+            <footer className="return-status-footer">
+              <p>Automated return completion is simulated.</p>
+              <p>Physical return, inspection, and admin confirmation: Not yet recorded.</p>
+            </footer>
+          </section>
+        ) : showRequestSubmitted && selectedReturnPendingRequest ? (
           <section className="request-submitted-section" aria-label="Return request submitted">
+            {/* =========================================================
+                REQUEST SUBMITTED SECTION
+            ========================================================= */}
             <section className="request-submitted-hero">
               <div className="request-submitted-success-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
@@ -532,7 +729,11 @@ export default function MyRequest({
               </div>
             </section>
 
-            <button type="button" className="request-submitted-view-button">
+            <button
+              type="button"
+              className="request-submitted-view-button"
+              onClick={() => setShowReturnStatus(true)}
+            >
               View My Request
             </button>
 
@@ -591,7 +792,7 @@ export default function MyRequest({
               <button
                 type="button"
                 className="return-equipment-primary-button"
-                onClick={() => setShowRequestSubmitted(true)}
+                onClick={submitReturnRequest}
               >
                 Request Return
               </button>
@@ -710,7 +911,7 @@ export default function MyRequest({
             ========================================================= */}
             <section className="request-details-section" aria-label="Request Details">
               <section className="request-details-status-banner" role="status">
-                <span className="request-details-status-badge">
+                <span className={`request-details-status-badge${isReturnPendingStatus(selectedReturnPendingRequest.status) ? ' return-pending-status-badge' : ''}`}>
                   {selectedReturnPendingRequest.status || 'Not provided'}
                 </span>
                 <p>Simulated handover. Actual handover: Not yet recorded.</p>
@@ -1326,7 +1527,7 @@ export default function MyRequest({
             {activeFilter === 'History' ? (
               <>
                 {/* =========================================================
-                    MY REQUESTS - HISTORY SECTION
+                    HISTORY SECTION
                 ========================================================= */}
                 <section className="history-list" aria-label="Request history">
                   {filteredRequests.length > 0 ? filteredRequests.map((request) => (

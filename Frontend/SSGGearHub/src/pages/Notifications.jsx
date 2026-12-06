@@ -98,6 +98,18 @@ function getRequestNotification(request) {
       timestamp: request.returnPendingAt || request.handedOverAt || request.submittedAt,
       actionFilter: 'Return Pending',
     },
+    'Awaiting Physical Return': {
+      header: 'Return requested · Unread',
+      description: `${requestId} is awaiting physical return to the SSG Office.`,
+      timestamp: request.returnSubmittedAt || request.returnPendingAt || request.submittedAt,
+      actionFilter: 'Return Pending',
+    },
+    Completed: {
+      header: 'Return completed · Unread',
+      description: `${requestId} has completed the return workflow.`,
+      timestamp: request.returnCompletedAt || request.submittedAt,
+      actionFilter: 'History',
+    },
     Returned: {
       header: 'Return confirmed · Unread',
       description: `${requestId} has been returned and confirmed.`,
@@ -119,7 +131,9 @@ function getRequestNotification(request) {
     subHeader: `${requestId} · ${equipmentName} · Qty ${request.quantity ?? 'Not provided'}`,
     description: statusNotification.description,
     timestamp: formatNotificationTimestamp(statusNotification.timestamp),
-    actionText: status === 'Return Pending' ? 'View return request' : 'View request',
+    actionText: ['Return Pending', 'Awaiting Physical Return'].includes(status)
+      ? 'View return request'
+      : 'View request',
     actionLink: '#',
     actionFilter: statusNotification.actionFilter,
     isUnread: true,

@@ -134,6 +134,16 @@ function getRequestNotificationUpdate(request) {
             message: `${request.requestId} must be returned to the SSG Office for inspection.`,
             createdAt: request.returnPendingAt || request.handedOverAt || request.submittedAt,
         },
+        'Awaiting Physical Return': {
+            title: 'Return requested',
+            message: `${request.requestId} is awaiting physical return to the SSG Office.`,
+            createdAt: request.returnSubmittedAt || request.returnPendingAt || request.submittedAt,
+        },
+        Completed: {
+            title: 'Return completed',
+            message: `${request.requestId} has completed the return workflow.`,
+            createdAt: request.returnCompletedAt || request.submittedAt,
+        },
         Returned: {
             title: 'Return confirmed',
             message: `${request.requestId} has been returned and confirmed.`,
@@ -149,8 +159,8 @@ function getRequestNotificationUpdate(request) {
 }
 
 function getRequestFilterForStatus(status) {
-    if (status === 'Return Pending') return 'Return Pending';
-    if (status === 'Returned') return 'History';
+    if (status === 'Return Pending' || status === 'Awaiting Physical Return') return 'Return Pending';
+    if (status === 'Completed' || status === 'Returned') return 'History';
     if (status === 'Approved' || status === 'Awaiting Release' || status === 'Active Borrowing') {
         return 'Active Borrowings';
     }
@@ -221,7 +231,9 @@ const Home1 = ({
         borrowing: requests.filter((request) =>
             ['Approved', 'Awaiting Release', 'Active Borrowing'].includes(request.status)
         ).length,
-        returnPending: requests.filter((request) => request.status === 'Return Pending').length,
+        returnPending: requests.filter((request) =>
+            ['Return Pending', 'Awaiting Physical Return'].includes(request.status)
+        ).length,
     };
     const pendingCount = submittedRequest
         ? requestCounts.pending
@@ -423,7 +435,7 @@ const Home1 = ({
                                         {formatIntendedDates(request)}
                                         {request.purpose && ` · ${request.purpose}`}
                                     </p>
-                                    <span className={`dashboard__badge ${request.status === 'Approved' ? 'dashboard__badge--approved' : 'dashboard__badge--pending'}`}>
+                                    <span className={`dashboard__badge ${['Approved', 'Confirmed'].includes(request.status) ? 'dashboard__badge--approved' : 'dashboard__badge--pending'}`}>
                                         {request.status || 'Pending Review'}
                                     </span>
                                 </div>
@@ -486,7 +498,7 @@ const Home1 = ({
                                         <h3>{notification.title}</h3>
                                         <p>{notification.message}</p>
                                     </div>
-                                    <span className={`dashboard__badge ${notification.status === 'Approved'
+                                    <span className={`dashboard__badge ${['Approved', 'Confirmed'].includes(notification.status)
                                         ? 'dashboard__badge--approved'
                                         : 'dashboard__badge--pending'}`}>
                                         {notification.status || (notification.isRead ? 'Read' : 'Pending')}
