@@ -4387,3 +4387,279 @@ body::-webkit-scrollbar,
         flex-basis: 68px;
     }
 }
+
+/* =========================================================
+   BORROWING AGREEMENT SECTION
+   ========================================================= */
+
+.borrowing-agreement-container {
+    width: 100%;
+    min-width: 0;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0 auto;
+    color: #0f172a;
+}
+
+.borrowing-agreement-container .borrowing-agreement-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.borrowing-agreement-container .borrowing-agreement-card-title {
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+}
+
+.borrowing-agreement-container .borrowing-agreement-snapshot-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.borrowing-agreement-container .borrowing-agreement-snapshot-title-group {
+    min-width: 0;
+    flex: 1;
+}
+
+.borrowing-agreement-container .borrowing-agreement-snapshot-subtitle {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.borrowing-agreement-container .borrowing-agreement-status-badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.borrowing-agreement-container .borrowing-agreement-status-badge--release {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.borrowing-agreement-container .borrowing-agreement-status-badge--approved {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.borrowing-agreement-container .borrowing-agreement-snapshot-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.borrowing-agreement-container .borrowing-agreement-detail-row {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+.borrowing-agreement-container .borrowing-agreement-detail-label {
+    flex: 0 0 auto;
+    color: #64748b;
+}
+
+.borrowing-agreement-container .borrowing-agreement-detail-value {
+    min-width: 0;
+    color: #0f172a;
+    font-weight: 600;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.borrowing-agreement-container .borrowing-agreement-equipment-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.borrowing-agreement-container .borrowing-agreement-equipment-thumb-wrapper {
+    width: 76px;
+    height: 60px;
+    flex: 0 0 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.borrowing-agreement-container .borrowing-agreement-equipment-thumb {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.borrowing-agreement-container .borrowing-agreement-image-fallback {
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.borrowing-agreement-container .borrowing-agreement-equipment-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.borrowing-agreement-container .borrowing-agreement-equipment-name {
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.borrowing-agreement-container .borrowing-agreement-equipment-meta {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.borrowing-agreement-container .borrowing-agreement-info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.borrowing-agreement-container .borrowing-agreement-info-list-item {
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.borrowing-agreement-container .borrowing-agreement-list-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+
+.borrowing-agreement-container .borrowing-agreement-list-icon svg,
+.borrowing-agreement-container .borrowing-agreement-penalties-header > svg {
+    width: 18px;
+    height: 18px;
+}
+
+.borrowing-agreement-container .borrowing-agreement-list-text {
+    min-width: 0;
+    color: #334155;
+    font-size: 12.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.borrowing-agreement-container .borrowing-agreement-penalties-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.borrowing-agreement-container .borrowing-agreement-acceptance-note {
+    margin: 8px 0 14px;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.borrowing-agreement-container .borrowing-agreement-checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 14px;
+    cursor: pointer;
+}
+
+.borrowing-agreement-container .borrowing-agreement-checkbox {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    margin-top: 1px;
+    accent-color: #b91c1c;
+    cursor: pointer;
+}
+
+.borrowing-agreement-container .borrowing-agreement-checkbox-label {
+    min-width: 0;
+    color: #1e293b;
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.borrowing-agreement-container .borrowing-agreement-continue-button {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.borrowing-agreement-container .borrowing-agreement-continue-button:hover {
+    background: #991b1b;
+}
+
+@media (max-width: 360px) {
+    .borrowing-agreement-container .borrowing-agreement-card {
+        padding: 14px 12px;
+    }
+
+    .borrowing-agreement-container .borrowing-agreement-snapshot-header {
+        flex-direction: column;
+    }
+
+    .borrowing-agreement-container .borrowing-agreement-equipment-card {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .borrowing-agreement-container .borrowing-agreement-equipment-thumb-wrapper {
+        width: 64px;
+        flex-basis: 64px;
+    }
+}

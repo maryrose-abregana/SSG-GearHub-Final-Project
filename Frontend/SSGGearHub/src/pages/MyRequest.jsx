@@ -92,6 +92,41 @@ const ApprovedDetailIcon = ({ name }) => {
   );
 };
 
+const AgreementCheckIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="9 12 11.5 14.5 15.5 9.5" />
+  </svg>
+);
+
+const AgreementWarningIcon = () => (
+  <svg viewBox="0 0 24 24" fill="#dc2626" stroke="#dc2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+    <line x1="12" y1="9" x2="12" y2="13" stroke="#ffffff" strokeWidth="2" />
+    <line x1="12" y1="17" x2="12.01" y2="17" stroke="#ffffff" strokeWidth="2" />
+  </svg>
+);
+
+const AgreementClockIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <polyline points="12 6 12 12 16 14" />
+  </svg>
+);
+
+const AgreementWrenchIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+  </svg>
+);
+
+const AgreementLostItemIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#334155" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+  </svg>
+);
+
 const initialRequestsData = [];
 
 const filters = ['Pending', 'Active Borrowings', 'Return Pending', 'History'];
@@ -100,6 +135,8 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
   const [activeFilter, setActiveFilter] = useState(initialFilter);
   const [selectedPendingRequest, setSelectedPendingRequest] = useState(null);
   const [selectedActiveRequest, setSelectedActiveRequest] = useState(null);
+  const [showBorrowingAgreement, setShowBorrowingAgreement] = useState(false);
+  const [agreementCheckboxChecked, setAgreementCheckboxChecked] = useState(false);
   const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
   const allRequests = [
     ...initialRequestsData,
@@ -247,11 +284,15 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
         <button
           type="button"
           className="back-button"
-          aria-label={selectedActiveRequest || historyReturnFilter === 'Active Borrowings'
-            ? 'Back to Active Borrowings'
+          aria-label={showBorrowingAgreement
+            ? 'Back to approved request details'
+            : selectedActiveRequest || historyReturnFilter === 'Active Borrowings'
+              ? 'Back to Active Borrowings'
             : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
-            if (selectedActiveRequest) {
+            if (showBorrowingAgreement) {
+              setShowBorrowingAgreement(false);
+            } else if (selectedActiveRequest) {
               closeActiveDetails();
             } else if (selectedPendingRequest) {
               setSelectedPendingRequest(null);
@@ -265,8 +306,10 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
         >
           <BackIcon />
         </button>
-        <h1 className="header-title">{selectedActiveRequest ? 'Request Details' : 'My Requests'}</h1>
-        {selectedActiveRequest && (
+        <h1 className="header-title">
+          {showBorrowingAgreement ? 'Borrowing Agreement' : selectedActiveRequest ? 'Request Details' : 'My Requests'}
+        </h1>
+        {selectedActiveRequest && !showBorrowingAgreement && (
           <button type="button" className="approved-details-more-button" aria-label="More options">
             <MoreOptionsIcon />
           </button>
@@ -277,7 +320,138 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
-        {selectedActiveRequest ? (
+        {selectedActiveRequest && showBorrowingAgreement ? (
+          <>
+            {/* =========================================================
+                BORROWING AGREEMENT SECTION
+            ========================================================= */}
+            <section className="borrowing-agreement-container" aria-label="Borrowing Agreement">
+              <section className="borrowing-agreement-card">
+                <div className="borrowing-agreement-snapshot-header">
+                  <div className="borrowing-agreement-snapshot-title-group">
+                    <h2 className="borrowing-agreement-card-title">Request Summary</h2>
+                    <p className="borrowing-agreement-snapshot-subtitle">
+                      {selectedActiveRequest.status || 'Not provided'} / Pending Release for {selectedActiveRequest.requesterName || 'Not provided'} · {selectedActiveRequest.id || 'Not provided'}
+                    </p>
+                  </div>
+                  <span className="borrowing-agreement-status-badge borrowing-agreement-status-badge--release">
+                    {selectedActiveRequest.status === 'Approved' ? 'Approved / Pending Release' : selectedActiveRequest.status || 'Not provided'}
+                  </span>
+                </div>
+
+                <div className="borrowing-agreement-snapshot-details">
+                  <div className="borrowing-agreement-detail-row">
+                    <span className="borrowing-agreement-detail-label">Student</span>
+                    <span className="borrowing-agreement-detail-value">{selectedActiveRequest.requesterName || 'Not provided'}</span>
+                  </div>
+                  <div className="borrowing-agreement-detail-row">
+                    <span className="borrowing-agreement-detail-label">Request</span>
+                    <span className="borrowing-agreement-detail-value">{selectedActiveRequest.id || 'Not provided'}</span>
+                  </div>
+                  <div className="borrowing-agreement-detail-row">
+                    <span className="borrowing-agreement-detail-label">Submitted</span>
+                    <span className="borrowing-agreement-detail-value">{formatApprovedTimestamp(selectedActiveRequest.submittedAt) || 'Not provided'}</span>
+                  </div>
+                  <div className="borrowing-agreement-detail-row">
+                    <span className="borrowing-agreement-detail-label">Intended dates</span>
+                    <span className="borrowing-agreement-detail-value">
+                      {formatApprovedDate(selectedActiveRequest.borrowingDate) || 'Not provided'} – {formatApprovedDate(selectedActiveRequest.expectedReturnDate) || 'Not provided'}
+                    </span>
+                  </div>
+                  <div className="borrowing-agreement-detail-row">
+                    <span className="borrowing-agreement-detail-label">Purpose</span>
+                    <span className="borrowing-agreement-detail-value">{selectedActiveRequest.purpose || 'Not provided'}</span>
+                  </div>
+                </div>
+              </section>
+
+              <section className="borrowing-agreement-card borrowing-agreement-equipment-card">
+                <div className="borrowing-agreement-equipment-thumb-wrapper">
+                  {selectedActiveRequest.equipmentImageUrl ? (
+                    <img
+                      src={selectedActiveRequest.equipmentImageUrl}
+                      alt={selectedActiveRequest.equipmentName || selectedActiveRequest.title || 'Equipment'}
+                      className="borrowing-agreement-equipment-thumb"
+                    />
+                  ) : (
+                    <span className="borrowing-agreement-image-fallback">Image unavailable</span>
+                  )}
+                </div>
+                <div className="borrowing-agreement-equipment-info">
+                  <h2 className="borrowing-agreement-equipment-name">
+                    {selectedActiveRequest.equipmentName || selectedActiveRequest.title || 'Not provided'}
+                  </h2>
+                  <p className="borrowing-agreement-equipment-meta">
+                    Qty {selectedActiveRequest.quantity ?? 'Not provided'} · {selectedActiveRequest.purpose || 'Not provided'} · Submitted {formatApprovedTimestamp(selectedActiveRequest.submittedAt) || 'Not provided'}
+                  </p>
+                  <span className="borrowing-agreement-status-badge borrowing-agreement-status-badge--approved">
+                    {selectedActiveRequest.status || 'Not provided'}
+                  </span>
+                </div>
+              </section>
+
+              <section className="borrowing-agreement-card">
+                <h2 className="borrowing-agreement-card-title">Your Responsibilities</h2>
+                <ul className="borrowing-agreement-info-list">
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementCheckIcon /></span>
+                    <span className="borrowing-agreement-list-text">Use the equipment properly and for academic purpose only.</span>
+                  </li>
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementCheckIcon /></span>
+                    <span className="borrowing-agreement-list-text">Return it on or before the scheduled due date.</span>
+                  </li>
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementCheckIcon /></span>
+                    <span className="borrowing-agreement-list-text">Report any damage, malfunction, or issue immediately.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section className="borrowing-agreement-card">
+                <div className="borrowing-agreement-penalties-header">
+                  <AgreementWarningIcon />
+                  <h2 className="borrowing-agreement-card-title">Possible Penalties</h2>
+                </div>
+                <ul className="borrowing-agreement-info-list">
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementClockIcon /></span>
+                    <span className="borrowing-agreement-list-text">Late Return · Any penalty requires SSG review under the applicable approved policy; no automatic charge.</span>
+                  </li>
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementWrenchIcon /></span>
+                    <span className="borrowing-agreement-list-text">Damaged Equipment · Damage will be assessed by the SSG before any charge.</span>
+                  </li>
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementLostItemIcon /></span>
+                    <span className="borrowing-agreement-list-text">Lost Equipment · Replacement or payment may be required based on the item’s assessed value.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section className="borrowing-agreement-card">
+                <h2 className="borrowing-agreement-card-title">Acceptance</h2>
+                <p className="borrowing-agreement-acceptance-note">
+                  Acceptance is not physical release. Collect at SSG Office and complete admin records handover before Active Borrowing.
+                </p>
+                <label className="borrowing-agreement-checkbox-row">
+                  <input
+                    type="checkbox"
+                    className="borrowing-agreement-checkbox"
+                    checked={agreementCheckboxChecked}
+                    onChange={(event) => setAgreementCheckboxChecked(event.target.checked)}
+                  />
+                  <span className="borrowing-agreement-checkbox-label">
+                    I have read and agree to the Borrowing Agreement and accept responsibility for the equipment.
+                  </span>
+                </label>
+                <button type="button" className="borrowing-agreement-continue-button">
+                  I Agree and Continue
+                </button>
+              </section>
+            </section>
+          </>
+        ) : selectedActiveRequest ? (
           /* Navigation and view-switching logic for Active Borrowings details */
           <>
             {/* =========================================================
@@ -347,7 +521,7 @@ export default function MyRequest({ onNavigate, submittedRequest, initialFilter 
               </section>
 
               <footer className="approved-details-action-footer">
-                <button type="button">View Borrowing Agreement</button>
+                <button type="button" onClick={() => setShowBorrowingAgreement(true)}>View Borrowing Agreement</button>
               </footer>
             </section>
           </>
