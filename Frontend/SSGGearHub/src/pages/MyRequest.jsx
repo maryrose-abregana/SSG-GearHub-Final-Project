@@ -180,16 +180,24 @@ export default function MyRequest({
   const [activeFilter, setActiveFilter] = useState(initialFilter);
   const [selectedPendingRequest, setSelectedPendingRequest] = useState(null);
   const [selectedActiveRequest, setSelectedActiveRequest] = useState(null);
+  const [selectedReturnPendingRequestId, setSelectedReturnPendingRequestId] = useState(null);
   const [showBorrowingAgreement, setShowBorrowingAgreement] = useState(false);
   const [showAgreementConfirmed, setShowAgreementConfirmed] = useState(false);
+  const [showRequestReturn, setShowRequestReturn] = useState(false);
   const [agreementCheckboxChecked, setAgreementCheckboxChecked] = useState(false);
   const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
-  const isReturnPendingView =
-    activeFilter === 'Return Pending' && !selectedActiveRequest && !selectedPendingRequest;
   const allRequests = [
     ...initialRequestsData,
     ...(submittedRequest ? [submittedRequest] : []),
   ];
+  const selectedReturnPendingRequest = allRequests.find(
+    (request) => request.id === selectedReturnPendingRequestId
+  ) || null;
+  const isReturnPendingView =
+    activeFilter === 'Return Pending' &&
+    !selectedActiveRequest &&
+    !selectedPendingRequest &&
+    !selectedReturnPendingRequest;
   const isHistoryRequest = (request) => request.status === 'Returned';
   const filteredRequests = allRequests.filter((request) => {
     if (activeFilter === 'History') return isHistoryRequest(request);
@@ -340,6 +348,8 @@ export default function MyRequest({
 
     setShowAgreementConfirmed(false);
     setShowBorrowingAgreement(false);
+    setShowRequestReturn(false);
+    setSelectedReturnPendingRequestId(null);
     setSelectedActiveRequest(null);
     setActiveFilter('Active Borrowings');
   };
@@ -347,8 +357,10 @@ export default function MyRequest({
   const selectRequestFilter = (filter) => {
     setSelectedPendingRequest(null);
     setSelectedActiveRequest(null);
+    setSelectedReturnPendingRequestId(null);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
+    setShowRequestReturn(false);
     setHistoryReturnFilter(null);
     setActiveFilter(filter);
   };
@@ -379,8 +391,10 @@ export default function MyRequest({
   const openHistory = (returnFilter = null) => {
     setSelectedPendingRequest(null);
     setSelectedActiveRequest(null);
+    setSelectedReturnPendingRequestId(null);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
+    setShowRequestReturn(false);
     setHistoryReturnFilter(returnFilter);
     setActiveFilter('History');
   };
@@ -407,19 +421,25 @@ export default function MyRequest({
         <button
           type="button"
           className="back-button"
-          aria-label={showAgreementConfirmed
+          aria-label={showRequestReturn || showAgreementConfirmed || (showBorrowingAgreement && selectedReturnPendingRequest)
             ? 'Back to request details'
             : showBorrowingAgreement
               ? 'Back to approved request details'
+              : selectedReturnPendingRequest
+                ? 'Back to Return Pending'
               : selectedActiveRequest || historyReturnFilter === 'Active Borrowings'
                 ? 'Back to Active Borrowings'
                 : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
-            if (showAgreementConfirmed) {
+            if (showRequestReturn) {
+              setShowRequestReturn(false);
+            } else if (showAgreementConfirmed) {
               setShowAgreementConfirmed(false);
               setShowBorrowingAgreement(false);
             } else if (showBorrowingAgreement) {
               setShowBorrowingAgreement(false);
+            } else if (selectedReturnPendingRequest) {
+              setSelectedReturnPendingRequestId(null);
             } else if (selectedActiveRequest) {
               closeActiveDetails();
             } else if (selectedPendingRequest) {
@@ -437,7 +457,13 @@ export default function MyRequest({
         <h1 className="header-title">
           {showAgreementConfirmed
             ? 'Agreement Confirmed'
-            : showBorrowingAgreement ? 'Borrowing Agreement' : selectedActiveRequest ? 'Request Details' : 'My Requests'}
+            : showRequestReturn
+              ? 'Request Return'
+              : showBorrowingAgreement
+                ? 'Borrowing Agreement'
+                : selectedActiveRequest || selectedReturnPendingRequest
+                  ? 'Request Details'
+                  : 'My Requests'}
         </h1>
         {selectedActiveRequest && !showBorrowingAgreement && !showAgreementConfirmed && (
           <button type="button" className="approved-details-more-button" aria-label="More options">
@@ -450,7 +476,210 @@ export default function MyRequest({
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
-        {isReturnPendingView ? (
+        {showRequestReturn && selectedReturnPendingRequest ? (
+          <section className="request-details-section request-details-placeholder" aria-label="Request Return">
+            <section className="request-details-card request-details-placeholder-card">
+              <h2 className="request-details-card-title">Request Return</h2>
+              <p className="request-details-placeholder-copy">
+                The Request Return workflow will be added in a future update. No request or status has been changed.
+              </p>
+              <div className="request-details-placeholder-meta">
+                <p><strong>Request ID:</strong> {selectedReturnPendingRequest.id || 'Not provided'}</p>
+                <p><strong>Equipment:</strong> {selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Not provided'}</p>
+                <p><strong>Current status:</strong> {selectedReturnPendingRequest.status || 'Not provided'}</p>
+              </div>
+            </section>
+          </section>
+        ) : selectedReturnPendingRequest && showBorrowingAgreement ? (
+          <section className="borrowing-agreement-container borrowing-agreement-active-container" aria-label="Borrowing Agreement">
+            {/* =========================================================
+                BORROWING AGREEMENT - ACTIVE SECTION
+            ========================================================= */}
+            <section className="borrowing-agreement-active-section" aria-label="Active Borrowing Agreement">
+              <section className="borrowing-agreement-card borrowing-agreement-active-summary">
+                <div className="borrowing-agreement-active-equipment-thumb">
+                  {selectedReturnPendingRequest.equipmentImageUrl ? (
+                    <img
+                      src={selectedReturnPendingRequest.equipmentImageUrl}
+                      alt={selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Equipment'}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span>Image unavailable</span>
+                  )}
+                </div>
+                <div className="borrowing-agreement-active-equipment-info">
+                  <h2>{selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Not provided'}</h2>
+                  <p>Intended start: {formatApprovedDate(selectedReturnPendingRequest.borrowingDate) || 'Not provided'}</p>
+                  <p>Due date: {formatApprovedDate(selectedReturnPendingRequest.expectedReturnDate) || 'Not provided'}</p>
+                  <p>Purpose: {selectedReturnPendingRequest.purpose || 'Not provided'}</p>
+                  <p className="borrowing-agreement-active-handover-note">
+                    Simulated handover. Actual handover: Not yet recorded.
+                  </p>
+                  <span className="status-badge available borrowing-agreement-active-status">
+                    Active Borrowing
+                  </span>
+                </div>
+              </section>
+
+              <section className="borrowing-agreement-card">
+                <h2 className="borrowing-agreement-card-title">Your Responsibilities</h2>
+                <ul className="borrowing-agreement-info-list">
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementCheckIcon /></span>
+                    <span className="borrowing-agreement-list-text">Use the equipment properly and for academic purpose only.</span>
+                  </li>
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementCheckIcon /></span>
+                    <span className="borrowing-agreement-list-text">Return it on or before the scheduled due date.</span>
+                  </li>
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementCheckIcon /></span>
+                    <span className="borrowing-agreement-list-text">Report any damage, malfunction, or issue immediately.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section className="borrowing-agreement-card">
+                <div className="borrowing-agreement-penalties-header">
+                  <AgreementWarningIcon />
+                  <h2 className="borrowing-agreement-card-title">Possible Penalties</h2>
+                </div>
+                <ul className="borrowing-agreement-info-list">
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementClockIcon /></span>
+                    <span className="borrowing-agreement-list-text">Late Return · Any penalty requires SSG review under the applicable approved policy; no automatic charge.</span>
+                  </li>
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementWrenchIcon /></span>
+                    <span className="borrowing-agreement-list-text">Damaged Equipment · Damage will be assessed by the SSG before any charge.</span>
+                  </li>
+                  <li className="borrowing-agreement-info-list-item">
+                    <span className="borrowing-agreement-list-icon"><AgreementLostItemIcon /></span>
+                    <span className="borrowing-agreement-list-text">Lost Equipment · Replacement or payment may be required based on the item’s assessed value.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <section className="borrowing-agreement-card borrowing-agreement-active-acknowledgment">
+                <h2 className="borrowing-agreement-card-title">Accepted Acknowledgment</h2>
+                <p>
+                  {selectedReturnPendingRequest.agreementAccepted
+                    ? `Read-only accepted agreement for ${selectedReturnPendingRequest.id || 'Not provided'} · ${selectedReturnPendingRequest.requesterName || 'Not provided'} · ${selectedReturnPendingRequest.requesterStudentId || 'Not provided'}.`
+                    : `No accepted agreement record is available for ${selectedReturnPendingRequest.id || 'this request'}.`}
+                </p>
+                <p>
+                  Current request status: {selectedReturnPendingRequest.status || 'Not provided'}.
+                  {selectedReturnPendingRequest.agreementAcceptedAt
+                    ? ` Accepted ${formatApprovedTimestamp(selectedReturnPendingRequest.agreementAcceptedAt)}.`
+                    : ''}
+                </p>
+                <span className={`status-badge ${selectedReturnPendingRequest.agreementAccepted ? 'available' : 'pending'}`}>
+                  {selectedReturnPendingRequest.agreementAccepted ? 'Accepted' : 'Not recorded'}
+                </span>
+              </section>
+
+              <p className="borrowing-agreement-active-qr-note">
+                QR prototype-only · nonfunctional
+              </p>
+            </section>
+          </section>
+        ) : selectedReturnPendingRequest ? (
+          <>
+            {/* =========================================================
+                REQUEST DETAILS SECTION
+            ========================================================= */}
+            <section className="request-details-section" aria-label="Request Details">
+              <section className="request-details-status-banner" role="status">
+                <span className="request-details-status-badge">
+                  {selectedReturnPendingRequest.status || 'Not provided'}
+                </span>
+                <p>Simulated handover. Actual handover: Not yet recorded.</p>
+              </section>
+
+              <section className="request-details-card request-details-equipment-card">
+                <div className="request-details-equipment-thumb">
+                  {selectedReturnPendingRequest.equipmentImageUrl ? (
+                    <img
+                      src={selectedReturnPendingRequest.equipmentImageUrl}
+                      alt={selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Equipment'}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span>Image unavailable</span>
+                  )}
+                </div>
+                <div className="request-details-equipment-info">
+                  <h2>{selectedReturnPendingRequest.equipmentName || selectedReturnPendingRequest.title || 'Not provided'}</h2>
+                  <p>Intended start: {formatApprovedDate(selectedReturnPendingRequest.borrowingDate) || 'Not provided'}</p>
+                  <p>Due date: {formatApprovedDate(selectedReturnPendingRequest.expectedReturnDate) || 'Not provided'}</p>
+                  <p>Purpose: {selectedReturnPendingRequest.purpose || 'Not provided'}</p>
+                </div>
+              </section>
+
+              <section className="request-details-card request-details-information-card">
+                <h2 className="request-details-card-title">Borrowing Information</h2>
+                <div className="approved-info-list">
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="calendar" /></span>
+                    <div><span className="approved-info-label">Intended start</span><p>{formatApprovedDate(selectedReturnPendingRequest.borrowingDate) || 'Not provided'}</p></div>
+                  </div>
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="calendar" /></span>
+                    <div><span className="approved-info-label">Scheduled due date</span><p>{formatApprovedDate(selectedReturnPendingRequest.expectedReturnDate) || 'Not provided'}</p></div>
+                  </div>
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="purpose" /></span>
+                    <div><span className="approved-info-label">Purpose</span><p>{selectedReturnPendingRequest.purpose || 'Not provided'}</p></div>
+                  </div>
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="owner" /></span>
+                    <div><span className="approved-info-label">Owner</span><p>{selectedReturnPendingRequest.owner || 'Not provided'}</p></div>
+                  </div>
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="time" /></span>
+                    <div><span className="approved-info-label">Request Date</span><p>{formatApprovedTimestamp(selectedReturnPendingRequest.submittedAt) || 'Not provided'}</p></div>
+                  </div>
+                  <div className="approved-info-row">
+                    <span className="approved-info-icon"><ApprovedDetailIcon name="purpose" /></span>
+                    <div><span className="approved-info-label">Request ID</span><p>{selectedReturnPendingRequest.id || 'Not provided'}</p></div>
+                  </div>
+                </div>
+              </section>
+
+              <section className="request-details-card request-details-actions-card">
+                <h2 className="request-details-card-title">Actions</h2>
+                <div className="request-details-actions-stack">
+                  <button
+                    type="button"
+                    className="request-details-button request-details-button-secondary"
+                    onClick={() => setShowBorrowingAgreement(true)}
+                  >
+                    View Borrowing Agreement
+                  </button>
+                  <button
+                    type="button"
+                    className="request-details-button request-details-button-primary"
+                    onClick={() => setShowRequestReturn(true)}
+                  >
+                    Request Return
+                  </button>
+                </div>
+                <p className="request-details-helper-text">
+                  Request Return does not mark equipment returned. Bring all equipment and accessories to the SSG Office for admin receipt, inspection, and confirmation before the record is marked Returned.
+                </p>
+              </section>
+
+              <section className="request-details-note-card" role="note">
+                <h2>Return status</h2>
+                <p>
+                  Request {selectedReturnPendingRequest.id || 'Not provided'} is {selectedReturnPendingRequest.status || 'Not provided'}.
+                  An administrator must confirm physical receipt and inspection before it is completed.
+                </p>
+              </section>
+            </section>
+          </>
+        ) : isReturnPendingView ? (
           <>
             {/* =========================================================
                 RETURN PENDING SECTION
@@ -536,7 +765,7 @@ export default function MyRequest({
                     <button
                       type="button"
                       className="active-borrowing-history-btn return-pending-view-details-button"
-                      disabled
+                      onClick={() => setSelectedReturnPendingRequestId(request.id)}
                     >
                       View Details
                     </button>

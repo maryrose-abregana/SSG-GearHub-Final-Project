@@ -4939,12 +4939,6 @@ body::-webkit-scrollbar,
 
 .return-pending-section .return-pending-view-details-button {
     width: 100%;
-    cursor: default;
-    opacity: 1;
-}
-
-.return-pending-section .return-pending-view-details-button:hover {
-    background: #ffffff;
 }
 
 .return-pending-section .return-pending-instructions-box {
@@ -4971,4 +4965,352 @@ body::-webkit-scrollbar,
     font-size: 13px;
     line-height: 1.45;
     overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   REQUEST DETAILS SECTION
+   ========================================================= */
+
+.request-details-section {
+    width: 100%;
+    min-width: 0;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0 auto;
+}
+
+.request-details-section .request-details-status-banner {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #dbeafe;
+}
+
+.request-details-section .request-details-status-badge {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: #b91c1c;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.request-details-section .request-details-status-banner p {
+    min-width: 0;
+    flex: 1 1 140px;
+    margin: 0;
+    color: #475569;
+    font-size: 12.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.request-details-section .request-details-card,
+.request-details-section .request-details-note-card {
+    min-width: 0;
+    padding: 18px 20px;
+    border: 1px solid #eceef2;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.request-details-section .request-details-card-title,
+.request-details-section .request-details-note-card h2 {
+    color: #0f172a;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+}
+
+.request-details-section .request-details-equipment-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+}
+
+.request-details-section .request-details-equipment-thumb {
+    width: 78px;
+    height: 64px;
+    flex: 0 0 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 11px;
+    text-align: center;
+}
+
+.request-details-section .request-details-equipment-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.request-details-section .request-details-equipment-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.request-details-section .request-details-equipment-info h2 {
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.request-details-section .request-details-equipment-info p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.request-details-section .request-details-information-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.request-details-section .request-details-information-card .approved-info-list {
+    gap: 14px;
+}
+
+.request-details-section .request-details-actions-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.request-details-section .request-details-actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.request-details-section .request-details-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.request-details-section .request-details-button:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+}
+
+.request-details-section .request-details-button-secondary {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #0f172a;
+}
+
+.request-details-section .request-details-button-secondary:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+.request-details-section .request-details-button-primary {
+    border: 0;
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+.request-details-section .request-details-button-primary:hover {
+    background: #991b1b;
+}
+
+.request-details-section .request-details-helper-text,
+.request-details-section .request-details-note-card p,
+.request-details-section .request-details-placeholder-copy,
+.request-details-section .request-details-placeholder-meta {
+    margin: 0;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.request-details-section .request-details-note-card,
+.request-details-section .request-details-placeholder-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 16px;
+    background: #dbeafe;
+    box-shadow: none;
+}
+
+.request-details-section .request-details-note-card h2 {
+    font-size: 13.5px;
+}
+
+.request-details-section .request-details-placeholder-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.request-details-section .request-details-placeholder-meta strong {
+    color: #0f172a;
+}
+
+@media (max-width: 360px) {
+    .request-details-section .request-details-card {
+        padding: 14px 12px;
+    }
+
+    .request-details-section .request-details-equipment-card {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .request-details-section .request-details-equipment-thumb {
+        width: 64px;
+        flex-basis: 64px;
+    }
+}
+
+/* =========================================================
+   BORROWING AGREEMENT - ACTIVE SECTION
+   ========================================================= */
+
+.borrowing-agreement-active-container .borrowing-agreement-active-section {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-equipment-thumb {
+    width: 78px;
+    height: 64px;
+    flex: 0 0 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 11px;
+    text-align: center;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-equipment-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-equipment-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-equipment-info h2 {
+    color: #0f172a;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.25px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-equipment-info p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-equipment-info .borrowing-agreement-active-handover-note {
+    margin-top: 2px;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-status {
+    margin-top: 4px;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-acknowledgment {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-acknowledgment p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-acknowledgment .status-badge {
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
+.borrowing-agreement-active-container .borrowing-agreement-active-qr-note {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 9999px;
+    background: #f1f3f6;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+@media (max-width: 360px) {
+    .borrowing-agreement-active-container .borrowing-agreement-active-summary {
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 12px;
+    }
+
+    .borrowing-agreement-active-container .borrowing-agreement-active-equipment-thumb {
+        width: 64px;
+        flex-basis: 64px;
+    }
 }
