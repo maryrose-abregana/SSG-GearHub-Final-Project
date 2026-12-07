@@ -189,6 +189,7 @@ export default function MyRequest({
   const [agreementCheckboxChecked, setAgreementCheckboxChecked] = useState(false);
   const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
   const [selectedHistoryRequestId, setSelectedHistoryRequestId] = useState(null);
+  const [showEquipmentReturned, setShowEquipmentReturned] = useState(false);
   const returnCompletionStartedFor = useRef(null);
   const allRequests = [
     ...initialRequestsData,
@@ -376,6 +377,7 @@ export default function MyRequest({
     setSelectedActiveRequest(null);
     setSelectedReturnPendingRequestId(null);
     setSelectedHistoryRequestId(null);
+    setShowEquipmentReturned(false);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
@@ -413,6 +415,7 @@ export default function MyRequest({
     setSelectedActiveRequest(null);
     setSelectedReturnPendingRequestId(null);
     setSelectedHistoryRequestId(null);
+    setShowEquipmentReturned(false);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
@@ -477,13 +480,15 @@ export default function MyRequest({
   );
 
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${selectedHistoryRequest ? ' is-equipment-returned' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${showEquipmentReturned ? ' is-equipment-returned' : ''}${selectedHistoryRequest && !showEquipmentReturned ? ' is-history-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
       <header className={`top-header${selectedActiveRequest || showRequestReturn || showRequestSubmitted || showReturnStatus || selectedHistoryRequest ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
-          aria-label={selectedHistoryRequest
+          aria-label={showEquipmentReturned
             ? 'Back to History'
+            : selectedHistoryRequest
+              ? 'Back to Equipment Returned'
             : showReturnStatus
             ? 'Back to Request Submitted'
             : showRequestSubmitted
@@ -498,9 +503,12 @@ export default function MyRequest({
                 ? 'Back to Active Borrowings'
                 : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
-            if (selectedHistoryRequest) {
+            if (showEquipmentReturned) {
               setSelectedHistoryRequestId(null);
+              setShowEquipmentReturned(false);
               setActiveFilter('History');
+            } else if (selectedHistoryRequest) {
+              setShowEquipmentReturned(true);
             } else if (showReturnStatus) {
               setShowReturnStatus(false);
             } else if (showRequestSubmitted) {
@@ -529,8 +537,10 @@ export default function MyRequest({
           <BackIcon />
         </button>
         <h1 className="header-title">
-          {selectedHistoryRequest
+          {showEquipmentReturned
             ? 'Return Complete'
+            : selectedHistoryRequest
+              ? 'History Details'
             : showReturnStatus
             ? 'Request Details'
             : showRequestSubmitted
@@ -556,7 +566,7 @@ export default function MyRequest({
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
-        {selectedHistoryRequest ? (
+        {showEquipmentReturned && selectedHistoryRequest ? (
           <section className="equipment-returned-container" aria-label="Equipment returned">
             {/* =========================================================
                 EQUIPMENT RETURNED SECTION
@@ -587,10 +597,7 @@ export default function MyRequest({
               </div>
               <div className="equipment-returned-info">
                 <h3>
-                  {[
-                    selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Not provided',
-                    selectedHistoryRequest.equipmentCode,
-                  ].filter(Boolean).join(' ')}
+                  {selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Not provided'}
                   {' · '}Qty {selectedHistoryRequest.quantity ?? 'Not provided'}
                 </h3>
                 <p>{selectedHistoryRequest.id || 'Not provided'}</p>
@@ -610,7 +617,11 @@ export default function MyRequest({
             </section>
 
             <section className="equipment-returned-actions">
-              <button type="button" className="equipment-returned-primary-button">
+              <button
+                type="button"
+                className="equipment-returned-primary-button"
+                onClick={() => setShowEquipmentReturned(false)}
+              >
                 View My Request
               </button>
               <button
@@ -625,6 +636,122 @@ export default function MyRequest({
             <footer className="equipment-returned-footer">
               <p>Actual return date / condition: Not yet recorded.</p>
               <p>Admin snapshot, 15 Sep 2026: Pending review.</p>
+            </footer>
+          </section>
+        ) : selectedHistoryRequest ? (
+          <section className="history-details-container" aria-label="History details">
+            {/* =========================================================
+                HISTORY DETAILS SECTION
+            ========================================================= */}
+            <section className="history-details-card history-details-equipment-card" aria-label="Equipment summary">
+              <div className="history-details-thumb">
+                {selectedHistoryRequest.equipmentImageUrl ? (
+                  <img
+                    src={selectedHistoryRequest.equipmentImageUrl}
+                    alt={selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Equipment'}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="history-details-equipment-info">
+                <h3>
+                  {selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Not provided'}
+                </h3>
+                <p>{selectedHistoryRequest.id || 'Not provided'} · Qty {selectedHistoryRequest.quantity ?? 'Not provided'}</p>
+                <div className="history-details-badge-row">
+                  <span>{selectedHistoryRequest.status || 'Completed'}</span>
+                </div>
+              </div>
+            </section>
+
+            <section className="history-details-card history-details-record-card">
+              <h3 className="history-details-card-title">Illustrative Return Record</h3>
+              <div className="history-details-info-list">
+                <div className="history-details-info-row">
+                  <span className="history-details-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="5" />
+                      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                    </svg>
+                  </span>
+                  <p>Intended: {formatHistoryDate(selectedHistoryRequest.borrowingDate)} – {formatHistoryDate(selectedHistoryRequest.expectedReturnDate)}</p>
+                </div>
+                <div className="history-details-info-row">
+                  <span className="history-details-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                      <line x1="8" y1="9" x2="16" y2="9" />
+                      <line x1="8" y1="13" x2="14" y2="13" />
+                    </svg>
+                  </span>
+                  <p>Purpose: {selectedHistoryRequest.purpose || 'Not provided'}</p>
+                </div>
+                <div className="history-details-info-row">
+                  <span className="history-details-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                      <rect x="9" y="3" width="6" height="4" rx="1" />
+                      <path d="M9 14l2 2 4-4" />
+                    </svg>
+                  </span>
+                  <p>Owner: {selectedHistoryRequest.owner || 'SSG'}</p>
+                </div>
+                <div className="history-details-info-row">
+                  <span className="history-details-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                      <circle cx="15" cy="15" r="3" />
+                      <path d="M14 15l1 1 2-2" />
+                    </svg>
+                  </span>
+                  <p>Submitted: {formatApprovedTimestamp(selectedHistoryRequest.submittedAt) || 'Not yet recorded'}</p>
+                </div>
+                <div className="history-details-info-row">
+                  <span className="history-details-info-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M12 2v12" />
+                      <path d="M8 18h8l-1-4H9l-1 4z" />
+                      <line x1="6" y1="21" x2="18" y2="21" />
+                    </svg>
+                  </span>
+                  <p>Actual return: {formatReturnRecord(selectedHistoryRequest.actualReturn, selectedHistoryRequest.returnCompletedAt)}</p>
+                </div>
+                <div className="history-details-info-row">
+                  <span className="history-details-info-icon history-details-info-spacer" aria-hidden="true" />
+                  <p>Condition: {selectedHistoryRequest.condition || 'Not yet recorded'}</p>
+                </div>
+                <div className="history-details-info-row">
+                  <span className="history-details-info-icon history-details-info-spacer" aria-hidden="true" />
+                  <p>Confirmed by: {selectedHistoryRequest.confirmedBy || 'Not yet recorded'}</p>
+                </div>
+                <div className="history-details-info-row">
+                  <span className="history-details-info-icon history-details-info-spacer" aria-hidden="true" />
+                  <p>Completion: {selectedHistoryRequest.status === 'Returned' ? 'Admin confirmed' : 'Admin confirmation required'}</p>
+                </div>
+              </div>
+            </section>
+
+            <p className="history-details-disclaimer">
+              Completion shown assumes admin receipt, inspection and confirmation. It is not a live completed record.
+            </p>
+
+            <button type="button" className="history-details-card history-details-feedback-card">
+              <span className="history-details-feedback-star" aria-hidden="true">⭐</span>
+              <span className="history-details-feedback-text">
+                <span className="history-details-feedback-title">Borrowing Feedback</span>
+                <span className="history-details-feedback-subtitle">How was your experience?</span>
+              </span>
+              <svg className="history-details-feedback-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+
+            <footer className="history-details-footer">
+              <p>Admin snapshot, 15 Sep 2026: Pending review.</p>
+              <p>Demo only; no actual return timestamp is recorded.</p>
             </footer>
           </section>
         ) :
@@ -1655,7 +1782,10 @@ export default function MyRequest({
                           <button
                             type="button"
                             className="view-details-link"
-                            onClick={() => setSelectedHistoryRequestId(request.id)}
+                            onClick={() => {
+                              setSelectedHistoryRequestId(request.id);
+                              setShowEquipmentReturned(true);
+                            }}
                           >
                             View Details
                           </button>
