@@ -191,6 +191,7 @@ export default function MyRequest({
   const [selectedHistoryRequestId, setSelectedHistoryRequestId] = useState(null);
   const [showEquipmentReturned, setShowEquipmentReturned] = useState(false);
   const [showAfterReturn, setShowAfterReturn] = useState(false);
+  const [showSubmittedFeedback, setShowSubmittedFeedback] = useState(false);
   const [borrowingRating, setBorrowingRating] = useState(0);
   const [equipmentRating, setEquipmentRating] = useState(0);
   const [feedbackComments, setFeedbackComments] = useState('');
@@ -383,6 +384,7 @@ export default function MyRequest({
     setSelectedHistoryRequestId(null);
     setShowEquipmentReturned(false);
     setShowAfterReturn(false);
+    setShowSubmittedFeedback(false);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
@@ -422,6 +424,7 @@ export default function MyRequest({
     setSelectedHistoryRequestId(null);
     setShowEquipmentReturned(false);
     setShowAfterReturn(false);
+    setShowSubmittedFeedback(false);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
@@ -483,6 +486,7 @@ export default function MyRequest({
       });
     }
     setShowAfterReturn(false);
+    setShowSubmittedFeedback(true);
   };
 
   const renderFeedbackStars = (currentRating, onSelect, groupLabel) => (
@@ -525,13 +529,15 @@ export default function MyRequest({
   );
 
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${showEquipmentReturned ? ' is-equipment-returned' : ''}${showAfterReturn ? ' is-after-return' : ''}${selectedHistoryRequest && !showEquipmentReturned && !showAfterReturn ? ' is-history-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${showEquipmentReturned ? ' is-equipment-returned' : ''}${showAfterReturn ? ' is-after-return' : ''}${showSubmittedFeedback ? ' is-submitted-feedback' : ''}${selectedHistoryRequest && !showEquipmentReturned && !showAfterReturn && !showSubmittedFeedback ? ' is-history-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
       <header className={`top-header${selectedActiveRequest || showRequestReturn || showRequestSubmitted || showReturnStatus || selectedHistoryRequest ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
-          aria-label={showAfterReturn
-            ? 'Back to History Details'
+          aria-label={showSubmittedFeedback
+            ? 'Back to Give Feedback'
+            : showAfterReturn
+              ? 'Back to History Details'
             : showEquipmentReturned
               ? 'Back to History'
             : selectedHistoryRequest
@@ -550,7 +556,10 @@ export default function MyRequest({
                 ? 'Back to Active Borrowings'
                 : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
-            if (showAfterReturn) {
+            if (showSubmittedFeedback) {
+              setShowSubmittedFeedback(false);
+              setShowAfterReturn(true);
+            } else if (showAfterReturn) {
               setShowAfterReturn(false);
             } else if (showEquipmentReturned) {
               setSelectedHistoryRequestId(null);
@@ -586,7 +595,9 @@ export default function MyRequest({
           <BackIcon />
         </button>
         <h1 className="header-title">
-          {showAfterReturn
+          {showSubmittedFeedback
+            ? ''
+            : showAfterReturn
             ? 'Give Feedback'
             : showEquipmentReturned
             ? 'Return Complete'
@@ -617,7 +628,76 @@ export default function MyRequest({
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
-        {showAfterReturn && selectedHistoryRequest ? (
+        {showSubmittedFeedback && selectedHistoryRequest ? (
+          <section className="submitted-feedback-container" aria-label="Submitted feedback">
+            {/* =========================================================
+                SUBMITTED FEEDBACK SECTION
+            ========================================================= */}
+            <section className="submitted-feedback-hero">
+              <div className="submitted-feedback-smiley-group" aria-hidden="true">
+                <svg className="submitted-feedback-smiley-side" viewBox="0 0 48 54">
+                  <circle cx="24" cy="22" r="20" fill="#e11d48" />
+                  <polygon points="18,39 28,41 25,49" fill="#e11d48" />
+                  <circle cx="17" cy="18" r="2.3" fill="#ffffff" />
+                  <circle cx="31" cy="18" r="2.3" fill="#ffffff" />
+                  <path d="M15 26 Q24 33 33 26" fill="none" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
+                <svg className="submitted-feedback-smiley-center" viewBox="0 0 64 72">
+                  <circle cx="32" cy="29" r="27" fill="#e11d48" />
+                  <polygon points="27,54 37,54 32,64" fill="#e11d48" />
+                  <circle cx="23" cy="23" r="3" fill="#ffffff" />
+                  <circle cx="41" cy="23" r="3" fill="#ffffff" />
+                  <path d="M20 34 Q32 44 44 34" fill="none" stroke="#ffffff" strokeWidth="3.4" strokeLinecap="round" />
+                </svg>
+                <svg className="submitted-feedback-smiley-side" viewBox="0 0 48 54">
+                  <circle cx="24" cy="22" r="20" fill="#e11d48" />
+                  <polygon points="20,41 30,39 23,49" fill="#e11d48" />
+                  <circle cx="17" cy="18" r="2.3" fill="#ffffff" />
+                  <circle cx="31" cy="18" r="2.3" fill="#ffffff" />
+                  <path d="M15 26 Q24 33 33 26" fill="none" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
+              </div>
+              <h1>Thank You!</h1>
+              <p>Your feedback has been submitted successfully</p>
+            </section>
+
+            <section className="submitted-feedback-card" aria-label="Equipment summary">
+              <div className="submitted-feedback-thumb">
+                {selectedHistoryRequest.equipmentImageUrl ? (
+                  <img
+                    src={selectedHistoryRequest.equipmentImageUrl}
+                    alt={selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Equipment'}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="submitted-feedback-equipment-info">
+                <h2>{selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Not provided'}</h2>
+                <span>Return confirmed by admin</span>
+              </div>
+            </section>
+
+            <section className="submitted-feedback-actions">
+              <button type="button" onClick={() => onNavigate?.('home')}>
+                Back to My Home
+              </button>
+            </section>
+
+            <footer className="submitted-feedback-footer">
+              <p>
+                Feedback submitted for {selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'the equipment'}.
+              </p>
+              <p>
+                Returned: {selectedHistoryRequest.returnCompletedAt
+                  ? formatHistoryDate(new Date(selectedHistoryRequest.returnCompletedAt).toISOString().slice(0, 10))
+                  : 'September 13, 2026'}.
+              </p>
+              <p>The equipment return was confirmed by the admin.</p>
+            </footer>
+          </section>
+        ) : showAfterReturn && selectedHistoryRequest ? (
           <section className="after-return-container" aria-label="Give feedback">
             {/* =========================================================
                 AFTER RETURN SECTION

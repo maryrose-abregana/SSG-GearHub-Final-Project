@@ -478,10 +478,7 @@ const Home1 = ({
                         <button
                             type="button"
                             className="dashboard__text-action"
-                            onClick={() => {
-                                setShowAllNotifications((shown) => !shown);
-                                focusTarget(NAV_ITEMS[3]);
-                            }}
+                            onClick={() => onNavigate?.('notifications')}
                         >
                             {showAllNotifications ? 'Show latest' : 'View all'}
                         </button>
