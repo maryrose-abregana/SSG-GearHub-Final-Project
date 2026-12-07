@@ -347,6 +347,7 @@ function App() {
             {currentPage === 'profile' && !session && (
                 <Landing onNavigate={handleNavigate} />
             )}
+
         </div>
     );
 }

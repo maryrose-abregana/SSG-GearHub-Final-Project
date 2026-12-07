@@ -6068,3 +6068,243 @@ body::-webkit-scrollbar,
         flex-basis: 64px;
     }
 }
+
+/* =========================================================
+   EQUIPMENT RETURNED SECTION
+   ========================================================= */
+
+.my-request-page.is-equipment-returned .content-area {
+    padding-top: 28px;
+    padding-right: 20px;
+    padding-left: 20px;
+}
+
+.my-request-page .equipment-returned-container {
+    width: 100%;
+    max-width: 420px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    margin: 0 auto;
+    color: #0f172a;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.my-request-page .equipment-returned-success-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    padding: 0 0 5px;
+    text-align: center;
+}
+
+.my-request-page .equipment-returned-success-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: #009900;
+    color: #ffffff;
+}
+
+.my-request-page .equipment-returned-success-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.my-request-page .equipment-returned-heading {
+    margin: 0;
+    color: #0f172a;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.35px;
+    line-height: 1.25;
+}
+
+.my-request-page .equipment-returned-subtitle {
+    max-width: 340px;
+    margin: 0;
+    color: #64748b;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.my-request-page .equipment-returned-card {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid #eceef2;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.my-request-page .equipment-returned-thumb {
+    width: 78px;
+    height: 60px;
+    flex: 0 0 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 11px;
+    text-align: center;
+}
+
+.my-request-page .equipment-returned-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.my-request-page .equipment-returned-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.my-request-page .equipment-returned-info h3,
+.my-request-page .equipment-returned-info p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.my-request-page .equipment-returned-info h3 {
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+    line-height: 1.3;
+}
+
+.my-request-page .equipment-returned-info p {
+    color: #475569;
+    font-size: 13.5px;
+    line-height: 1.35;
+}
+
+.my-request-page .equipment-returned-status {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid #bbf7d0;
+    border-radius: 14px;
+    background: #dcfce7;
+}
+
+.my-request-page .equipment-returned-status h3,
+.my-request-page .equipment-returned-status p {
+    margin: 0;
+}
+
+.my-request-page .equipment-returned-status h3 {
+    color: #065f46;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+.my-request-page .equipment-returned-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.my-request-page .equipment-returned-status-row span {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #047857;
+}
+
+.my-request-page .equipment-returned-status-row p {
+    color: #065f46;
+    font-size: 13.5px;
+    line-height: 1.35;
+}
+
+.my-request-page .equipment-returned-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 2px;
+}
+
+.my-request-page .equipment-returned-actions button {
+    width: 100%;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.my-request-page .equipment-returned-primary-button {
+    border: none;
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+.my-request-page .equipment-returned-primary-button:hover {
+    background: #991b1b;
+}
+
+.my-request-page .equipment-returned-home-button {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+}
+
+.my-request-page .equipment-returned-home-button:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+.my-request-page .equipment-returned-actions button:active {
+    transform: scale(0.98);
+}
+
+.my-request-page .equipment-returned-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.my-request-page .equipment-returned-footer p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+    .my-request-page.is-equipment-returned .content-area {
+        padding-right: 14px;
+        padding-left: 14px;
+    }
+
+    .my-request-page .equipment-returned-card {
+        gap: 10px;
+        padding: 14px 12px;
+    }
+
+    .my-request-page .equipment-returned-thumb {
+        width: 62px;
+        height: 56px;
+        flex-basis: 62px;
+    }
+}

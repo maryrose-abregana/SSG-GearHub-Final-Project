@@ -188,6 +188,7 @@ export default function MyRequest({
   const [showReturnStatus, setShowReturnStatus] = useState(false);
   const [agreementCheckboxChecked, setAgreementCheckboxChecked] = useState(false);
   const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
+  const [selectedHistoryRequestId, setSelectedHistoryRequestId] = useState(null);
   const returnCompletionStartedFor = useRef(null);
   const allRequests = [
     ...initialRequestsData,
@@ -195,6 +196,9 @@ export default function MyRequest({
   ];
   const selectedReturnPendingRequest = allRequests.find(
     (request) => request.id === selectedReturnPendingRequestId
+  ) || null;
+  const selectedHistoryRequest = allRequests.find(
+    (request) => request.id === selectedHistoryRequestId
   ) || null;
   const isReturnPendingView =
     activeFilter === 'Return Pending' &&
@@ -371,6 +375,7 @@ export default function MyRequest({
     setSelectedPendingRequest(null);
     setSelectedActiveRequest(null);
     setSelectedReturnPendingRequestId(null);
+    setSelectedHistoryRequestId(null);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
@@ -407,6 +412,7 @@ export default function MyRequest({
     setSelectedPendingRequest(null);
     setSelectedActiveRequest(null);
     setSelectedReturnPendingRequestId(null);
+    setSelectedHistoryRequestId(null);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
@@ -471,12 +477,14 @@ export default function MyRequest({
   );
 
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
-      <header className={`top-header${selectedActiveRequest || showRequestReturn || showRequestSubmitted || showReturnStatus ? ' approved-details-top-header' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${selectedHistoryRequest ? ' is-equipment-returned' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
+      <header className={`top-header${selectedActiveRequest || showRequestReturn || showRequestSubmitted || showReturnStatus || selectedHistoryRequest ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
-          aria-label={showReturnStatus
+          aria-label={selectedHistoryRequest
+            ? 'Back to History'
+            : showReturnStatus
             ? 'Back to Request Submitted'
             : showRequestSubmitted
               ? 'Back to Return Equipment'
@@ -490,7 +498,10 @@ export default function MyRequest({
                 ? 'Back to Active Borrowings'
                 : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
-            if (showReturnStatus) {
+            if (selectedHistoryRequest) {
+              setSelectedHistoryRequestId(null);
+              setActiveFilter('History');
+            } else if (showReturnStatus) {
               setShowReturnStatus(false);
             } else if (showRequestSubmitted) {
               setShowRequestSubmitted(false);
@@ -518,7 +529,9 @@ export default function MyRequest({
           <BackIcon />
         </button>
         <h1 className="header-title">
-          {showReturnStatus
+          {selectedHistoryRequest
+            ? 'Return Complete'
+            : showReturnStatus
             ? 'Request Details'
             : showRequestSubmitted
               ? 'Return Request'
@@ -543,10 +556,79 @@ export default function MyRequest({
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
-        {/* =========================================================
-            RETURN STATUS SECTION
-        ========================================================= */}
-        {showReturnStatus && selectedReturnPendingRequest ? (
+        {selectedHistoryRequest ? (
+          <section className="equipment-returned-container" aria-label="Equipment returned">
+            {/* =========================================================
+                EQUIPMENT RETURNED SECTION
+            ========================================================= */}
+            <section className="equipment-returned-success-hero">
+              <div className="equipment-returned-success-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <h2 className="equipment-returned-heading">Return confirmed by admin</h2>
+              <p className="equipment-returned-subtitle">
+                Illustrative completion after admin receipt, inspection and confirmation. No actual return is recorded in the current snapshot.
+              </p>
+            </section>
+
+            <section className="equipment-returned-card" aria-label="Equipment summary">
+              <div className="equipment-returned-thumb">
+                {selectedHistoryRequest.equipmentImageUrl ? (
+                  <img
+                    src={selectedHistoryRequest.equipmentImageUrl}
+                    alt={selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Equipment'}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="equipment-returned-info">
+                <h3>
+                  {[
+                    selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Not provided',
+                    selectedHistoryRequest.equipmentCode,
+                  ].filter(Boolean).join(' ')}
+                  {' · '}Qty {selectedHistoryRequest.quantity ?? 'Not provided'}
+                </h3>
+                <p>{selectedHistoryRequest.id || 'Not provided'}</p>
+                <p>
+                  Intended: {formatHistoryDate(selectedHistoryRequest.borrowingDate)} – {formatHistoryDate(selectedHistoryRequest.expectedReturnDate)}
+                </p>
+                <p>{selectedHistoryRequest.purpose || 'Not provided'}</p>
+              </div>
+            </section>
+
+            <section className="equipment-returned-status" role="status">
+              <h3>Completed · Admin-confirmed</h3>
+              <div className="equipment-returned-status-row">
+                <span aria-hidden="true" />
+                <p>Illustrative state only</p>
+              </div>
+            </section>
+
+            <section className="equipment-returned-actions">
+              <button type="button" className="equipment-returned-primary-button">
+                View My Request
+              </button>
+              <button
+                type="button"
+                className="equipment-returned-home-button"
+                onClick={() => onNavigate?.('home')}
+              >
+                Back to Home
+              </button>
+            </section>
+
+            <footer className="equipment-returned-footer">
+              <p>Actual return date / condition: Not yet recorded.</p>
+              <p>Admin snapshot, 15 Sep 2026: Pending review.</p>
+            </footer>
+          </section>
+        ) :
+        showReturnStatus && selectedReturnPendingRequest ? (
           <section className="return-status-section" aria-label="Return status details">
             <section className="return-status-equipment-card">
               <div className="return-status-equipment-thumb">
@@ -1570,7 +1652,11 @@ export default function MyRequest({
                         <div className="history-card-footer">
                           <span className="history-status-text">{request.status || 'Status not provided'}</span>
                           <span className="history-dot" aria-hidden="true">·</span>
-                          <button type="button" className="view-details-link">
+                          <button
+                            type="button"
+                            className="view-details-link"
+                            onClick={() => setSelectedHistoryRequestId(request.id)}
+                          >
                             View Details
                           </button>
                         </div>
