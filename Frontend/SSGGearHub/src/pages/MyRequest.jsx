@@ -190,6 +190,10 @@ export default function MyRequest({
   const [historyReturnFilter, setHistoryReturnFilter] = useState(null);
   const [selectedHistoryRequestId, setSelectedHistoryRequestId] = useState(null);
   const [showEquipmentReturned, setShowEquipmentReturned] = useState(false);
+  const [showAfterReturn, setShowAfterReturn] = useState(false);
+  const [borrowingRating, setBorrowingRating] = useState(0);
+  const [equipmentRating, setEquipmentRating] = useState(0);
+  const [feedbackComments, setFeedbackComments] = useState('');
   const returnCompletionStartedFor = useRef(null);
   const allRequests = [
     ...initialRequestsData,
@@ -378,6 +382,7 @@ export default function MyRequest({
     setSelectedReturnPendingRequestId(null);
     setSelectedHistoryRequestId(null);
     setShowEquipmentReturned(false);
+    setShowAfterReturn(false);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
@@ -416,6 +421,7 @@ export default function MyRequest({
     setSelectedReturnPendingRequestId(null);
     setSelectedHistoryRequestId(null);
     setShowEquipmentReturned(false);
+    setShowAfterReturn(false);
     setShowBorrowingAgreement(false);
     setShowAgreementConfirmed(false);
     setShowRequestReturn(false);
@@ -463,6 +469,45 @@ export default function MyRequest({
     onNavigate?.('home');
   };
 
+  const submitBorrowingFeedback = (event) => {
+    event.preventDefault();
+    if (selectedHistoryRequest && submittedRequest?.id === selectedHistoryRequest.id) {
+      onUpdateSubmittedRequest({
+        ...selectedHistoryRequest,
+        borrowingFeedback: {
+          borrowingRating,
+          equipmentRating,
+          comments: feedbackComments.trim(),
+          submittedAt: new Date().toISOString(),
+        },
+      });
+    }
+    setShowAfterReturn(false);
+  };
+
+  const renderFeedbackStars = (currentRating, onSelect, groupLabel) => (
+    <div className="after-return-star-row" role="radiogroup" aria-label={groupLabel}>
+      {[1, 2, 3, 4, 5].map((star) => {
+        const isFilled = star <= currentRating;
+        return (
+          <button
+            key={star}
+            type="button"
+            className={`after-return-star-button${isFilled ? ' filled' : ''}`}
+            onClick={() => onSelect(star === currentRating ? 0 : star)}
+            aria-label={`${star} star${star > 1 ? 's' : ''}`}
+            aria-checked={isFilled}
+            role="radio"
+          >
+            <svg viewBox="0 0 24 24" fill={isFilled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   const requestFilterGrid = (
     <section className="filter-grid" aria-label="Filter requests">
       {filters.map((filter) => (
@@ -480,13 +525,15 @@ export default function MyRequest({
   );
 
   return (
-    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${showEquipmentReturned ? ' is-equipment-returned' : ''}${selectedHistoryRequest && !showEquipmentReturned ? ' is-history-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
+    <div className={`mobile-container my-request-page approved-details-container${selectedActiveRequest ? ' is-approved-details' : ''}${showRequestReturn ? ' is-return-equipment' : ''}${showRequestSubmitted ? ' is-request-submitted' : ''}${showReturnStatus ? ' is-return-status' : ''}${showEquipmentReturned ? ' is-equipment-returned' : ''}${showAfterReturn ? ' is-after-return' : ''}${selectedHistoryRequest && !showEquipmentReturned && !showAfterReturn ? ' is-history-details' : ''}${activeFilter === 'History' ? ' my-requests-history-container' : ''}${isReturnPendingView ? ' return-pending-section' : ''}`}>
       <header className={`top-header${selectedActiveRequest || showRequestReturn || showRequestSubmitted || showReturnStatus || selectedHistoryRequest ? ' approved-details-top-header' : ''}`}>
         <button
           type="button"
           className="back-button"
-          aria-label={showEquipmentReturned
-            ? 'Back to History'
+          aria-label={showAfterReturn
+            ? 'Back to History Details'
+            : showEquipmentReturned
+              ? 'Back to History'
             : selectedHistoryRequest
               ? 'Back to Equipment Returned'
             : showReturnStatus
@@ -503,7 +550,9 @@ export default function MyRequest({
                 ? 'Back to Active Borrowings'
                 : selectedPendingRequest ? 'Back to Pending Requests' : 'Go back'}
           onClick={() => {
-            if (showEquipmentReturned) {
+            if (showAfterReturn) {
+              setShowAfterReturn(false);
+            } else if (showEquipmentReturned) {
               setSelectedHistoryRequestId(null);
               setShowEquipmentReturned(false);
               setActiveFilter('History');
@@ -537,7 +586,9 @@ export default function MyRequest({
           <BackIcon />
         </button>
         <h1 className="header-title">
-          {showEquipmentReturned
+          {showAfterReturn
+            ? 'Give Feedback'
+            : showEquipmentReturned
             ? 'Return Complete'
             : selectedHistoryRequest
               ? 'History Details'
@@ -566,7 +617,81 @@ export default function MyRequest({
         {/* =========================================================
             MY REQUESTS MAIN SECTION
         ========================================================= */}
-        {showEquipmentReturned && selectedHistoryRequest ? (
+        {showAfterReturn && selectedHistoryRequest ? (
+          <section className="after-return-container" aria-label="Give feedback">
+            {/* =========================================================
+                AFTER RETURN SECTION
+            ========================================================= */}
+            <section className="after-return-card after-return-equipment-card" aria-label="Returned equipment summary">
+              <div className="after-return-thumb">
+                {selectedHistoryRequest.equipmentImageUrl ? (
+                  <img
+                    src={selectedHistoryRequest.equipmentImageUrl}
+                    alt={selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Equipment'}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span>Image unavailable</span>
+                )}
+              </div>
+              <div className="after-return-equipment-info">
+                <h2>{selectedHistoryRequest.equipmentName || selectedHistoryRequest.title || 'Not provided'}</h2>
+                <p>
+                  Returned: {selectedHistoryRequest.returnCompletedAt
+                    ? formatHistoryDate(new Date(selectedHistoryRequest.returnCompletedAt).toISOString().slice(0, 10))
+                    : 'September 13, 2026'}
+                </p>
+                <div className="after-return-badge-row">
+                  <span>Admin confirmed</span>
+                </div>
+              </div>
+            </section>
+
+            <form className="after-return-form" onSubmit={submitBorrowingFeedback}>
+              <section className="after-return-card after-return-ratings-card">
+                <div className="after-return-rating-group">
+                  <label className="after-return-rating-label">Borrowing experience (optional)</label>
+                  {renderFeedbackStars(borrowingRating, setBorrowingRating, 'Borrowing experience rating')}
+                </div>
+                <div className="after-return-rating-group">
+                  <label className="after-return-rating-label">Equipment rating (optional)</label>
+                  {renderFeedbackStars(equipmentRating, setEquipmentRating, 'Equipment rating')}
+                </div>
+              </section>
+
+              <section className="after-return-comments-section">
+                <label htmlFor="after-return-comments" className="after-return-comments-label">
+                  Additional Comments (optional)
+                </label>
+                <textarea
+                  id="after-return-comments"
+                  className="after-return-comments-textarea"
+                  placeholder="Share your thoughts..."
+                  rows={3}
+                  value={feedbackComments}
+                  onChange={(event) => setFeedbackComments(event.target.value)}
+                />
+              </section>
+
+              <section className="after-return-actions">
+                <button type="submit" className="after-return-primary-button">
+                  Submit Feedback
+                </button>
+                <button
+                  type="button"
+                  className="after-return-cancel-button"
+                  onClick={() => setShowAfterReturn(false)}
+                >
+                  Cancel
+                </button>
+              </section>
+            </form>
+
+            <p className="after-return-helper">
+              Available only after the admin confirms the equipment return. Ratings and comments are optional.
+            </p>
+          </section>
+        ) : showEquipmentReturned && selectedHistoryRequest ? (
           <section className="equipment-returned-container" aria-label="Equipment returned">
             {/* =========================================================
                 EQUIPMENT RETURNED SECTION
@@ -738,7 +863,11 @@ export default function MyRequest({
               Completion shown assumes admin receipt, inspection and confirmation. It is not a live completed record.
             </p>
 
-            <button type="button" className="history-details-card history-details-feedback-card">
+            <button
+              type="button"
+              className="history-details-card history-details-feedback-card"
+              onClick={() => setShowAfterReturn(true)}
+            >
               <span className="history-details-feedback-star" aria-hidden="true">⭐</span>
               <span className="history-details-feedback-text">
                 <span className="history-details-feedback-title">Borrowing Feedback</span>
