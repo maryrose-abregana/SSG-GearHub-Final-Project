@@ -1491,6 +1491,17 @@ button {
     background: #a51f28;
 }
 
+.request-actions-panel .request-action-button.reject-button {
+    min-height: 36px;
+    font-size: 13px;
+}
+
+.request-action-card.reject > .request-action-button.reject-button {
+    grid-column: 2 / -1;
+    justify-self: end;
+    min-width: 112px;
+}
+
 .request-rejection-field {
     grid-column: 2 / -1;
     display: grid;
@@ -2321,15 +2332,73 @@ button {
 }
 
 .borrowing-table {
-    min-width: 1070px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
 }
 
 .borrowing-table th {
     font-size: 12px;
+    vertical-align: middle;
 }
 
 .borrowing-table td {
     font-size: 14px;
+    vertical-align: middle;
+}
+
+.borrowing-table th:nth-child(1),
+.borrowing-table td:nth-child(1) {
+    width: 14%;
+}
+
+.borrowing-table th:nth-child(2),
+.borrowing-table td:nth-child(2),
+.borrowing-table th:nth-child(3),
+.borrowing-table td:nth-child(3) {
+    width: 13%;
+}
+
+.borrowing-table th:nth-child(4),
+.borrowing-table td:nth-child(4) {
+    width: 6%;
+    text-align: center;
+}
+
+.borrowing-table th:nth-child(5),
+.borrowing-table td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+.borrowing-table th:nth-child(6),
+.borrowing-table td:nth-child(6),
+.borrowing-table th:nth-child(7),
+.borrowing-table td:nth-child(7) {
+    width: 8%;
+    text-align: center;
+}
+
+.borrowing-table th:nth-child(8),
+.borrowing-table td:nth-child(8) {
+    width: 13%;
+    text-align: center;
+}
+
+.borrowing-table th:nth-child(9),
+.borrowing-table td:nth-child(9) {
+    width: 15%;
+    text-align: center;
+}
+
+.borrowing-table td:nth-child(8) .admin-status {
+    justify-content: center;
+    text-align: center;
+}
+
+.borrowing-table td:nth-child(9) button {
+    max-width: 100%;
+    white-space: normal;
 }
 
 .borrowing-table tr.is-selected td {
@@ -2555,6 +2624,11 @@ button {
         gap: 10px;
     }
 
+    .borrowing-table {
+        min-width: 900px;
+        table-layout: auto;
+    }
+
     .borrowing-filters {
         flex-wrap: wrap;
     }
@@ -2772,17 +2846,51 @@ button {
 }
 
 .feedback-table {
+    width: 100%;
     min-width: 770px;
+    table-layout: fixed;
+}
+
+.feedback-table-wrap {
+    overflow-x: auto;
 }
 
 .feedback-table th {
     font-size: 11px;
+    text-align: left;
+    vertical-align: middle;
 }
 
 .feedback-table td {
     max-width: 190px;
     font-size: 12px;
     white-space: normal;
+    vertical-align: middle;
+}
+
+.feedback-table th:nth-child(1),
+.feedback-table td:nth-child(1) {
+    width: 9%;
+}
+
+.feedback-table th:nth-child(2),
+.feedback-table td:nth-child(2),
+.feedback-table th:nth-child(3),
+.feedback-table td:nth-child(3),
+.feedback-table th:nth-child(4),
+.feedback-table td:nth-child(4) {
+    width: 18%;
+}
+
+.feedback-table th:nth-child(5),
+.feedback-table td:nth-child(5) {
+    width: 16%;
+    text-align: center;
+}
+
+.feedback-table th:nth-child(6),
+.feedback-table td:nth-child(6) {
+    width: 21%;
 }
 
 .feedback-table td strong,
@@ -3197,17 +3305,68 @@ button {
 }
 
 .equipment-table {
-    min-width: 1180px;
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    table-layout: fixed;
 }
 
 .equipment-table th {
     padding: 10px 8px;
     font-size: 10px;
+    text-align: left;
+    vertical-align: middle;
 }
 
 .equipment-table td {
     padding: 10px 8px;
     font-size: 12px;
+    vertical-align: middle;
+}
+
+.equipment-table th:nth-child(1),
+.equipment-table td:nth-child(1) {
+    width: 9%;
+}
+
+.equipment-table th:nth-child(2),
+.equipment-table td:nth-child(2) {
+    width: 16%;
+}
+
+.equipment-table th:nth-child(3),
+.equipment-table td:nth-child(3) {
+    width: 12%;
+}
+
+.equipment-table th:nth-child(4),
+.equipment-table th:nth-child(5),
+.equipment-table th:nth-child(6),
+.equipment-table th:nth-child(7),
+.equipment-table th:nth-child(8),
+.equipment-table td:nth-child(4),
+.equipment-table td:nth-child(5),
+.equipment-table td:nth-child(6),
+.equipment-table td:nth-child(7),
+.equipment-table td:nth-child(8) {
+    text-align: center;
+}
+
+.equipment-table th:nth-child(9),
+.equipment-table td:nth-child(9),
+.equipment-table th:nth-child(10),
+.equipment-table td:nth-child(10) {
+    text-align: left;
+}
+
+.equipment-table th:nth-child(11),
+.equipment-table td:nth-child(11) {
+    width: 10%;
+    text-align: center;
+}
+
+.equipment-table .equipment-row-actions {
+    justify-content: center;
 }
 
 .equipment-table td strong {
@@ -6826,4 +6985,476 @@ button {
     .penalty-reason-card dd {
         text-align: left;
     }
+}
+
+@media (min-width: 761px) {
+    .admin-nav-label {
+        font-size: 12px;
+    }
+
+    .admin-nav-item {
+        min-height: 48px;
+        gap: 13px;
+        padding: 10px 12px;
+        font-size: 15px;
+        line-height: 1.25;
+    }
+
+    .admin-nav-item svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .admin-breadcrumb,
+    .admin-profile-copy strong,
+    .admin-profile-copy span,
+    .admin-date-note,
+    .admin-page-heading p,
+    .admin-data-banner,
+    .admin-panel-header span {
+        font-size: 14px;
+    }
+
+    .admin-page-heading h1 {
+        font-size: 34px;
+    }
+
+    .admin-panel-header h2 {
+        font-size: 18px;
+    }
+
+    .admin-metric-label,
+    .equipment-metric-card .admin-metric-label,
+    .penalty-metric-label,
+    .users-toolbar select,
+    .reports-date-filter,
+    .reports-category-filter,
+    .settings-panel {
+        font-size: 14px;
+    }
+
+    .admin-metric-value,
+    .equipment-metric-card .admin-metric-value,
+    .penalty-metric-value {
+        font-size: 27px;
+    }
+
+    .equipment-metric-card small,
+    .penalty-metric-card small,
+    .reports-mix h3,
+    .reports-availability h3 {
+        font-size: 12px;
+    }
+
+    .admin-table th,
+    .request-table th,
+    .equipment-table th,
+    .penalty-table th,
+    .users-table th,
+    .reports-table th {
+        font-size: 12px;
+    }
+
+    .admin-table td,
+    .request-table td,
+    .equipment-table td,
+    .penalty-table td,
+    .users-table td,
+    .reports-table td,
+    .reports-table td .admin-status,
+    .reports-table-panel .admin-panel-header .admin-status {
+        font-size: 13px;
+    }
+
+    .admin-status,
+    .equipment-condition,
+    .penalty-tabs button,
+    .user-account-status,
+    .user-view-button,
+    .user-deactivate-button,
+    .penalty-record-icon + div,
+    .request-view-button,
+    .request-action-button,
+    .request-mini-action,
+    .equipment-heading-actions button,
+    .equipment-row-actions button,
+    .admin-primary-button,
+    .admin-danger-button {
+        font-size: 13px;
+    }
+
+    .request-search input,
+    .equipment-filter-toolbar select,
+    .penalty-search input,
+    .users-search input,
+    .reports-toolbar input,
+    .reports-category-filter select,
+    .settings-panel input,
+    .settings-panel select,
+    .settings-panel textarea,
+    .admin-account-form input,
+    .admin-account-form label,
+    .admin-account-panel-heading p,
+    .admin-account-panel-heading h2 {
+        font-size: 14px;
+    }
+
+    .return-queue-heading h2,
+    .selected-return-heading h2,
+    .condition-heading h2 {
+        font-size: 18px;
+    }
+
+    .return-queue-heading p,
+    .selected-return-heading p,
+    .condition-heading p,
+    .return-request-card strong,
+    .return-request-card p,
+    .selected-return-table span,
+    .selected-return-table strong,
+    .condition-field-label,
+    .condition-readonly,
+    .condition-grid input,
+    .condition-grid textarea,
+    .condition-options button,
+    .evidence-checkbox,
+    .condition-submit-row p {
+        font-size: 14px;
+    }
+
+    .selected-return-table {
+        font-size: 14px;
+    }
+
+    .penalty-tabs button,
+    .penalty-table td > span,
+    .penalty-table td > strong,
+    .penalty-assessment-body,
+    .penalty-assessment-body p,
+    .penalty-assessment-body dt,
+    .penalty-assessment-body dd,
+    .penalty-assessment-actions button {
+        font-size: 13px;
+    }
+
+    .users-table td,
+    .users-table th,
+    .users-toolbar select,
+    .users-search input,
+    .user-record-title strong,
+    .user-record-title span,
+    .user-detail-grid dt,
+    .user-detail-grid dd {
+        font-size: 13px;
+    }
+
+    .reports-mix > div,
+    .reports-mix > div strong,
+    .reports-availability > div,
+    .reports-availability > div strong,
+    .reports-mix p,
+    .reports-summary-grid,
+    .reports-inventory-grid,
+    .reports-table-panel .admin-panel-header span {
+        font-size: 12px;
+    }
+
+    .health-status-card span,
+    .health-status-card small,
+    .health-status-card strong,
+    .health-panel-body,
+    .health-panel-body p,
+    .health-panel-body dt,
+    .health-panel-body dd,
+    .health-backup-status span,
+    .health-maintenance-toggle,
+    .health-panel-body button {
+        font-size: 14px;
+    }
+
+    .settings-section-heading h2,
+    .settings-section-heading p,
+    .settings-panel h3,
+    .settings-panel p,
+    .settings-panel label,
+    .settings-panel strong,
+    .settings-panel span,
+    .settings-panel button,
+    .admin-account-panel-heading h2,
+    .admin-account-panel-heading p,
+    .admin-account-form label,
+    .admin-account-form input,
+    .admin-account-form label small,
+    .admin-account-logout-card small,
+    .admin-account-logout-card strong,
+    .admin-account-logout-card span,
+    .admin-account-logout-footer strong,
+    .admin-account-logout-footer span,
+    .admin-account-logout-footer button,
+    .admin-account-logout-confirm h2,
+    .admin-account-logout-confirm p,
+    .admin-account-logout-confirm button {
+        font-size: 14px;
+    }
+}
+
+.penalty-page .penalty-metric-label,
+.penalty-page .penalty-tabs button,
+.penalty-page .penalty-assessment-heading > span,
+.penalty-page .penalty-assessment-fields label,
+.penalty-page .penalty-assessment-fields label > strong,
+.penalty-page .penalty-assessment-fields input,
+.penalty-page .penalty-assessment-fields textarea,
+.penalty-page .penalty-assessment-actions button {
+    font-size: 14px;
+}
+
+.penalty-page .penalty-metric-card small,
+.penalty-page .penalty-table th,
+.penalty-page .penalty-table td,
+.penalty-page .penalty-table td > span,
+.penalty-page .penalty-record-cell p,
+.penalty-page .penalty-assessment-list small {
+    font-size: 13px;
+}
+
+.penalty-page .penalty-queue-heading h2,
+.penalty-page .penalty-assessment-heading h2 {
+    font-size: 18px;
+}
+
+.penalty-page .penalty-record-cell strong,
+.penalty-page .penalty-assessment-list strong {
+    font-size: 14px;
+}
+
+.penalty-page .penalty-assessment-list > div {
+    min-height: 44px;
+    padding: 6px 0;
+}
+
+.penalty-page .penalty-assessment-fields label > strong {
+    line-height: 1.4;
+}
+
+.penalty-page .penalty-row-actions button {
+    min-height: 34px;
+}
+
+@media (max-width: 560px) {
+    .penalty-page .penalty-assessment-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .penalty-page .penalty-row-actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+}
+
+.reports-page .reports-date-filter,
+.reports-page .reports-date-filter input,
+.reports-page .reports-category-filter,
+.reports-page .reports-category-filter select,
+.reports-page .reports-export-button {
+    font-size: 14px;
+}
+
+.reports-page .reports-date-filter > span:not(.visually-hidden) {
+    font-size: 14px;
+}
+
+.reports-page .reports-metric-label,
+.reports-page .reports-mix > div,
+.reports-page .reports-availability > div,
+.reports-page .reports-mix p,
+.reports-page .reports-key-values span,
+.reports-page .reports-key-values strong,
+.reports-page .reports-availability span,
+.reports-page .reports-availability strong,
+.reports-page .reports-period-note {
+    font-size: 13px;
+}
+
+.reports-page .reports-metric-value {
+    font-size: 24px;
+}
+
+.reports-page .reports-metric-card small {
+    font-size: 12px;
+}
+
+.reports-page .reports-mix h3,
+.reports-page .reports-availability h3 {
+    font-size: 14px;
+}
+
+.reports-page .reports-summary-panel .admin-panel-header h2,
+.reports-page .reports-inventory-panel .admin-panel-header h2,
+.reports-page .reports-table-panel .admin-panel-header h2 {
+    font-size: 18px;
+}
+
+.reports-page .reports-summary-panel .admin-panel-header span,
+.reports-page .reports-inventory-panel .admin-panel-header span {
+    font-size: 12px;
+}
+
+.reports-page .reports-table th {
+    font-size: 12px;
+}
+
+.reports-page .reports-table td,
+.reports-page .reports-table td .admin-status,
+.reports-page .reports-table-panel .admin-panel-header .admin-status,
+.reports-page .reports-condition {
+    font-size: 13px;
+}
+
+.settings-page .settings-panel {
+    padding: 16px;
+}
+
+.settings-page .settings-panel-heading h2 {
+    font-size: 18px;
+}
+
+.settings-page .settings-panel-heading p,
+.settings-page .settings-panel-heading > span,
+.settings-page .settings-field,
+.settings-page .settings-field > span,
+.settings-page .settings-notification-state,
+.settings-page .settings-policy-readonly li > span {
+    font-size: 14px;
+}
+
+.settings-page .settings-field input,
+.settings-page .settings-field textarea,
+.settings-page .settings-policy-link {
+    min-height: 40px;
+    font-size: 14px;
+}
+
+.settings-page .settings-field small,
+.settings-page .settings-notification-row p,
+.settings-page .settings-policy-readonly li small,
+.settings-page .settings-success small,
+.settings-page .settings-error small {
+    font-size: 12px;
+}
+
+.settings-page .settings-notification-row {
+    gap: 10px;
+    padding: 10px;
+}
+
+.settings-page .settings-notification-row strong {
+    font-size: 14px;
+}
+
+.settings-page .settings-policy-readonly li strong,
+.settings-page .settings-success strong,
+.settings-page .settings-error strong {
+    font-size: 14px;
+}
+
+.settings-page .settings-action-buttons button {
+    min-height: 38px;
+    font-size: 14px;
+}
+
+.admin-account-page .admin-account-panel-heading h2,
+.admin-account-page .admin-account-logout-confirm h2 {
+    font-size: 18px;
+}
+
+.admin-account-page .admin-account-panel-heading p,
+.admin-account-page .admin-account-form label,
+.admin-account-page .admin-account-form label > span,
+.admin-account-page .admin-account-form input,
+.admin-account-page .admin-account-form-actions button,
+.admin-account-page .admin-account-logout-card strong,
+.admin-account-page .admin-account-logout-card .admin-account-form-actions button,
+.admin-account-page .admin-account-logout-footer strong,
+.admin-account-page .admin-account-logout-footer button,
+.admin-account-page .admin-account-logout-confirm button {
+    font-size: 14px;
+}
+
+.admin-account-page .admin-account-form input,
+.admin-account-page .admin-account-form-actions button,
+.admin-account-page .admin-account-logout-card .admin-account-form-actions button,
+.admin-account-page .admin-account-logout-footer button,
+.admin-account-page .admin-account-logout-confirm button {
+    min-height: 38px;
+}
+
+.admin-account-page .admin-account-form label small,
+.admin-account-page .admin-account-logout-card small {
+    font-size: 12px;
+}
+
+.admin-account-page .admin-account-status-card strong {
+    font-size: 14px;
+}
+
+.admin-account-page .admin-account-status-card span,
+.admin-account-page .admin-account-logout-card > div:first-child span,
+.admin-account-page .admin-account-logout-footer span,
+.admin-account-page .admin-account-logout-confirm p {
+    font-size: 13px;
+}
+
+.request-management-page .request-tab {
+    font-size: 14px;
+}
+
+.request-management-page .request-tab span,
+.request-management-page .request-date-filter,
+.request-management-page .request-date-filter input,
+.request-management-page .request-search input {
+    font-size: 13px;
+}
+
+.request-management-page .request-table th {
+    font-size: 12px;
+}
+
+.request-management-page .request-table td,
+.request-management-page .request-pagination,
+.request-management-page .request-pagination button,
+.request-management-page .request-clear-button,
+.request-management-page .request-specimen-title,
+.request-management-page .request-specimen-card p,
+.request-management-page .request-specimen-tag {
+    font-size: 13px;
+}
+
+.request-management-page .request-metric-card .admin-metric-value {
+    font-size: 24px;
+}
+
+.request-management-page .request-empty-row strong,
+.request-management-page .request-section-heading h2 {
+    font-size: 18px;
+}
+
+.request-management-page .request-empty-row span,
+.request-management-page .request-section-heading p {
+    font-size: 14px;
+}
+
+.request-management-page .request-view-button,
+.request-management-page .request-action-button,
+.request-management-page .request-mini-action,
+.request-management-page .request-cancel-button,
+.request-management-page .request-pagination button,
+.request-management-page .request-clear-button {
+    min-height: 34px;
+    font-size: 13px;
+}
+
+.request-management-page .request-pagination .request-page-number {
+    width: 34px;
+    height: 34px;
 }

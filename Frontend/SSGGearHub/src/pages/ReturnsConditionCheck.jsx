@@ -15,6 +15,9 @@ const ReturnsConditionCheck = ({ equipment, requests }) => {
     const [inspectionNotes, setInspectionNotes] = useState('');
     const [confirming, setConfirming] = useState(false);
     const [confirmed, setConfirmed] = useState(false);
+    const [inspectionSubmitted, setInspectionSubmitted] = useState(false);
+    const [evidenceConfirmed, setEvidenceConfirmed] = useState(false);
+    const [notice, setNotice] = useState('');
 
     const selected = returnRequests.find((request) => request.requestId === selectedId);
     const item = selected ? getRequestEquipment(selected, equipment) : null;
@@ -27,6 +30,9 @@ const ReturnsConditionCheck = ({ equipment, requests }) => {
         setInspectionNotes('');
         setConfirming(false);
         setConfirmed(false);
+        setInspectionSubmitted(false);
+        setEvidenceConfirmed(false);
+        setNotice('');
     };
 
     const canSubmit = Boolean(selected) && Number(receivedQuantity) > 0
@@ -35,6 +41,13 @@ const ReturnsConditionCheck = ({ equipment, requests }) => {
     const confirmReturn = () => {
         setConfirmed(true);
         setConfirming(false);
+        setNotice('Return confirmation recorded in preview mode.');
+    };
+
+    const submitInspection = () => {
+        if (!canSubmit) return;
+        setInspectionSubmitted(true);
+        setNotice('Return inspection submitted in preview mode.');
     };
 
     return (
@@ -168,18 +181,34 @@ const ReturnsConditionCheck = ({ equipment, requests }) => {
                         </div>
 
                         <label className="evidence-checkbox">
-                            <input type="checkbox" />
+                            <input
+                                checked={evidenceConfirmed}
+                                onChange={(event) => setEvidenceConfirmed(event.target.checked)}
+                                type="checkbox"
+                            />
                             <span>Admin confirms physical receipt before inspection submission</span>
-                            <button type="button">Add photo evidence</button>
+                            <button
+                                onClick={() => setNotice('Photo evidence added in preview mode.')}
+                                type="button"
+                            >
+                                Add photo evidence
+                            </button>
                         </label>
 
                         <div className="condition-submit-row">
                             <p>Submit: Return inspection first. Confirm Return only after receipt and inspection are complete.</p>
                             <div>
-                                <button className="request-cancel-button" type="button">Submit Return Inspection</button>
+                                <button
+                                    className="request-cancel-button"
+                                    disabled={!canSubmit || !evidenceConfirmed}
+                                    onClick={submitInspection}
+                                    type="button"
+                                >
+                                    Submit Return Inspection
+                                </button>
                                 <button
                                     className="request-action-button confirm-return-button"
-                                    disabled={!canSubmit}
+                                    disabled={!canSubmit || !inspectionSubmitted}
                                     onClick={() => setConfirming(true)}
                                     type="button"
                                 >
@@ -213,7 +242,12 @@ const ReturnsConditionCheck = ({ equipment, requests }) => {
 
                     {confirmed && (
                         <div className="request-inline-success" role="status">
-                            <Icon name="check" size={17} /> Return confirmation recorded in preview mode.
+                            <Icon name="check" size={17} /> {notice}
+                        </div>
+                    )}
+                    {!confirmed && notice && (
+                        <div className="request-inline-success" role="status">
+                            <Icon name="check" size={17} /> {notice}
                         </div>
                     )}
                 </>

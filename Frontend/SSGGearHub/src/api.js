@@ -1,5 +1,4 @@
-export const isPreviewMode = import.meta.env.DEV
-    && import.meta.env.VITE_DEMO_MODE !== 'false';
+export const isPreviewMode = import.meta.env.VITE_DEMO_MODE !== 'false';
 
 export async function apiRequest(path, { method = 'GET', token, body } = {}) {
     const headers = new Headers();
