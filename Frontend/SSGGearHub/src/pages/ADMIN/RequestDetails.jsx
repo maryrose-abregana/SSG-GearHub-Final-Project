@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import Icon from '../components/Icon';
-import projectorIllustration from '../assets/projector.svg';
-import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
+import Icon from '../../components/Icon';
+import projectorIllustration from '../../assets/projector.svg';
+import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
 import {
     formatRequestDate,
     formatRequestDateTime,
     getRequestStudentName,
     statusClassName,
-} from '../requestHelpers';
+} from '../../requestHelpers';
 
 const DetailValue = ({ label, value }) => (
     <div className="request-detail-value">

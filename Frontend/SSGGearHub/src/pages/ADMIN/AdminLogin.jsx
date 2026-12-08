@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import logo from '../assets/logo.png';
-import Icon from '../components/Icon';
-import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
+import logo from '../../assets/logo.png';
+import Icon from '../../components/Icon';
+import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
 
 const AdminLogin = ({ onLogin }) => {
     const [identifier, setIdentifier] = useState('');

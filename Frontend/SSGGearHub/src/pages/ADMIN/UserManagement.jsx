@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import Icon from '../components/Icon';
-import { isPreviewMode } from '../api';
-import { formatRequestDate, getRequestStudentName } from '../requestHelpers';
+import Icon from '../../components/Icon';
+import { isPreviewMode } from '../../api';
+import { formatRequestDate, getRequestStudentName } from '../../requestHelpers';
 
 const UserManagement = ({ equipment, onUserDeactivated, penalties, requests, users }) => {
     const [search, setSearch] = useState('');

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
-import Icon from '../components/Icon';
-import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
-import { statusClassName } from '../requestHelpers';
+import Icon from '../../components/Icon';
+import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
+import { statusClassName } from '../../requestHelpers';
 
 const nextEquipmentId = (equipment) => {
     const largestId = equipment.reduce((largest, item) => {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import Icon from '../components/Icon';
+import Icon from '../../components/Icon';
 
 const auditEntries = [
     { id: 'AUD-1048', timestamp: 'Dec 6, 2026 · 8:42 AM', actor: 'SSG Administrator', action: 'Approved borrowing request', target: 'REQ-2026-018', category: 'Requests', severity: 'Normal' },

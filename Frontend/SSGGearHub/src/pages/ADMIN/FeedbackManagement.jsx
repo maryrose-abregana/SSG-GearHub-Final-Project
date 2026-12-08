@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import Icon from '../components/Icon';
-import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
+import Icon from '../../components/Icon';
+import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
 import {
     formatRequestDate,
     formatRequestDateTime,
     getRequestStudentName,
     statusClassName,
-} from '../requestHelpers';
+} from '../../requestHelpers';
 
 const pageSize = 8;
 

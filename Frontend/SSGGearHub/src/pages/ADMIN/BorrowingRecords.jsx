@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import Icon from '../components/Icon';
-import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
+import Icon from '../../components/Icon';
+import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
 import {
     formatRequestDate,
     formatRequestDateTime,
     getRequestEquipment,
     getRequestStudentName,
     statusClassName,
-} from '../requestHelpers';
+} from '../../requestHelpers';
 
 const recordStatuses = ['Approved', 'Borrowed', 'Return Requested', 'Returned'];
 const tabs = [

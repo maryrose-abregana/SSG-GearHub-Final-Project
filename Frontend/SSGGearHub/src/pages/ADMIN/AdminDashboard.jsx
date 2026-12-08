@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import logo from '../assets/logo.png';
-import Icon from '../components/Icon';
-import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
-import { adminPreviewData } from '../adminPreviewData';
+import logo from '../../assets/logo.png';
+import Icon from '../../components/Icon';
+import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
+import { adminPreviewData } from '../../adminPreviewData';
 import RequestDetails from './RequestDetails';
 import RequestManagement from './RequestManagement';
 import BorrowingRecords from './BorrowingRecords';
@@ -20,22 +20,22 @@ import AdminAccount from './AdminAccount';
 import StaffManagement from './StaffManagement';
 import AuditLog from './AuditLog';
 import SystemHealth from './SystemHealth';
-import { getRequestStudentName, statusClassName } from '../requestHelpers';
+import { getRequestStudentName, statusClassName } from '../../requestHelpers';
 
 const navigationItems = [
     { label: 'Dashboard', icon: 'dashboard', page: 'dashboard' },
     { label: 'Request Management', icon: 'requests', page: 'requests' },
-    { label: 'Borrowing Records', icon: 'records', page: 'borrowing-records' },
+    { label: 'Borrowing Records / Equipment Release', icon: 'records', page: 'borrowing-records' },
     { label: 'Equipment Management', icon: 'equipment', page: 'equipment' },
     { label: 'Returns & Condition Check', icon: 'return', page: 'returns' },
     { label: 'Penalty Management', icon: 'penalty', page: 'penalties' },
-    { label: 'Feedback', icon: 'feedback', page: 'feedback' },
+    { label: 'Feedback Management', icon: 'feedback', page: 'feedback' },
     { label: 'User Management', icon: 'users', page: 'users' },
-    { label: 'Staff Accounts', icon: 'users', page: 'staff' },
     { label: 'Reports', icon: 'reports', page: 'reports' },
+    { label: 'Settings', icon: 'settings', page: 'settings' },
+    { label: 'Staff Accounts', icon: 'users', page: 'staff' },
     { label: 'Audit Log', icon: 'records', page: 'audit' },
     { label: 'System Health', icon: 'settings', page: 'health' },
-    { label: 'Settings', icon: 'settings', page: 'settings' },
 ];
 const emptyList = [];
 const defaultNotificationPreferences = {
@@ -286,7 +286,6 @@ const AdminDashboard = ({ session, onLogout }) => {
                     </div>
                 </div>
                 <nav className="admin-nav" aria-label="Admin navigation">
-                    <p className="admin-nav-label">Workspace</p>
                     {navigationItems.map((item) => {
                         const isActive = currentPage === item.page
                             || (item.page === 'requests' && currentPage === 'request-details')

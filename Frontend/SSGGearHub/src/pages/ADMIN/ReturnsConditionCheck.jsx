@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import Icon from '../components/Icon';
-import { getRequestEquipment, getRequestStudentName, formatRequestDate } from '../requestHelpers';
+import Icon from '../../components/Icon';
+import { getRequestEquipment, getRequestStudentName, formatRequestDate } from '../../requestHelpers';
 
 const ReturnsConditionCheck = ({ equipment, requests }) => {
     const returnRequests = useMemo(() => requests

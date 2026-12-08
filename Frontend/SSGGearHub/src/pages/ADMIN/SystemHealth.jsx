@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import Icon from '../components/Icon';
+import Icon from '../../components/Icon';
 
 const SystemHealth = () => {
     const [backupStatus, setBackupStatus] = useState('Last backup: Dec 6, 2026 · 6:00 AM');

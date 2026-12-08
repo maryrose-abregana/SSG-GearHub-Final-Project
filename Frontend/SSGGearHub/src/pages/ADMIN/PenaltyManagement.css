@@ -1,0 +1,296 @@
+.penalty-page {
+    display: grid;
+    gap: 16px;
+}
+
+.penalty-page .admin-page-heading {
+    margin-bottom: 0;
+}
+
+.penalty-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.penalty-metric-card {
+    min-height: 98px;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px;
+}
+
+.penalty-metric-card .admin-metric-icon {
+    width: 36px;
+    height: 36px;
+}
+
+.penalty-metric-card .admin-metric-icon.blue {
+    background: #e7efff;
+    color: #2857ad;
+}
+
+.penalty-metric-card .admin-metric-icon.teal {
+    background: #e5f3f1;
+    color: #08756f;
+}
+
+.penalty-metric-card .admin-metric-icon.gold {
+    background: #fff4dc;
+    color: #91660c;
+}
+
+.penalty-metric-label {
+    margin-bottom: 3px;
+    color: #505b68;
+    font-size: 12px;
+}
+
+.penalty-metric-value {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.penalty-metric-card small {
+    display: block;
+    margin-top: 3px;
+    color: #687381;
+    font-size: 10px;
+}
+
+.penalty-queue-panel,
+.penalty-assessment-panel {
+    overflow: hidden;
+}
+
+.penalty-queue-heading h2,
+.penalty-assessment-heading h2 {
+    font-size: 14px;
+}
+
+.penalty-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px 7px;
+}
+
+.penalty-tabs button {
+    min-height: 28px;
+    border: 0;
+    border-radius: 14px;
+    background: #f1f3f5;
+    padding: 5px 10px;
+    color: #687381;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.penalty-tabs button.is-active {
+    background: #fde2e2;
+    color: #8b2525;
+}
+
+.penalty-search {
+    width: calc(100% - 28px);
+    margin: 0 14px 10px;
+}
+
+.penalty-search input {
+    width: 100%;
+}
+
+.penalty-table-wrap {
+    overflow-x: auto;
+}
+
+.penalty-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.penalty-table th {
+    border-top: 1px solid #edf0f3;
+    padding: 9px 14px;
+    color: #687381;
+    font-size: 10px;
+    text-align: left;
+}
+
+.penalty-table td {
+    border-top: 1px solid #edf0f3;
+    padding: 10px 14px;
+    color: #303b48;
+    font-size: 11px;
+}
+
+.penalty-table tr.is-selected td {
+    background: #fffaf8;
+}
+
+.penalty-table td > span {
+    display: block;
+    color: #687381;
+    font-size: 9px;
+}
+
+.penalty-table td > strong {
+    display: block;
+    margin-top: 3px;
+}
+
+.penalty-record-cell {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+}
+
+.penalty-record-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 50%;
+    background: #fde2e2;
+    color: #8b2525;
+}
+
+.penalty-record-cell strong {
+    color: #303b48;
+    font-size: 11px;
+}
+
+.penalty-record-cell p {
+    margin: 3px 0 0;
+    color: #687381;
+    font-size: 10px;
+}
+
+.penalty-row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.penalty-row-actions button {
+    min-height: 29px;
+    padding: 6px 9px;
+    font-size: 10px;
+}
+
+.penalty-assessment-heading span {
+    border-radius: 14px;
+    background: #fde2e2;
+    padding: 4px 8px;
+    color: #8b2525;
+    font-size: 10px;
+}
+
+.penalty-assessment-list {
+    display: grid;
+    gap: 0;
+    border-bottom: 1px solid #edf0f3;
+    padding: 9px 14px 5px;
+}
+
+.penalty-assessment-list > div {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    min-height: 38px;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+.penalty-assessment-list > div:last-child {
+    border-bottom: 0;
+}
+
+.penalty-assessment-list svg {
+    color: #687381;
+}
+
+.penalty-assessment-list span,
+.penalty-assessment-list strong,
+.penalty-assessment-list small {
+    display: block;
+}
+
+.penalty-assessment-list strong {
+    color: #303b48;
+    font-size: 11px;
+}
+
+.penalty-assessment-list small {
+    margin-top: 2px;
+    color: #687381;
+    font-size: 9px;
+}
+
+.penalty-assessment-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 12px;
+    padding: 12px 14px;
+}
+
+.penalty-assessment-fields label {
+    display: grid;
+    gap: 4px;
+    color: #303b48;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.penalty-assessment-fields label > strong {
+    border-radius: 5px;
+    background: #fee0e0;
+    padding: 7px 9px;
+    color: #9a4545;
+    font-size: 10px;
+}
+
+.penalty-assessment-fields input,
+.penalty-assessment-fields textarea {
+    width: 100%;
+    min-height: 34px;
+    border: 1px solid #dfe4ea;
+    border-radius: 5px;
+    background: #fff;
+    padding: 7px 9px;
+    color: #303b48;
+    font: inherit;
+    font-size: 11px;
+}
+
+.penalty-assessment-fields input[readonly] {
+    background: #f6f7f9;
+    color: #687381;
+}
+
+.penalty-assessment-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    border-top: 1px solid #edf0f3;
+    padding: 10px 14px;
+}
+
+.penalty-assessment-actions button {
+    min-height: 34px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.penalty-validation-button {
+    border: 0;
+    background: #f5aaaa;
+    color: #fff;
+}
+
+.penalty-confirm-button {
+    border: 0;
+    background: #d5ebdb;
+    color: #17613c;
+}
+

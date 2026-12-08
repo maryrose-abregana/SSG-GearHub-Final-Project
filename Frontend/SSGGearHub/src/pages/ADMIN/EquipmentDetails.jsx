@@ -1,5 +1,5 @@
-import Icon from '../components/Icon';
-import projectorIllustration from '../assets/projector.svg';
+import Icon from '../../components/Icon';
+import projectorIllustration from '../../assets/projector.svg';
 
 const formatSnapshotDate = (value) => {
     if (!value) return 'Not provided';

@@ -1,0 +1,475 @@
+.borrowing-records-page {
+    display: grid;
+    gap: 16px;
+}
+
+.borrowing-records-page .admin-page-heading {
+    margin-bottom: 0;
+}
+
+.borrowing-records-page .admin-page-heading p {
+    color: #4f5b69;
+}
+
+.borrowing-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.borrowing-metric-grid .admin-metric-card {
+    min-height: 82px;
+    gap: 11px;
+    padding: 13px;
+}
+
+.borrowing-metric-grid .admin-metric-icon {
+    width: 38px;
+    height: 38px;
+}
+
+.borrowing-metric-grid .admin-metric-icon.blue {
+    background: #e7efff;
+    color: #2857ad;
+}
+
+.borrowing-metric-grid .admin-metric-icon.red {
+    background: #fde9e8;
+    color: #a12229;
+}
+
+.borrowing-metric-grid .admin-metric-label {
+    margin: 0 0 3px;
+    color: #505b68;
+    font-size: 13px;
+}
+
+.borrowing-metric-grid .admin-metric-value {
+    font-size: 22px;
+}
+
+.borrowing-list-panel {
+    overflow: hidden;
+}
+
+.borrowing-toolbar {
+    display: grid;
+    gap: 12px;
+    border-bottom: 1px solid #edf0f3;
+    padding: 11px 15px;
+}
+
+.borrowing-tabs {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 18px;
+    overflow-x: auto;
+}
+
+.borrowing-tabs .request-tab {
+    min-height: 34px;
+}
+
+.borrowing-tabs .request-tab.is-active::after {
+    bottom: -1px;
+}
+
+.borrowing-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.borrowing-filters .request-search {
+    width: min(100%, 430px);
+    min-height: 38px;
+}
+
+.borrowing-filters .request-search input,
+.borrowing-date-filter,
+.borrowing-date-filter input {
+    font-size: 14px;
+}
+
+.borrowing-date-filter {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #dfe4ea;
+    border-radius: 5px;
+    background: #fff;
+    padding: 0 10px;
+    color: #4f5b69;
+    white-space: nowrap;
+}
+
+.borrowing-date-filter input {
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #303b48;
+}
+
+.borrowing-table-wrap {
+    overflow-x: auto;
+}
+
+.borrowing-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+.borrowing-table th {
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.borrowing-table td {
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.borrowing-table th:nth-child(1),
+.borrowing-table td:nth-child(1) {
+    width: 14%;
+}
+
+.borrowing-table th:nth-child(2),
+.borrowing-table td:nth-child(2),
+.borrowing-table th:nth-child(3),
+.borrowing-table td:nth-child(3) {
+    width: 13%;
+}
+
+.borrowing-table th:nth-child(4),
+.borrowing-table td:nth-child(4) {
+    width: 6%;
+    text-align: center;
+}
+
+.borrowing-table th:nth-child(5),
+.borrowing-table td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+.borrowing-table th:nth-child(6),
+.borrowing-table td:nth-child(6),
+.borrowing-table th:nth-child(7),
+.borrowing-table td:nth-child(7) {
+    width: 8%;
+    text-align: center;
+}
+
+.borrowing-table th:nth-child(8),
+.borrowing-table td:nth-child(8) {
+    width: 13%;
+    text-align: center;
+}
+
+.borrowing-table th:nth-child(9),
+.borrowing-table td:nth-child(9) {
+    width: 15%;
+    text-align: center;
+}
+
+.borrowing-table td:nth-child(8) .admin-status {
+    justify-content: center;
+    text-align: center;
+}
+
+.borrowing-table td:nth-child(9) button {
+    max-width: 100%;
+    white-space: normal;
+}
+
+.borrowing-table tr.is-selected td {
+    background: #fff9f9;
+}
+
+.admin-status.awaiting-release,
+.admin-status.return-pending {
+    background: #fff2d6;
+    color: #77530b;
+}
+
+.admin-status.active-borrowing {
+    background: #e6f1fc;
+    color: #24577f;
+}
+
+.admin-status.completed {
+    background: #e4f4e9;
+    color: #22653a;
+}
+
+.borrowing-overdue-tag {
+    margin: 4px 0 0;
+}
+
+.borrowing-release-button {
+    padding: 8px 11px;
+}
+
+.borrowing-release-panel {
+    overflow: hidden;
+}
+
+.borrowing-release-panel > .admin-panel-header {
+    min-height: 62px;
+}
+
+.borrowing-release-panel > .admin-panel-header > div {
+    min-width: 0;
+}
+
+.borrowing-release-panel > .admin-panel-header h2 {
+    margin-bottom: 3px;
+}
+
+.borrowing-release-panel > .admin-panel-header span {
+    display: block;
+    color: #4f5b69;
+    font-size: 13px;
+}
+
+.borrowing-release-panel > .admin-panel-header .borrowing-record-badge {
+    flex: 0 0 auto;
+    border-radius: 16px;
+    background: #fde9e8;
+    padding: 5px 9px;
+    color: #8b2525;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.borrowing-release-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px 0;
+}
+
+.borrowing-summary-card {
+    display: flex;
+    min-width: 0;
+    min-height: 72px;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 6px;
+    background: #f6f7f9;
+    padding: 11px 12px;
+}
+
+.borrowing-summary-card > span {
+    color: #4f5b69;
+    font-size: 12px;
+}
+
+.borrowing-summary-card strong {
+    overflow-wrap: anywhere;
+    color: #26303d;
+    font-size: 14px;
+}
+
+.borrowing-summary-card small {
+    color: #5e6876;
+    font-size: 12px;
+}
+
+.borrowing-form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 14px 16px;
+}
+
+.borrowing-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+    color: #4f5b69;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.borrowing-field input,
+.borrowing-field select,
+.borrowing-field textarea {
+    width: 100%;
+    min-height: 38px;
+    border: 1px solid #dfe4ea;
+    border-radius: 5px;
+    background: #fff;
+    padding: 8px 10px;
+    color: #26303d;
+    font: inherit;
+    font-weight: 400;
+}
+
+.borrowing-field textarea {
+    min-height: 74px;
+    resize: vertical;
+}
+
+.borrowing-field input:focus,
+.borrowing-field select:focus,
+.borrowing-field textarea:focus,
+.borrowing-date-filter:focus-within {
+    border-color: #087c78;
+    outline: 2px solid rgb(8 124 120 / 15%);
+}
+
+.borrowing-field input[readonly],
+.borrowing-field textarea[readonly],
+.borrowing-field select:disabled {
+    background: #f8f9fa;
+    color: #4f5b69;
+}
+
+.borrowing-notes-field {
+    grid-column: 1 / -1;
+}
+
+.borrowing-release-footnote {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 0 16px;
+    color: #8b2525;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.borrowing-release-footnote svg {
+    flex: 0 0 auto;
+    margin-top: 1px;
+}
+
+.borrowing-release-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 14px 16px 16px;
+}
+
+.borrowing-confirm-button {
+    min-height: 38px;
+    padding: 8px 15px;
+}
+
+.borrowing-confirm-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.borrowing-empty-release {
+    padding: 24px 16px;
+    color: #4f5b69;
+    font-size: 14px;
+}
+
+.borrowing-confirmation-panel .admin-panel-header .admin-status {
+    display: inline-flex;
+    gap: 5px;
+}
+
+.borrowing-confirmation-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px 16px;
+}
+
+.borrowing-confirmation-panel .borrowing-release-footnote {
+    margin-bottom: 15px;
+    color: #4f5b69;
+}
+
+@media (max-width: 1100px) {
+    .borrowing-metric-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .borrowing-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .borrowing-confirmation-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .borrowing-toolbar {
+        gap: 10px;
+    }
+
+    .borrowing-table {
+        min-width: 900px;
+        table-layout: auto;
+    }
+
+    .borrowing-filters {
+        flex-wrap: wrap;
+    }
+
+    .borrowing-filters .request-search {
+        flex: 1 1 240px;
+    }
+
+    .borrowing-release-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .borrowing-metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .borrowing-metric-grid .admin-metric-card {
+        min-height: 74px;
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .borrowing-metric-grid .admin-metric-icon {
+        width: 33px;
+        height: 33px;
+    }
+
+    .borrowing-metric-grid .admin-metric-label {
+        font-size: 12px;
+    }
+
+    .borrowing-tabs {
+        gap: 14px;
+    }
+
+    .borrowing-filters .request-search {
+        flex-basis: 100%;
+    }
+
+    .borrowing-release-summary,
+    .borrowing-form-grid,
+    .borrowing-confirmation-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .borrowing-notes-field {
+        grid-column: auto;
+    }
+
+    .borrowing-release-actions {
+        flex-wrap: wrap;
+    }
+}
+
+.feedback-page,

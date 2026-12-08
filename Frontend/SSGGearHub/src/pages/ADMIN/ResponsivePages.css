@@ -1,0 +1,292 @@
+@media (max-width: 1100px) {
+    .staff-management-grid {
+        grid-template-columns: minmax(0, 1fr) 250px;
+    }
+
+    .health-status-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .staff-management-grid,
+    .health-management-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-control-toolbar,
+    .audit-summary-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-control-page .admin-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-control-page .admin-page-heading button {
+        width: 100%;
+    }
+
+    .admin-account-columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-account-logout-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-account-logout-footer > div:last-child {
+        width: 100%;
+    }
+
+    .penalty-rules-heading {
+        flex-direction: column;
+    }
+
+    .penalty-rules-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .penalty-rules-header-actions button {
+        flex: 1;
+    }
+
+    .penalty-rule-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .penalty-rule-field.full {
+        grid-column: auto;
+    }
+
+    .penalty-reason-card dl div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+
+    .penalty-reason-card dd {
+        text-align: left;
+    }
+}
+
+@media (min-width: 761px) {
+    .admin-nav-label {
+        font-size: 12px;
+    }
+
+    .admin-nav-item {
+        min-height: 48px;
+        gap: 13px;
+        padding: 10px 12px;
+        font-size: 15px;
+        line-height: 1.25;
+    }
+
+    .admin-nav-item svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .admin-breadcrumb,
+    .admin-profile-copy strong,
+    .admin-profile-copy span,
+    .admin-date-note,
+    .admin-page-heading p,
+    .admin-data-banner,
+    .admin-panel-header span {
+        font-size: 14px;
+    }
+
+    .admin-page-heading h1 {
+        font-size: 34px;
+    }
+
+    .admin-panel-header h2 {
+        font-size: 18px;
+    }
+
+    .admin-metric-label,
+    .equipment-metric-card .admin-metric-label,
+    .penalty-metric-label,
+    .users-toolbar select,
+    .reports-date-filter,
+    .reports-category-filter,
+    .settings-panel {
+        font-size: 14px;
+    }
+
+    .admin-metric-value,
+    .equipment-metric-card .admin-metric-value,
+    .penalty-metric-value {
+        font-size: 27px;
+    }
+
+    .equipment-metric-card small,
+    .penalty-metric-card small,
+    .reports-mix h3,
+    .reports-availability h3 {
+        font-size: 12px;
+    }
+
+    .admin-table th,
+    .request-table th,
+    .equipment-table th,
+    .penalty-table th,
+    .users-table th,
+    .reports-table th {
+        font-size: 12px;
+    }
+
+    .admin-table td,
+    .request-table td,
+    .equipment-table td,
+    .penalty-table td,
+    .users-table td,
+    .reports-table td,
+    .reports-table td .admin-status,
+    .reports-table-panel .admin-panel-header .admin-status {
+        font-size: 13px;
+    }
+
+    .admin-status,
+    .equipment-condition,
+    .penalty-tabs button,
+    .user-account-status,
+    .user-view-button,
+    .user-deactivate-button,
+    .penalty-record-icon + div,
+    .request-view-button,
+    .request-action-button,
+    .request-mini-action,
+    .equipment-heading-actions button,
+    .equipment-row-actions button,
+    .admin-primary-button,
+    .admin-danger-button {
+        font-size: 13px;
+    }
+
+    .request-search input,
+    .equipment-filter-toolbar select,
+    .penalty-search input,
+    .users-search input,
+    .reports-toolbar input,
+    .reports-category-filter select,
+    .settings-panel input,
+    .settings-panel select,
+    .settings-panel textarea,
+    .admin-account-form input,
+    .admin-account-form label,
+    .admin-account-panel-heading p,
+    .admin-account-panel-heading h2 {
+        font-size: 14px;
+    }
+
+    .return-queue-heading h2,
+    .selected-return-heading h2,
+    .condition-heading h2 {
+        font-size: 18px;
+    }
+
+    .return-queue-heading p,
+    .selected-return-heading p,
+    .condition-heading p,
+    .return-request-card strong,
+    .return-request-card p,
+    .selected-return-table span,
+    .selected-return-table strong,
+    .condition-field-label,
+    .condition-readonly,
+    .condition-grid input,
+    .condition-grid textarea,
+    .condition-options button,
+    .evidence-checkbox,
+    .condition-submit-row p {
+        font-size: 14px;
+    }
+
+    .selected-return-table {
+        font-size: 14px;
+    }
+
+    .penalty-tabs button,
+    .penalty-table td > span,
+    .penalty-table td > strong,
+    .penalty-assessment-body,
+    .penalty-assessment-body p,
+    .penalty-assessment-body dt,
+    .penalty-assessment-body dd,
+    .penalty-assessment-actions button {
+        font-size: 13px;
+    }
+
+    .users-table td,
+    .users-table th,
+    .users-toolbar select,
+    .users-search input,
+    .user-record-title strong,
+    .user-record-title span,
+    .user-detail-grid dt,
+    .user-detail-grid dd {
+        font-size: 13px;
+    }
+
+    .reports-mix > div,
+    .reports-mix > div strong,
+    .reports-availability > div,
+    .reports-availability > div strong,
+    .reports-mix p,
+    .reports-summary-grid,
+    .reports-inventory-grid,
+    .reports-table-panel .admin-panel-header span {
+        font-size: 12px;
+    }
+
+    .health-status-card span,
+    .health-status-card small,
+    .health-status-card strong,
+    .health-panel-body,
+    .health-panel-body p,
+    .health-panel-body dt,
+    .health-panel-body dd,
+    .health-backup-status span,
+    .health-maintenance-toggle,
+    .health-panel-body button {
+        font-size: 14px;
+    }
+
+    .settings-section-heading h2,
+    .settings-section-heading p,
+    .settings-panel h3,
+    .settings-panel p,
+    .settings-panel label,
+    .settings-panel strong,
+    .settings-panel span,
+    .settings-panel button,
+    .admin-account-panel-heading h2,
+    .admin-account-panel-heading p,
+    .admin-account-form label,
+    .admin-account-form input,
+    .admin-account-form label small,
+    .admin-account-logout-card small,
+    .admin-account-logout-card strong,
+    .admin-account-logout-card span,
+    .admin-account-logout-footer strong,
+    .admin-account-logout-footer span,
+    .admin-account-logout-footer button,
+    .admin-account-logout-confirm h2,
+    .admin-account-logout-confirm p,
+    .admin-account-logout-confirm button {
+        font-size: 14px;
+    }
+}
+
+.penalty-page .penalty-metric-label,
+.penalty-page .penalty-tabs button,
+.penalty-page .penalty-assessment-heading > span,
+.penalty-page .penalty-assessment-fields label,
+.penalty-page .penalty-assessment-fields label > strong,
+.penalty-page .penalty-assessment-fields input,
+.penalty-page .penalty-assessment-fields textarea,

@@ -1,4 +1,4 @@
-import Icon from '../components/Icon';
+import Icon from '../../components/Icon';
 
 const formatCurrency = (amount) => Number(amount || 0).toLocaleString('en-PH', {
     style: 'currency',

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import Icon from '../components/Icon';
-import { isPreviewMode } from '../api';
+import Icon from '../../components/Icon';
+import { isPreviewMode } from '../../api';
 
 const initialStaff = [
     { id: 'ADM-001', name: 'SSG Administrator', email: 'admin@gearhub.local', role: 'Super Administrator', status: 'Active', lastLogin: 'Today, 8:30 AM', permissions: ['All permissions'] },

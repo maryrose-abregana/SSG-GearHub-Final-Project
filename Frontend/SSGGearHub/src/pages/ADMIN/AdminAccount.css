@@ -1,0 +1,266 @@
+.admin-profile-button {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-profile-button:focus-visible {
+    border-radius: 6px;
+    outline: 2px solid #087c78;
+    outline-offset: 4px;
+}
+
+.admin-account-page {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-account-page .admin-page-heading {
+    margin-bottom: 0;
+}
+
+.admin-account-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+
+.admin-account-side-column {
+    display: grid;
+}
+
+.admin-account-panel {
+    min-width: 0;
+    padding: 12px;
+}
+
+.admin-account-panel-heading {
+    margin-bottom: 10px;
+}
+
+.admin-account-panel-heading h2 {
+    margin: 0;
+    color: #26303d;
+    font-size: 13px;
+}
+
+.admin-account-panel-heading p {
+    margin: 3px 0 0;
+    color: #687381;
+    font-size: 9px;
+}
+
+.admin-account-form {
+    display: grid;
+    gap: 8px;
+}
+
+.admin-account-form label {
+    display: grid;
+    gap: 4px;
+    color: #303b48;
+    font-size: 9px;
+}
+
+.admin-account-form label > span {
+    font-weight: 600;
+}
+
+.admin-account-form input {
+    width: 100%;
+    min-height: 31px;
+    border: 1px solid #dfe4ea;
+    border-radius: 5px;
+    background: #fff;
+    padding: 6px 8px;
+    color: #303b48;
+    font: inherit;
+    font-size: 9px;
+}
+
+.admin-account-form input:focus {
+    border-color: #087c78;
+    outline: 2px solid rgb(8 124 120 / 15%);
+}
+
+.admin-account-form input[readonly] {
+    background: #f7f8fa;
+}
+
+.admin-account-form label small,
+.admin-account-logout-card small {
+    color: #7a8490;
+    font-size: 8px;
+}
+
+.admin-account-form-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.admin-account-form-actions button {
+    min-height: 30px;
+    padding: 6px 9px;
+    font-size: 9px;
+}
+
+.admin-account-form-actions .request-action-button {
+    flex: 1;
+}
+
+.admin-account-status-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-top: 9px;
+    border: 1px solid #bfe9d2;
+    border-radius: 6px;
+    background: #effbf4;
+    padding: 8px;
+    color: #17613c;
+}
+
+.admin-account-status-card.has-error {
+    border-color: #f1c6c6;
+    background: #fff2f2;
+    color: #a51f28;
+}
+
+.admin-account-status-card > div {
+    display: grid;
+    gap: 2px;
+}
+
+.admin-account-status-card strong {
+    font-size: 9px;
+}
+
+.admin-account-status-card span {
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.admin-account-logout-card {
+    display: grid;
+    gap: 7px;
+    margin-top: 12px;
+    border: 1px solid #e4e8ed;
+    border-radius: 6px;
+    padding: 9px;
+}
+
+.admin-account-logout-card > div:first-child {
+    display: grid;
+    gap: 3px;
+}
+
+.admin-account-logout-card strong,
+.admin-account-logout-footer strong {
+    color: #303b48;
+    font-size: 10px;
+}
+
+.admin-account-logout-card > div:first-child span,
+.admin-account-logout-footer span {
+    color: #687381;
+    font-size: 8px;
+}
+
+.admin-account-logout-button {
+    flex: 1;
+    min-height: 30px;
+    border: 1px solid #c23a3a;
+    border-radius: 5px;
+    background: #fff;
+    padding: 6px 9px;
+    color: #b51f28;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.admin-account-logout-button:hover,
+.admin-account-logout-button:focus-visible {
+    background: #fff2f2;
+}
+
+.admin-account-logout-scrim {
+    position: fixed;
+    z-index: 19;
+    inset: 0;
+    border: 0;
+    background: rgb(25 31 39 / 38%);
+}
+
+.admin-account-logout-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 12px;
+}
+
+.admin-account-logout-footer > div:first-child {
+    display: grid;
+    gap: 3px;
+}
+
+.admin-account-logout-footer > div:last-child {
+    display: flex;
+    min-width: 50%;
+    gap: 7px;
+}
+
+.admin-account-logout-footer button {
+    min-height: 29px;
+    padding: 5px 9px;
+    font-size: 9px;
+}
+
+.admin-account-logout-footer .request-cancel-button {
+    flex: 0 0 auto;
+}
+
+.admin-account-logout-confirm {
+    position: fixed;
+    z-index: 20;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    width: min(440px, calc(100vw - 32px));
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px;
+    box-shadow: 0 12px 35px rgb(20 30 45 / 22%);
+    transform: translate(-50%, -50%);
+}
+
+.admin-account-logout-confirm h2 {
+    margin: 0;
+    color: #26303d;
+    font-size: 13px;
+}
+
+.admin-account-logout-confirm p {
+    margin: 4px 0 0;
+    color: #687381;
+    font-size: 9px;
+}
+
+.admin-account-logout-confirm > div:last-child {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.admin-account-logout-confirm button {
+    min-height: 30px;
+    padding: 6px 9px;
+    font-size: 9px;
+}
+

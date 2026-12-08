@@ -1,0 +1,352 @@
+.request-metric-grid {
+    margin-bottom: 16px;
+}
+
+.request-metric-card {
+    min-height: 88px;
+    padding: 13px;
+}
+
+.request-metric-card .admin-metric-icon.blue {
+    background: #e7efff;
+    color: #2857ad;
+}
+
+.request-metric-card .admin-metric-icon.red {
+    background: #fde9e8;
+    color: #a12229;
+}
+
+.request-metric-card .admin-metric-label {
+    margin: 0 0 4px;
+}
+
+.request-metric-card .admin-metric-value {
+    font-size: 22px;
+}
+
+.request-list-panel {
+    overflow: hidden;
+}
+
+.request-toolbar {
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border-bottom: 1px solid #edf0f3;
+    padding: 10px 15px;
+}
+
+.request-tabs {
+    display: flex;
+    min-width: 0;
+    align-items: stretch;
+    gap: 17px;
+    align-self: stretch;
+}
+
+.request-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    color: #606b78;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.request-tab span {
+    color: #77818d;
+    font-size: 11px;
+}
+
+.request-tab.is-active {
+    color: #a51f28;
+}
+
+.request-tab.is-active::after {
+    position: absolute;
+    right: 0;
+    bottom: -10px;
+    left: 0;
+    height: 2px;
+    background: #a51f28;
+    content: "";
+}
+
+.request-filters {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.request-search,
+.request-date-filter {
+    display: flex;
+    min-height: 37px;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #dfe4ea;
+    border-radius: 5px;
+    background: #fff;
+    padding: 0 10px;
+    color: #697481;
+}
+
+.request-search {
+    width: clamp(180px, 23vw, 275px);
+}
+
+.request-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #26303d;
+    font-size: 12px;
+}
+
+.request-search input::placeholder {
+    color: #697481;
+    opacity: 1;
+}
+
+.request-date-filter {
+    gap: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.request-date-filter input {
+    width: 112px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #3d4754;
+    font-size: 12px;
+}
+
+.request-table-wrap {
+    width: 100%;
+}
+
+.request-table {
+    min-width: 930px;
+}
+
+.request-table th {
+    padding-top: 11px;
+    padding-bottom: 11px;
+    font-size: 11px;
+}
+
+.request-table td {
+    padding-top: 11px;
+    padding-bottom: 11px;
+    font-size: 13px;
+}
+
+.request-view-button,
+.request-action-button,
+.request-mini-action {
+    border: 0;
+    border-radius: 5px;
+    background: #a51f28;
+    padding: 8px 13px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.request-view-button:hover,
+.request-action-button:hover:not(:disabled),
+.request-mini-action:hover:not(:disabled) {
+    background: #861820;
+}
+
+.request-empty-row {
+    display: flex;
+    min-height: 160px;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    gap: 7px;
+    color: #6d7783;
+    text-align: center;
+}
+
+.request-empty-row strong {
+    color: #333d49;
+    font-size: 14px;
+}
+
+.request-empty-row span {
+    font-size: 13px;
+}
+
+.request-clear-button {
+    border: 0;
+    background: transparent;
+    padding: 3px;
+    color: #8b2028;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.request-pagination {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid #edf0f3;
+    padding: 8px 15px;
+    color: #697481;
+    font-size: 12px;
+}
+
+.request-pagination > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.request-pagination button {
+    min-height: 29px;
+    border: 1px solid #dfe4ea;
+    border-radius: 4px;
+    background: #fff;
+    padding: 4px 9px;
+    color: #374251;
+    font-size: 12px;
+}
+
+.request-pagination button:disabled {
+    cursor: not-allowed;
+    color: #9aa2ac;
+    opacity: 0.75;
+}
+
+.request-page-number {
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border: 1px solid #dfe4ea;
+    border-radius: 4px;
+    background: #f7f8fa;
+    color: #333d49;
+}
+
+.request-specimen-section {
+    margin-top: 21px;
+}
+
+.request-section-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.request-section-heading h2 {
+    margin: 0;
+    color: #26303d;
+    font-size: 16px;
+}
+
+.request-section-heading p {
+    margin: 0;
+    color: #6c7784;
+    font-size: 12px;
+}
+
+.request-specimen-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.request-specimen-card {
+    min-width: 0;
+    min-height: 108px;
+    border: 1px solid #e4e8ed;
+    border-radius: 7px;
+    background: #fff;
+    padding: 12px;
+    box-shadow: 0 2px 6px rgb(20 30 45 / 3%);
+}
+
+.request-specimen-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #303a47;
+    font-size: 13px;
+}
+
+.request-specimen-card p {
+    margin: 8px 0;
+    color: #687381;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.specimen-icon {
+    display: inline-grid;
+    width: 25px;
+    height: 25px;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.specimen-icon.success {
+    background: #d9f5e8;
+    color: #16834f;
+}
+
+.specimen-icon.error {
+    background: #fde3e3;
+    color: #b3262e;
+}
+
+.specimen-icon.neutral {
+    background: #edf0f3;
+    color: #586574;
+}
+
+.request-specimen-tag {
+    display: inline-block;
+    border-radius: 15px;
+    background: #f0f2f4;
+    padding: 3px 8px;
+    color: #596574;
+    font-size: 11px;
+}
+
+.request-specimen-tag.error-tag {
+    background: #fde8e8;
+    color: #9a262b;
+}
+
+.request-mini-action {
+    padding: 6px 9px;
+    font-size: 11px;
+}
+
+.request-mini-action:disabled {
+    cursor: default;
+    opacity: 0.78;
+}
+

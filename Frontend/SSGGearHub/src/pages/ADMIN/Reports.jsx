@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import Icon from '../components/Icon';
-import { formatRequestDate, getRequestStudentName } from '../requestHelpers';
+import Icon from '../../components/Icon';
+import { formatRequestDate, getRequestStudentName } from '../../requestHelpers';
 
 const today = new Date();
 const toDateInput = (date) => {

@@ -1,0 +1,14 @@
+.audit-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.audit-table-panel {
+    min-width: 0;
+}
+
+.audit-category {
+    display: inline-flex;
+    border-radius: 12px;
+    background: #edf2f7;

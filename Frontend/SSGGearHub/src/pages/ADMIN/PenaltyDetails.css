@@ -1,0 +1,310 @@
+.penalty-details-page {
+    display: grid;
+    gap: 16px;
+}
+
+.penalty-details-heading {
+    margin-bottom: 0;
+}
+
+.penalty-details-heading .request-back-button {
+    margin-bottom: 10px;
+}
+
+.penalty-details-record {
+    overflow: hidden;
+}
+
+.penalty-details-facts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.75fr);
+    gap: 18px;
+    padding: 16px;
+}
+
+.penalty-details-summary,
+.penalty-details-status {
+    min-width: 0;
+}
+
+.penalty-details-title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.penalty-details-title span {
+    color: #687381;
+    font-size: 10px;
+}
+
+.penalty-details-title h2 {
+    margin: 3px 0 0;
+    color: #26303d;
+    font-size: 22px;
+}
+
+.penalty-details-badges {
+    display: flex;
+    gap: 6px;
+}
+
+.penalty-badge {
+    border-radius: 14px;
+    padding: 5px 8px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.penalty-badge.neutral {
+    background: #edf0f3;
+    color: #687381;
+}
+
+.penalty-badge.pending {
+    background: #fff1c7;
+    color: #79550b;
+}
+
+.penalty-details-facts,
+.penalty-details-status dl,
+.penalty-policy-section dl,
+.penalty-resolution-section dl,
+.penalty-specimen-section dl {
+    display: grid;
+    margin: 0;
+}
+
+.penalty-details-facts {
+    gap: 0;
+}
+
+.penalty-details-facts div,
+.penalty-details-status dl div,
+.penalty-policy-section dl div,
+.penalty-resolution-section dl div,
+.penalty-specimen-section dl div {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #edf0f3;
+    padding: 6px 3px;
+}
+
+.penalty-details-facts dt,
+.penalty-details-status dt,
+.penalty-policy-section dt,
+.penalty-resolution-section dt,
+.penalty-specimen-section dt {
+    color: #687381;
+    font-size: 10px;
+}
+
+.penalty-details-facts dd,
+.penalty-details-status dd,
+.penalty-policy-section dd,
+.penalty-resolution-section dd,
+.penalty-specimen-section dd {
+    margin: 0;
+    color: #303b48;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.penalty-details-status h3 {
+    margin: 0 0 7px;
+    color: #26303d;
+    font-size: 13px;
+}
+
+.penalty-details-status > p,
+.penalty-section-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin: 10px 0 0;
+    border: 1px solid #d7e8f4;
+    border-radius: 5px;
+    background: #edf6fc;
+    padding: 8px 9px;
+    color: #587087;
+    font-size: 9px;
+    line-height: 1.45;
+}
+
+.penalty-details-status > p svg {
+    flex: 0 0 auto;
+}
+
+.penalty-evidence-section,
+.penalty-policy-section,
+.penalty-resolution-section,
+.penalty-specimen-section {
+    border-top: 1px solid #edf0f3;
+    padding: 12px 16px 14px;
+}
+
+.penalty-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 9px;
+}
+
+.penalty-section-heading h3 {
+    margin: 0;
+    color: #26303d;
+    font-size: 13px;
+}
+
+.penalty-section-heading > span {
+    border-radius: 12px;
+    background: #f1f3f5;
+    padding: 4px 8px;
+    color: #687381;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.penalty-section-heading > span.is-disabled {
+    background: #fde2e2;
+    color: #8b2525;
+}
+
+.penalty-evidence-empty {
+    display: grid;
+    min-height: 150px;
+    place-items: center;
+    align-content: center;
+    border: 1px solid #edf0f3;
+    border-radius: 6px;
+    background: #fcfdfe;
+    text-align: center;
+}
+
+.penalty-evidence-empty > div {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 7px;
+    place-items: center;
+    border-radius: 50%;
+    background: #f0f2f4;
+    color: #abb3bd;
+}
+
+.penalty-evidence-empty strong {
+    color: #303b48;
+    font-size: 11px;
+}
+
+.penalty-evidence-empty p {
+    max-width: 470px;
+    margin: 4px 0 0;
+    color: #687381;
+    font-size: 9px;
+}
+
+.penalty-section-note strong,
+.penalty-section-note span {
+    display: block;
+}
+
+.penalty-section-note strong {
+    color: #587087;
+    font-size: 9px;
+}
+
+.penalty-resolution-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 9px;
+}
+
+.penalty-resolution-actions button {
+    min-height: 34px;
+}
+
+.penalty-mark-paid {
+    border: 0;
+    border-radius: 5px;
+    background: #e7e9ec;
+    color: #9aa1aa;
+}
+
+.penalty-specimen-section dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.penalty-specimen-section dl div {
+    display: grid;
+    border: 1px solid #edf0f3;
+    border-radius: 5px;
+    padding: 9px;
+}
+
+.penalty-specimen-section dl dd {
+    margin-top: 4px;
+    text-align: left;
+}
+
+.penalty-history {
+    margin-top: 9px;
+    border: 1px solid #d9efe4;
+    border-radius: 5px;
+    background: #eef8f2;
+    padding: 8px 9px;
+    color: #17613c;
+}
+
+.penalty-history strong,
+.penalty-history p {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    font-size: 9px;
+}
+
+.penalty-history p {
+    display: block;
+    margin-top: 3px;
+}
+
+.penalty-details-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid #edf0f3;
+    padding-top: 14px;
+}
+
+.penalty-details-footer > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.penalty-details-footer > div:first-child {
+    display: grid;
+    gap: 2px;
+}
+
+.penalty-details-footer strong {
+    color: #303b48;
+    font-size: 11px;
+}
+
+.penalty-details-footer span {
+    color: #687381;
+    font-size: 9px;
+}
+

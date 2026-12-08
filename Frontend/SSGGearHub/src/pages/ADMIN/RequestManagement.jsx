@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import Icon from '../components/Icon';
-import { isPreviewMode } from '../api';
+import Icon from '../../components/Icon';
+import { isPreviewMode } from '../../api';
 import {
     formatRequestDate,
     getRequestEquipment,
     getRequestStudentName,
     statusClassName,
-} from '../requestHelpers';
+} from '../../requestHelpers';
 
 const tabs = [
     { label: 'All', status: null },

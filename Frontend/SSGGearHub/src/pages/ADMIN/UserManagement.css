@@ -1,0 +1,373 @@
+.users-page {
+    display: grid;
+    gap: 14px;
+}
+
+.users-page .admin-page-heading {
+    margin-bottom: 0;
+}
+
+.users-toolbar {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.3fr) repeat(2, minmax(145px, 0.65fr));
+    gap: 9px;
+}
+
+.users-toolbar > label:not(.users-search) select {
+    width: 100%;
+    min-height: 38px;
+    border: 1px solid #dfe4ea;
+    border-radius: 6px;
+    background: #fff;
+    padding: 7px 10px;
+    color: #303b48;
+    font: inherit;
+    font-size: 12px;
+}
+
+.users-search {
+    min-height: 38px;
+}
+
+.users-search input {
+    width: 100%;
+}
+
+.users-table-panel {
+    overflow: hidden;
+}
+
+.users-table-wrap {
+    overflow-x: auto;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.users-table th {
+    border-bottom: 1px solid #edf0f3;
+    background: #fbfcfd;
+    padding: 10px 12px;
+    color: #687381;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.users-table td {
+    border-bottom: 1px solid #edf0f3;
+    padding: 9px 12px;
+    color: #303b48;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.users-table td strong {
+    color: #26303d;
+}
+
+.users-table tr.is-selected td {
+    background: #fffafa;
+}
+
+.user-account-status {
+    display: inline-flex;
+    min-width: 82px;
+    justify-content: center;
+    border-radius: 16px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.user-account-status.active {
+    background: #d7f7e8;
+    color: #17613c;
+}
+
+.user-account-status.inactive {
+    background: #edf0f3;
+    color: #687381;
+}
+
+.user-view-button,
+.user-deactivate-button {
+    min-width: 78px;
+    min-height: 29px;
+    border: 1px solid #f1c6c6;
+    border-radius: 6px;
+    background: #fff0f0;
+    padding: 5px 9px;
+    color: #a51f28;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.user-deactivate-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.users-table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    color: #687381;
+    font-size: 10px;
+}
+
+.users-table-footer > div,
+.user-history-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.users-table-footer button {
+    min-height: 28px;
+    padding: 5px 8px;
+    font-size: 10px;
+}
+
+.user-details-panel {
+    overflow: hidden;
+    padding: 12px;
+}
+
+.user-details-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.user-details-heading h2 {
+    margin: 0;
+    color: #26303d;
+    font-size: 15px;
+}
+
+.user-details-heading p {
+    margin: 4px 0 0;
+    color: #687381;
+    font-size: 10px;
+}
+
+.user-summary-grid,
+.user-info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.user-info-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.user-summary-grid > div,
+.user-info-grid > div {
+    min-width: 0;
+    border-radius: 6px;
+    background: #f7f8fa;
+    padding: 9px;
+}
+
+.user-summary-grid span,
+.user-info-grid span,
+.user-borrowing-dates span,
+.user-penalty-facts small {
+    display: block;
+    color: #687381;
+    font-size: 9px;
+}
+
+.user-summary-grid strong,
+.user-info-grid strong,
+.user-borrowing-dates strong,
+.user-penalty-facts strong {
+    display: block;
+    margin-top: 3px;
+    color: #26303d;
+    font-size: 10px;
+}
+
+.user-history-section {
+    border-top: 1px solid #edf0f3;
+    padding: 10px 0;
+}
+
+.user-history-section h3 {
+    margin: 0 0 7px;
+    color: #26303d;
+    font-size: 12px;
+}
+
+.user-borrowing-record,
+.user-penalty-record {
+    display: grid;
+    gap: 8px;
+    border-radius: 6px;
+    background: #f8f9fb;
+    padding: 9px;
+}
+
+.user-borrowing-record + .user-borrowing-record,
+.user-penalty-record + .user-penalty-record {
+    margin-top: 6px;
+}
+
+.user-record-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.user-record-title > div:first-child strong,
+.user-record-title > div:first-child span,
+.user-penalty-record > div:first-child strong,
+.user-penalty-record > div:first-child span {
+    display: block;
+}
+
+.user-record-title strong,
+.user-penalty-record > div:first-child strong {
+    color: #26303d;
+    font-size: 10px;
+}
+
+.user-record-title > div:first-child span,
+.user-penalty-record > div:first-child span {
+    margin-top: 3px;
+    color: #687381;
+    font-size: 9px;
+}
+
+.user-record-title > div:last-child {
+    display: flex;
+    gap: 5px;
+}
+
+.user-record-title .admin-status {
+    font-size: 9px;
+}
+
+.user-borrowing-dates,
+.user-penalty-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.user-penalty-record {
+    grid-template-columns: minmax(0, 1fr) auto;
+    border: 1px solid #edf0f3;
+    background: #fff;
+}
+
+.user-penalty-record > div:nth-child(2) {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.user-penalty-record > div:nth-child(2) small {
+    color: #687381;
+    font-size: 9px;
+}
+
+.user-penalty-facts {
+    grid-column: 1 / -1;
+    border-top: 1px solid #edf0f3;
+    padding-top: 7px;
+}
+
+.user-history-actions {
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.user-history-actions button {
+    min-height: 27px;
+    font-size: 10px;
+}
+
+.user-deactivation-card {
+    width: min(100%, 360px);
+    border: 1px solid #e4e8ed;
+    border-radius: 7px;
+    background: #fff;
+    padding: 12px;
+    box-shadow: 0 5px 18px rgb(20 30 45 / 8%);
+}
+
+.user-deactivation-card h3 {
+    margin: 0;
+    color: #26303d;
+    font-size: 13px;
+}
+
+.user-deactivation-card p {
+    margin: 5px 0 9px;
+    color: #687381;
+    font-size: 9px;
+}
+
+.user-deactivation-card label {
+    display: grid;
+    gap: 4px;
+    color: #303b48;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.user-deactivation-card textarea {
+    width: 100%;
+    min-height: 36px;
+    border: 1px solid #dfe4ea;
+    border-radius: 5px;
+    padding: 7px 8px;
+    color: #303b48;
+    font: inherit;
+    font-size: 10px;
+    resize: vertical;
+}
+
+.user-deactivation-card textarea:focus {
+    border-color: #b83a3a;
+    outline: 2px solid rgb(184 58 58 / 12%);
+}
+
+.user-deactivation-validation {
+    display: block;
+    margin-top: 4px;
+    color: #a51f28;
+    font-size: 9px;
+}
+
+.user-deactivation-card .user-deactivation-warning {
+    border-radius: 5px;
+    background: #fff1c7;
+    padding: 7px;
+    color: #79550b;
+}
+
+.user-deactivation-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.user-deactivation-actions button {
+    min-height: 28px;
+    padding: 5px 8px;
+    font-size: 10px;
+}
+

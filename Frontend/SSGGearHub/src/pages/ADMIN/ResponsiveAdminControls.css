@@ -1,0 +1,190 @@
+@media (max-width: 1100px) {
+    .equipment-details-content,
+    .condition-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .selected-return-table {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px 0;
+    }
+
+    .selected-return-table div:nth-child(4) {
+        border-right: 0;
+    }
+
+    .confirm-return-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .confirm-return-items span {
+        grid-row: auto;
+    }
+}
+
+@media (max-width: 1100px) {
+    .feedback-metric-grid,
+    .penalty-metric-grid,
+    .equipment-metric-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .reports-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .feedback-filter-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .feedback-content-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.6fr);
+    }
+
+    .equipment-filter-toolbar {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .reports-summary-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reports-toolbar {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .reports-export-button {
+        grid-column: 1 / -1;
+    }
+
+    .users-toolbar,
+    .user-info-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .user-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .user-details-heading,
+    .user-record-title,
+    .users-table-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .users-table-footer > div {
+        width: 100%;
+    }
+
+    .users-table-footer > div button {
+        flex: 1;
+    }
+
+    .feedback-content-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feedback-details-panel {
+        order: -1;
+    }
+
+    .equipment-forms-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .equipment-feedback-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .reports-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reports-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reports-export-button {
+        grid-column: auto;
+    }
+
+    .reports-date-filter {
+        flex-wrap: wrap;
+    }
+
+    .settings-fields-grid,
+    .settings-feedback {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .settings-panel-heading {
+        flex-direction: column;
+    }
+
+    .settings-notification-row {
+        grid-template-columns: 29px minmax(0, 1fr);
+    }
+
+    .settings-notification-state {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    .user-summary-grid,
+    .user-borrowing-dates,
+    .user-penalty-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .user-record-title > div:last-child,
+    .user-penalty-record > div:nth-child(2) {
+        flex-wrap: wrap;
+    }
+
+    .user-deactivation-card {
+        width: 100%;
+    }
+
+    .feedback-metric-grid,
+    .equipment-metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .feedback-metric-grid .admin-metric-card,
+    .equipment-metric-card {
+        min-height: 76px;
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .feedback-metric-grid .admin-metric-icon,
+    .equipment-metric-card .admin-metric-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .feedback-filter-toolbar,
+    .equipment-filter-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feedback-date-filters {
+        width: 100%;
+    }
+
+    .equipment-stock-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .feedback-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+

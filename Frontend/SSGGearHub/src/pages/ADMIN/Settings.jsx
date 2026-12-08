@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import Icon from '../components/Icon';
-import { isPreviewMode } from '../api';
+import Icon from '../../components/Icon';
+import { isPreviewMode } from '../../api';
 
 const defaultNotifications = {
     requestUpdates: true,
