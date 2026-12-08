@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import AvatarImage from '../assets/Avatar.svg';
+import ProjectorImage from '../assets/Projector.svg';
 
 const getDisplayText = (value, fallback) =>
   typeof value === 'string' && value.trim() ? value.trim() : fallback;
@@ -43,6 +44,60 @@ const loadNotificationPreferences = (user) => {
     return { ...DEFAULT_NOTIFICATION_PREFERENCES };
   }
 };
+
+const getPenaltyStorageId = (user) =>
+  user?.id ||
+  user?.studentId ||
+  user?.email ||
+  user?.fullName?.trim() ||
+  'current-user';
+
+const loadPenaltyRecords = (user) => {
+  try {
+    const key = `gearhub-penalty-records:${encodeURIComponent(
+      getPenaltyStorageId(user)
+    )}`;
+    const saved = window.sessionStorage.getItem(key);
+    if (!saved) return [];
+
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+const isResolvedPenalty = (record) => {
+  const status = [
+    record.status,
+    record.paymentStatus,
+    record.resolutionStatus,
+  ]
+    .filter((value) => typeof value === 'string')
+    .join(' ')
+    .toLowerCase();
+
+  return (
+    status.includes('resolved') ||
+    status.includes('paid') ||
+    status.includes('complete')
+  );
+};
+
+const getPenaltyAmount = (record) => {
+  const amount = record.amount ?? record.assessedAmount;
+  if (typeof amount === 'number' && Number.isFinite(amount)) return amount;
+  if (typeof amount !== 'string') return null;
+
+  const parsed = Number(amount.replace(/[^0-9.-]/g, ''));
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+const formatPenaltyAmount = (amount) =>
+  `₱${amount.toLocaleString('en-PH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 const BackIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -248,6 +303,18 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     setActiveView('notification-preferences');
   };
 
+  const openMyPenalties = () => {
+    clearChangePasswordForm();
+    resetPersonalForm();
+    setActiveView('my-penalties');
+  };
+
+  const openHelpAndSupport = () => {
+    clearChangePasswordForm();
+    resetPersonalForm();
+    setActiveView('help-support');
+  };
+
   const handleMenuClick = (label) => {
     if (label === 'Personal Information') {
       openPersonalInformation();
@@ -259,6 +326,14 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     }
     if (label === 'Notification Preferences') {
       openNotificationPreferences();
+      return;
+    }
+    if (label === 'My Penalties') {
+      openMyPenalties();
+      return;
+    }
+    if (label === 'Help & Support') {
+      openHelpAndSupport();
     }
   };
 
@@ -372,6 +447,16 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     setNotificationSaveMessage('');
     setActiveView('profile');
   };
+
+  const penaltyRecords = loadPenaltyRecords(user);
+  const outstandingPenaltyAmount = penaltyRecords.reduce((total, record) => {
+    if (isResolvedPenalty(record)) return total;
+    return total + (getPenaltyAmount(record) ?? 0);
+  }, 0);
+  const hasOutstandingPenaltyAmount = penaltyRecords.some(
+    (record) =>
+      !isResolvedPenalty(record) && getPenaltyAmount(record) !== null
+  );
 
   return (
     <div className="mobile-container profile-page">
@@ -701,6 +786,259 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
                   </button>
                 </div>
               </form>
+            </section>
+          </div>
+        ) : activeView === 'my-penalties' ? (
+          <div className="my-penalties-container">
+            <header className="my-penalties-header">
+              <button
+                type="button"
+                className="my-penalties-back-button"
+                aria-label="Return to profile menu"
+                onClick={returnToProfileMenu}
+              >
+                <BackIcon />
+              </button>
+              <h1 className="my-penalties-title">My Penalties</h1>
+            </header>
+
+            {/* =========================================================
+                MY PENALTIES SECTION
+            ========================================================= */}
+            <section className="my-penalties-content">
+              <section className="my-penalties-card">
+                <div className="my-penalties-card-header">
+                  <h2>Outstanding Balance</h2>
+                  <span className="my-penalties-badge my-penalties-badge-info">
+                    {penaltyRecords.length === 0
+                      ? 'None assessed'
+                      : hasOutstandingPenaltyAmount
+                        ? 'Assessed'
+                        : 'No outstanding amount'}
+                  </span>
+                </div>
+                {penaltyRecords.length === 0 ? (
+                  <>
+                    <p className="my-penalties-balance-heading">None assessed</p>
+                    <p className="my-penalties-card-description">
+                      No penalty amount has been assessed for this user. This does
+                      not indicate a paid or resolved penalty.
+                    </p>
+                  </>
+                ) : hasOutstandingPenaltyAmount ? (
+                  <>
+                    <p className="my-penalties-balance-heading">
+                      {formatPenaltyAmount(outstandingPenaltyAmount)}
+                    </p>
+                    <p className="my-penalties-card-description">
+                      Outstanding assessed amount from the available frontend records.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="my-penalties-balance-heading">None outstanding</p>
+                    <p className="my-penalties-card-description">
+                      Available penalty records are resolved or do not include an outstanding amount.
+                    </p>
+                  </>
+                )}
+              </section>
+
+              <section className="my-penalties-card">
+                <div className="my-penalties-card-header">
+                  <h2>
+                    {penaltyRecords.length === 0
+                      ? 'Illustrative History'
+                      : 'Penalty History'}
+                  </h2>
+                  {penaltyRecords.length === 0 && (
+                    <span className="my-penalties-badge my-penalties-badge-warning">
+                      Illustrative Demo
+                    </span>
+                  )}
+                </div>
+
+                {penaltyRecords.length === 0 ? (
+                  <div className="my-penalties-history-inner-card">
+                    <div className="my-penalties-thumb-wrapper">
+                      <img
+                        src={ProjectorImage}
+                        alt="Projector"
+                        className="my-penalties-thumbnail"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="my-penalties-history-details">
+                      <h3>Projector #01</h3>
+                      <p>Illustrative Demo – Not an Actual Assessment</p>
+                      <p>Reason: Late return</p>
+                      <p>Assessment date: Not provided</p>
+                      <p>Amount: ₱50.00 | Status: Unpaid</p>
+                      <p>Excluded from the actual outstanding balance.</p>
+                      <div className="my-penalties-badges-row">
+                        <span className="my-penalties-badge my-penalties-badge-danger">
+                          Unpaid
+                        </span>
+                        <span className="my-penalties-badge my-penalties-badge-warning">
+                          Illustrative
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  penaltyRecords.map((record, index) => {
+                    const status =
+                      record.status ||
+                      record.paymentStatus ||
+                      record.resolutionStatus ||
+                      'Status not provided';
+                    const amount = getPenaltyAmount(record);
+
+                    return (
+                      <div
+                        key={
+                          record.id ||
+                          `${record.equipmentName || 'penalty'}-${index}`
+                        }
+                        className="my-penalties-history-inner-card"
+                      >
+                        <div className="my-penalties-history-details">
+                          {record.equipmentName && (
+                            <h3>{record.equipmentName}</h3>
+                          )}
+                          {record.reason && <p>Reason: {record.reason}</p>}
+                          {(record.assessmentDate ||
+                            record.recordedDate ||
+                            record.date) && (
+                            <p>
+                              Assessment date:{' '}
+                              {record.assessmentDate ||
+                                record.recordedDate ||
+                                record.date}
+                            </p>
+                          )}
+                          {amount !== null && (
+                            <p>Amount: {formatPenaltyAmount(amount)}</p>
+                          )}
+                          <p>Status: {status}</p>
+                          <div className="my-penalties-badges-row">
+                            <span
+                              className={`my-penalties-badge ${
+                                isResolvedPenalty(record)
+                                  ? 'my-penalties-badge-info'
+                                  : 'my-penalties-badge-danger'
+                              }`}
+                            >
+                              {status}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </section>
+
+              <section className="my-penalties-card">
+                <h2>Office Contact</h2>
+                <p className="my-penalties-card-description">
+                  For an assessment or clarification, visit the SSG Office, CTU Argao Campus.
+                </p>
+              </section>
+
+              <p className="my-penalties-footer-note">
+                Unassessed: no amount assessed. Assessed: amount recorded by the office.
+                Resolved: resolution recorded by the office.
+              </p>
+            </section>
+          </div>
+        ) : activeView === 'help-support' ? (
+          <div className="help-support-container">
+            <header className="help-support-header">
+              <button
+                type="button"
+                className="help-support-back-button"
+                aria-label="Return to profile menu"
+                onClick={returnToProfileMenu}
+              >
+                <BackIcon />
+              </button>
+              <h1 className="help-support-title">Help &amp; Support</h1>
+            </header>
+
+            {/* =========================================================
+                HELP & SUPPORT SECTION
+            ========================================================= */}
+            <section className="help-support-content">
+              <p className="help-support-portal-subtitle">
+                SSG GearHub · Student Portal
+              </p>
+
+              <section className="help-support-card help-support-office-card">
+                <div className="help-support-office-header">
+                  <span className="help-support-pin-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z" />
+                    </svg>
+                  </span>
+                  <div className="help-support-office-title-group">
+                    <h2>SSG Office</h2>
+                    <p>CTU Argao Campus</p>
+                  </div>
+                </div>
+                <p className="help-support-card-description">
+                  For account, request or penalty help, visit the SSG Office, CTU Argao Campus.
+                </p>
+              </section>
+
+              <section className="help-support-faq-section">
+                <h2>Common questions</h2>
+                <div className="help-support-faq-list">
+                  <article className="help-support-card help-support-faq-card">
+                    <h3>How do I request equipment?</h3>
+                    <p>
+                      Choose equipment in Browse, complete the required fields,
+                      then review and submit your request. Submitting is not approval;
+                      this demo updates request status automatically for the walkthrough.
+                    </p>
+                  </article>
+
+                  <article className="help-support-card help-support-faq-card">
+                    <h3>Where can I check my request?</h3>
+                    <p>
+                      Open My Requests to see Pending, Active Borrowings, Return
+                      Pending and History. Check Notifications for request updates.
+                    </p>
+                  </article>
+
+                  <article className="help-support-card help-support-faq-card">
+                    <h3>When is my return completed?</h3>
+                    <p>
+                      Bring the equipment to the SSG Office. A return request alone
+                      does not complete the return; the return must be confirmed
+                      through the app's walkthrough for the record to be completed.
+                    </p>
+                  </article>
+
+                  <article className="help-support-card help-support-faq-card">
+                    <h3>Who can help with my account or penalties?</h3>
+                    <p>
+                      For account, request or penalty help, visit the SSG Office,
+                      CTU Argao Campus.
+                    </p>
+                  </article>
+                </div>
+              </section>
+
+              <section className="help-support-actions-section">
+                <button
+                  type="button"
+                  className="help-support-back-profile-button"
+                  onClick={returnToProfileMenu}
+                >
+                  Back to Profile
+                </button>
+              </section>
             </section>
           </div>
         ) : (
