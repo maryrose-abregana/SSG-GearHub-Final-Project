@@ -2550,6 +2550,183 @@ BROWSE PAGE STYLES
     line-height: 1.45;
 }
 
+/* =========================================================
+   CHANGE PASSWORD SECTION
+   ========================================================= */
+
+.profile-page .change-password-container {
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    color: #0f172a;
+}
+
+.profile-page .change-password-header {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 -16px 2px;
+    padding: 6px 16px 8px;
+}
+
+.profile-page .change-password-back-button {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #0f172a;
+    cursor: pointer;
+}
+
+.profile-page .change-password-back-button:hover {
+    background: #f1f5f9;
+}
+
+.profile-page .change-password-back-button:focus-visible,
+.profile-page .change-password-form input:focus-visible,
+.profile-page .change-password-save-button:focus-visible,
+.profile-page .change-password-cancel-button:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+}
+
+.profile-page .change-password-title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.profile-page .change-password-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 18px;
+    padding: 4px 0 10px;
+}
+
+.profile-page .change-password-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.profile-page .change-password-form-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px 16px 20px;
+    border: 1px solid #eceef2;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.profile-page .change-password-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.profile-page .change-password-form-group label {
+    color: #0f172a;
+    font-size: 13.5px;
+    font-weight: 600;
+}
+
+.profile-page .change-password-required {
+    color: #0f172a;
+}
+
+.profile-page .change-password-form-group input {
+    width: 100%;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    outline: none;
+}
+
+.profile-page .change-password-form-group input::placeholder {
+    color: #94a3b8;
+}
+
+.profile-page .change-password-form-group input:focus {
+    border-color: #b91c1c;
+}
+
+.profile-page .change-password-error {
+    margin-top: -10px;
+    color: #b91c1c;
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+.profile-page .change-password-actions-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.profile-page .change-password-save-button,
+.profile-page .change-password-cancel-button {
+    width: 100%;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.profile-page .change-password-save-button {
+    border: 0;
+    background: #b91c1c;
+    color: #ffffff;
+}
+
+.profile-page .change-password-save-button:hover {
+    background: #991b1b;
+}
+
+.profile-page .change-password-cancel-button {
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #0f172a;
+}
+
+.profile-page .change-password-cancel-button:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+}
+
+.profile-page .change-password-save-button:active,
+.profile-page .change-password-cancel-button:active {
+    transform: scale(0.98);
+}
+
+.profile-page .change-password-helper-note {
+    padding: 0 4px;
+    color: #0f172a;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
 @media (max-width: 480px) {
     .profile-page.mobile-container {
         max-width: 100%;

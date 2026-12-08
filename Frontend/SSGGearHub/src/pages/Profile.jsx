@@ -116,6 +116,12 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     email: typeof user?.email === 'string' ? user.email : '',
   });
   const [photoPreview, setPhotoPreview] = useState(savedPhoto);
+  const [changePasswordData, setChangePasswordData] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [changePasswordError, setChangePasswordError] = useState('');
 
   const courseOptions = [
     'BSIT - 3A',
@@ -162,19 +168,38 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
   };
 
   const openPersonalInformation = () => {
+    clearChangePasswordForm();
     resetPersonalForm();
     setActiveView('personal-information');
   };
 
   const returnToProfileMenu = () => {
     resetPersonalForm();
+    clearChangePasswordForm();
     setActiveView('profile');
+  };
+
+  const clearChangePasswordForm = () => {
+    setChangePasswordData({
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    });
+    setChangePasswordError('');
+  };
+
+  const openChangePassword = () => {
+    clearChangePasswordForm();
+    setActiveView('change-password');
   };
 
   const handleMenuClick = (label) => {
     if (label === 'Personal Information') {
       openPersonalInformation();
       return;
+    }
+    if (label === 'Change Password') {
+      openChangePassword();
     }
   };
 
@@ -217,6 +242,38 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     onUpdateUser?.(updatedUser);
     setActiveView('profile');
     window.alert('Personal information updated successfully.');
+  };
+
+  const handleChangePasswordChange = (field) => (event) => {
+    setChangePasswordData((current) => ({
+      ...current,
+      [field]: event.target.value,
+    }));
+    if (changePasswordError) setChangePasswordError('');
+  };
+
+  const handleChangePasswordSubmit = (event) => {
+    event.preventDefault();
+
+    if (
+      !changePasswordData.currentPassword ||
+      !changePasswordData.newPassword ||
+      !changePasswordData.confirmPassword
+    ) {
+      setChangePasswordError('Please complete all password fields.');
+      return;
+    }
+
+    if (changePasswordData.newPassword !== changePasswordData.confirmPassword) {
+      setChangePasswordError('New Password and Confirm Password must match.');
+      return;
+    }
+
+    clearChangePasswordForm();
+    setActiveView('profile');
+    window.alert(
+      'Frontend demonstration completed. Your account password was not changed.'
+    );
   };
 
   return (
@@ -281,7 +338,7 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
               Logout
             </button>
           </>
-        ) : (
+        ) : activeView === 'personal-information' ? (
           <div className="personal-info-container">
             <header className="personal-info-header">
               <button
@@ -422,6 +479,100 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
 
               <p className="personal-helper-note">
                 * Required. Check all required fields and use a valid email before saving.
+              </p>
+            </section>
+          </div>
+        ) : (
+          <div className="change-password-container">
+            <header className="change-password-header">
+              <button
+                type="button"
+                className="change-password-back-button"
+                aria-label="Return to profile menu"
+                onClick={returnToProfileMenu}
+              >
+                <BackIcon />
+              </button>
+              <h1 className="change-password-title">Change Password</h1>
+            </header>
+
+            {/* =========================================================
+                CHANGE PASSWORD SECTION
+            ========================================================= */}
+            <section className="change-password-content">
+              <form
+                className="change-password-form"
+                onSubmit={handleChangePasswordSubmit}
+              >
+                <div className="change-password-form-card">
+                  <div className="change-password-form-group">
+                    <label htmlFor="change-current-password">
+                      Current Password<span className="change-password-required">*</span>
+                    </label>
+                    <input
+                      id="change-current-password"
+                      type="password"
+                      placeholder="Enter current password"
+                      value={changePasswordData.currentPassword}
+                      onChange={handleChangePasswordChange('currentPassword')}
+                      autoComplete="current-password"
+                      required
+                    />
+                  </div>
+
+                  <div className="change-password-form-group">
+                    <label htmlFor="change-new-password">
+                      New Password<span className="change-password-required">*</span>
+                    </label>
+                    <input
+                      id="change-new-password"
+                      type="password"
+                      placeholder="Enter new password"
+                      value={changePasswordData.newPassword}
+                      onChange={handleChangePasswordChange('newPassword')}
+                      autoComplete="new-password"
+                      required
+                    />
+                  </div>
+
+                  <div className="change-password-form-group">
+                    <label htmlFor="change-confirm-password">
+                      Confirm Password<span className="change-password-required">*</span>
+                    </label>
+                    <input
+                      id="change-confirm-password"
+                      type="password"
+                      placeholder="Re-enter new password"
+                      value={changePasswordData.confirmPassword}
+                      onChange={handleChangePasswordChange('confirmPassword')}
+                      autoComplete="new-password"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {changePasswordError && (
+                  <p className="change-password-error" role="alert">
+                    {changePasswordError}
+                  </p>
+                )}
+
+                <div className="change-password-actions-stack">
+                  <button type="submit" className="change-password-save-button">
+                    Save Changes
+                  </button>
+                  <button
+                    type="button"
+                    className="change-password-cancel-button"
+                    onClick={returnToProfileMenu}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+
+              <p className="change-password-helper-note">
+                * Required. Password requirements are defined by the school. Confirm Password must match New Password.
               </p>
             </section>
           </div>
