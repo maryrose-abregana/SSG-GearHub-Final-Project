@@ -1,16 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import BrowseEquipmentView from './components/BrowseEquipment';
+import RequestEntry from './components/RequestEntry';
+import CompleteRequestForm from './components/CompleteRequestForm';
+import ReviewRequest from './components/ReviewRequest';
+import RequestSubmitted from './components/RequestSubmitted';
 import ProjectorImage from '../assets/Projector.svg';
 import LaptopImage from '../assets/Laptop.svg';
 import CameraImage from '../assets/Camera.svg';
 import ExtensionCordImage from '../assets/Extension Cord.svg';
 
 // SVG Icons
-const SearchIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="11" cy="11" r="8"></circle>
-    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-  </svg>
-);
 
 const HomeIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -378,6 +377,63 @@ export default function BrowseEquipment({
     setReviewRequestOpen(true);
   };
 
+  const requestSubmittedProps = {
+    closeRequestSubmitted,
+    requestSubmittedId,
+    formatSubmittedRelative,
+    requestSubmittedAt,
+    formatSubmittedExact,
+    user,
+    selectedEquipment,
+    currentRequestValues,
+    formatRequestDate,
+    submittedStatus,
+    viewRequestDetails,
+    BackIcon,
+  };
+
+  const reviewRequestProps = {
+    closeReviewRequest,
+    selectedEquipment,
+    currentRequestValues,
+    user,
+    formatRequestDate,
+    submitRequest,
+    editReviewRequest,
+    BackIcon,
+  };
+
+  const completeRequestFormProps = {
+    closeCompleteRequestForm,
+    selectedEquipment,
+    submitRequestReview,
+    user,
+    currentRequestValues,
+    updateRequestFormValue,
+    quantityError,
+    todayDateValue,
+    closeEquipmentDetails,
+    BackIcon,
+  };
+
+  const requestEntryProps = {
+    closeEquipmentDetails,
+    selectedEquipment,
+    equipmentOwner,
+    openCompleteRequestForm,
+    BackIcon,
+  };
+
+  const browseEquipmentProps = {
+    searchQuery,
+    setSearchQuery,
+    filters,
+    activeFilter,
+    setActiveFilter,
+    filteredEquipment,
+    openEquipmentDetails,
+  };
+
   return (
     <div className={`mobile-container browse-page${selectedEquipment ? ' is-request-entry' : ''}${completeRequestOpen ? ' is-complete-request' : ''}${reviewRequestOpen ? ' is-review-request' : ''}${requestSubmittedOpen ? ' is-request-submitted' : ''}`}>
       {/* Main Content Area */}
@@ -386,509 +442,15 @@ export default function BrowseEquipment({
         className={`content-area${selectedEquipment ? ' request-entry-view' : ''}${completeRequestOpen ? ' complete-request-view' : ''}${reviewRequestOpen ? ' review-request-view' : ''}${requestSubmittedOpen ? ' request-submitted-view' : ''}`}
       >
         {selectedEquipment && requestSubmittedOpen ? (
-          <>
-          {/* REQUEST SUBMITTED SECTION */}
-          <section className="request-submitted-page" aria-labelledby="request-submitted-title">
-            <header className="request-submitted-topbar">
-              <button
-                type="button"
-                aria-label="Back to Review Request"
-                className="request-submitted-back-button"
-                onClick={closeRequestSubmitted}
-              >
-                <BackIcon />
-              </button>
-            </header>
-
-            <section className="request-submitted-success">
-              <div className="request-submitted-check" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </div>
-              <h1 id="request-submitted-title">Request Submitted!</h1>
-              <p>Your request is now Pending Review.</p>
-            </section>
-
-            <section className="request-submitted-summary">
-              <div className="request-submitted-card-heading">
-                <h2>Request summary</h2>
-              </div>
-              <dl className="request-submitted-summary-list">
-                <div>
-                  <dt>Request ID</dt>
-                  <dd>{requestSubmittedId}</dd>
-                </div>
-                <div className="request-submitted-time">
-                  <dt>Submitted</dt>
-                  <dd>
-                    <span>{formatSubmittedRelative(requestSubmittedAt)}</span>
-                    <small>{formatSubmittedExact(requestSubmittedAt)}</small>
-                  </dd>
-                </div>
-                {user?.fullName?.trim() && (
-                  <div>
-                    <dt>Requester</dt>
-                    <dd>{user.fullName.trim()}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>Equipment + Qty</dt>
-                  <dd>{selectedEquipment.name} · qty {currentRequestValues.quantity}</dd>
-                </div>
-                <div>
-                  <dt>Intended dates</dt>
-                  <dd>
-                    {formatRequestDate(currentRequestValues.borrowingDate)} – {formatRequestDate(currentRequestValues.expectedReturnDate)}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Purpose</dt>
-                  <dd>{currentRequestValues.purpose}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section className="request-submitted-equipment">
-              <div className="request-submitted-equipment-image">
-                {selectedEquipment.imageUrl ? (
-                  <img src={selectedEquipment.imageUrl} alt={selectedEquipment.name} />
-                ) : (
-                  <span>Image unavailable</span>
-                )}
-              </div>
-              <div className="request-submitted-equipment-info">
-                <h2>{selectedEquipment.name}</h2>
-                <p>qty {currentRequestValues.quantity} requested</p>
-                <div className="request-submitted-stock">
-                  <span>Total {selectedEquipment.totalStock}</span>
-                  <span>Available {selectedEquipment.quantity}</span>
-                  {selectedEquipment.reserved !== undefined && (
-                    <span>Reserved {selectedEquipment.reserved}</span>
-                  )}
-                  {selectedEquipment.borrowed !== undefined && (
-                    <span>Borrowed {selectedEquipment.borrowed}</span>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            <section className="request-status-card" aria-label="Request status">
-              <div className="request-status-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <line x1="12" y1="18" x2="12" y2="12" />
-                  <line x1="9" y1="15" x2="15" y2="15" />
-                </svg>
-              </div>
-              <div>
-                <h2>{submittedStatus}</h2>
-                <p>
-                  {submittedStatus === 'Approved'
-                    ? 'Automatically approved in this frontend walkthrough'
-                    : 'Frontend approval simulation in progress'}
-                </p>
-              </div>
-            </section>
-
-            <footer className="request-submitted-actions">
-              <button type="button" onClick={viewRequestDetails}>
-                View Request Details
-              </button>
-            </footer>
-          </section>
-          </>
+          <RequestSubmitted viewProps={requestSubmittedProps} />
         ) : selectedEquipment && reviewRequestOpen ? (
-          <>
-          {/* REVIEW REQUEST SECTION */}
-          <section className="review-request-page" aria-labelledby="review-request-title">
-            <header className="review-request-topbar">
-              <button
-                type="button"
-                aria-label="Back to Complete Request Form"
-                className="review-request-back-button"
-                onClick={closeReviewRequest}
-              >
-                <BackIcon />
-              </button>
-            </header>
-
-            <header className="review-request-header">
-              <h1 id="review-request-title">Review Request</h1>
-              <p>Step 2 of 2 · Check before submitting</p>
-            </header>
-
-            <section className="review-request-equipment">
-              <div className="review-request-equipment-image">
-                {selectedEquipment.imageUrl ? (
-                  <img
-                    src={selectedEquipment.imageUrl}
-                    alt={selectedEquipment.name}
-                  />
-                ) : (
-                  <span>Image unavailable</span>
-                )}
-              </div>
-              <div className="review-request-equipment-info">
-                <h2>{selectedEquipment.name}</h2>
-                <p>Equipment ID: {selectedEquipment.id} · Owner: SSG</p>
-                <p>Quantity {currentRequestValues.quantity} · {selectedEquipment.category}</p>
-              </div>
-            </section>
-
-            <section className="review-request-summary">
-              <h2>Request summary</h2>
-              <dl>
-                <div>
-                  <dt>Borrower</dt>
-                  <dd>
-                    {user?.fullName?.trim() || 'Requester name unavailable'}
-                    {user?.studentId?.trim() && ` · Student ID: ${user.studentId.trim()}`}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Intended Borrowing Date</dt>
-                  <dd>{formatRequestDate(currentRequestValues.borrowingDate)}</dd>
-                </div>
-                <div>
-                  <dt>Expected Return Date</dt>
-                  <dd>{formatRequestDate(currentRequestValues.expectedReturnDate)}</dd>
-                </div>
-                <div>
-                  <dt>Purpose</dt>
-                  <dd>{currentRequestValues.purpose}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section className="review-request-notice">
-              <h2>Pending Review</h2>
-              <p>After submission, this frontend walkthrough automatically changes the status to Approved after 20 seconds.</p>
-            </section>
-
-            <div className="review-request-actions">
-              <button
-                type="button"
-                className="review-request-submit"
-                onClick={submitRequest}
-              >
-                Submit Request
-              </button>
-              <button
-                type="button"
-                className="review-request-edit"
-                onClick={editReviewRequest}
-              >
-                Edit Request
-              </button>
-            </div>
-          </section>
-          </>
+          <ReviewRequest viewProps={reviewRequestProps} />
         ) : selectedEquipment && completeRequestOpen ? (
-          <>
-          {/* COMPLETE REQUEST FORM SECTION */}
-          <section className="complete-request-page" aria-labelledby="complete-request-title">
-            <header className="complete-request-topbar">
-              <button
-                type="button"
-                aria-label="Back to Request Entry"
-                className="complete-request-back-button"
-                onClick={closeCompleteRequestForm}
-              >
-                <BackIcon />
-              </button>
-            </header>
-
-            <header className="complete-request-header">
-              <h1 id="complete-request-title">Request equipment</h1>
-              <p>Step 1 of 2 · Enter your request</p>
-            </header>
-
-            <section className="complete-request-equipment">
-              <div className="complete-request-equipment-image">
-                {selectedEquipment.imageUrl ? (
-                  <img
-                    src={selectedEquipment.imageUrl}
-                    alt={selectedEquipment.name}
-                  />
-                ) : (
-                  <span>Image unavailable</span>
-                )}
-              </div>
-              <div className="complete-request-equipment-info">
-                <h2>{selectedEquipment.name}</h2>
-                <p>
-                  Equipment ID: {selectedEquipment.id} · Owner: SSG
-                </p>
-                <p className="complete-request-availability">
-                  Available · {selectedEquipment.quantity} units
-                </p>
-              </div>
-            </section>
-
-            <form className="complete-request-form" onSubmit={submitRequestReview}>
-              <div className="complete-request-borrower">
-                <span>Borrower</span>
-                {user?.fullName?.trim() && <strong>{user.fullName.trim()}</strong>}
-                {user?.studentId?.trim() && <p>Student ID: {user.studentId.trim()}</p>}
-              </div>
-
-              <p className="complete-request-required">* Required fields</p>
-
-              <label className="complete-request-field">
-                <span>Quantity <b>*</b></span>
-                <input
-                  type="number"
-                  value={currentRequestValues.quantity}
-                  onChange={(event) => updateRequestFormValue('quantity', event.target.value)}
-                  aria-describedby="complete-request-quantity-help"
-                  aria-invalid={Boolean(quantityError)}
-                  required
-                />
-                {quantityError ? (
-                  <small id="complete-request-quantity-help" className="complete-request-error" role="alert">
-                    {quantityError}
-                  </small>
-                ) : (
-                  <small id="complete-request-quantity-help">
-                    {selectedEquipment.quantity} available · Enter a whole number from 1–{selectedEquipment.quantity}.
-                  </small>
-                )}
-              </label>
-
-              <label className="complete-request-field">
-                <span>Intended Borrowing Date <b>*</b></span>
-                <input
-                  type="date"
-                  min={todayDateValue}
-                  value={currentRequestValues.borrowingDate}
-                  onChange={(event) => {
-                    const borrowingDate = event.target.value;
-                    updateRequestFormValue('borrowingDate', borrowingDate);
-                    if (
-                      currentRequestValues.expectedReturnDate &&
-                      currentRequestValues.expectedReturnDate < borrowingDate
-                    ) {
-                      updateRequestFormValue('expectedReturnDate', borrowingDate);
-                    }
-                  }}
-                  required
-                />
-              </label>
-
-              <label className="complete-request-field">
-                <span>Expected Return Date <b>*</b></span>
-                <input
-                  type="date"
-                  min={currentRequestValues.borrowingDate || todayDateValue}
-                  value={currentRequestValues.expectedReturnDate}
-                  onChange={(event) =>
-                    updateRequestFormValue('expectedReturnDate', event.target.value)
-                  }
-                  required
-                />
-                <small>Return date must be on or after borrowing date.</small>
-              </label>
-
-              <label className="complete-request-field">
-                <span>Purpose <b>*</b></span>
-                <input
-                  type="text"
-                  value={currentRequestValues.purpose}
-                  onChange={(event) => updateRequestFormValue('purpose', event.target.value)}
-                  required
-                />
-              </label>
-
-              <p className="complete-request-hint">
-                Review your details before submitting. Approval is simulated automatically in this frontend walkthrough.
-              </p>
-
-              <div className="complete-request-actions">
-                <button type="submit" className="complete-request-submit">
-                  Review Request
-                </button>
-                <button
-                  type="button"
-                  className="complete-request-cancel"
-                  onClick={closeEquipmentDetails}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </section>
-          </>
+          <CompleteRequestForm viewProps={completeRequestFormProps} />
         ) : selectedEquipment ? (
-          <>
-          {/* REQUEST ENTRY SECTION */}
-          <section className="request-entry" aria-labelledby="request-entry-title">
-            <header className="request-entry-topbar">
-              <button
-                type="button"
-                aria-label="Back to Browse Equipment"
-                className="request-entry-back-button"
-                onClick={closeEquipmentDetails}
-              >
-                <BackIcon />
-              </button>
-            </header>
-
-            <section className="request-entry-summary">
-              <div className="request-entry-thumb-wrapper">
-                {selectedEquipment.imageUrl ? (
-                  <img
-                    src={selectedEquipment.imageUrl}
-                    alt={selectedEquipment.name}
-                    className="request-entry-thumbnail"
-                  />
-                ) : (
-                  <span className="request-entry-image-unavailable">Image unavailable</span>
-                )}
-              </div>
-              <div className="request-entry-summary-info">
-                <h1 id="request-entry-title" className="request-entry-title">
-                  {selectedEquipment.name}
-                </h1>
-                <p className="request-entry-owner">Owner: {equipmentOwner}</p>
-                <div className="request-entry-meta-row">
-                  {selectedEquipment.status && (
-                    <span className="request-entry-status">{selectedEquipment.status}</span>
-                  )}
-                  {selectedEquipment.category && (
-                    <span className="request-entry-category">
-                      Category: {selectedEquipment.category}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            <section className="request-entry-details">
-              <h2 className="request-entry-section-title">Equipment Details</h2>
-              <p className="request-entry-section-subtitle">
-                {selectedEquipment.description}
-              </p>
-
-              <dl className="request-entry-details-grid">
-                {selectedEquipment.category && (
-                  <div className="request-entry-grid-item">
-                    <dt>Category</dt>
-                    <dd>{selectedEquipment.category}</dd>
-                  </div>
-                )}
-                <div className="request-entry-grid-item">
-                  <dt>Owner</dt>
-                  <dd>{equipmentOwner}</dd>
-                </div>
-                {Number.isFinite(selectedEquipment.totalStock) && (
-                  <div className="request-entry-grid-item">
-                    <dt>Total Stock</dt>
-                    <dd>{selectedEquipment.totalStock}</dd>
-                  </div>
-                )}
-                {Number.isFinite(selectedEquipment.quantity) && (
-                  <div className="request-entry-grid-item">
-                    <dt>Available Stock</dt>
-                    <dd>{selectedEquipment.quantity}</dd>
-                  </div>
-                )}
-              </dl>
-            </section>
-
-            <p className="request-entry-instruction">
-              {selectedEquipment.name}. Request a quantity up to the currently available stock.
-              Approval is required before collection at the SSG Office.
-            </p>
-
-            <div className="request-entry-actions">
-              <button
-                type="button"
-                className="request-entry-button request-entry-button-outline"
-                onClick={closeEquipmentDetails}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="request-entry-button request-entry-button-primary"
-                onClick={openCompleteRequestForm}
-              >
-                Request Equipment
-              </button>
-            </div>
-
-            <p className="request-entry-hint">
-              Next: complete your request form, then review before submitting.
-            </p>
-          </section>
-          </>
+          <RequestEntry viewProps={requestEntryProps} />
         ) : (
-          <>
-            {/* =========================================================
-                BROWSE EQUIPMENT SECTION
-            ========================================================= */}
-            {/* Page Title & Subtitle */}
-            <section className="header-section">
-              <h1 className="page-title">Browse Equipment</h1>
-              <p className="page-subtitle">Snapshot as of 15 Sep 2026</p>
-            </section>
-
-            {/* Search Bar */}
-            <div className="search-bar">
-              <SearchIcon />
-              <input
-                type="text"
-                className="search-input"
-                placeholder="Search equipment..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-
-            {/* Filter Pills */}
-            <div className="filter-chips">
-              {filters.map((filter) => (
-                <button
-                  key={filter}
-                  type="button"
-                  className={`chip-button ${activeFilter === filter ? 'active' : ''}`}
-                  onClick={() => setActiveFilter(filter)}
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
-
-            {/* Equipment List */}
-            <div className="equipment-list">
-              {filteredEquipment.map((item) => (
-                <article key={item.id} className="equipment-card">
-                  <div className="card-top">
-                    <div className="image-container">
-                      <img src={item.imageUrl} alt={item.name} className="product-thumb" />
-                    </div>
-                    <div className="card-info">
-                      <h2 className="item-name">{item.name}</h2>
-                      <span className="item-category">{item.category}</span>
-                      <div className="badge-row">
-                        <span className="status-badge available">{item.status}</span>
-                        <span className="quantity-count">{item.quantity} available</span>
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="browse-details-button"
-                    onClick={() => openEquipmentDetails(item)}
-                  >
-                    View Details
-                  </button>
-                </article>
-              ))}
-            </div>
-          </>
+          <BrowseEquipmentView viewProps={browseEquipmentProps} />
         )}
       </main>
 
