@@ -1,3 +1,59 @@
+/* =========================================================
+   GEARHUB APP.CSS - TABLE OF CONTENTS
+   =========================================================
+
+   1. GLOBAL STYLES AND RESET
+   2. SHARED APPLICATION FRAME
+   3. SHARED BRANDING AND LOGO STYLES
+   4. LANDING PAGE STYLES
+   5. LOGIN PAGE STYLES
+   6. SIGNUP PAGE STYLES
+   7. HOME / DASHBOARD PAGE STYLES
+   BROWSE PAGE STYLES
+   MY REQUEST PAGE STYLES
+   NOTIFICATIONS PAGE STYLES
+   PROFILE PAGE STYLES
+   PERSONAL INFORMATION SECTION
+   CHANGE PASSWORD SECTION
+   NOTIFICATION PREFERENCES SECTION
+   MY PENALTIES SECTION
+   HELP & SUPPORT SECTION
+   ABOUT SSG GEARHUB SECTION
+
+   SHARED COMPONENTS AND RESPONSIVE STYLES
+   12. SHARED BOTTOM NAVIGATION STYLES
+   13. SHARED BUTTON AND FORM STATES
+   14. RESPONSIVE DESIGN AND MEDIA QUERIES
+   15. HIDE SCROLLBARS - KEEP SCROLLING
+   16. UNIFORM BACK BUTTONS
+   17. CORE PAGE HEADER SPACING
+
+   BROWSE AND REQUEST WORKFLOW
+   - REQUEST ENTRY PAGE STYLES
+   - COMPLETE REQUEST FORM PAGE STYLES
+   - REVIEW REQUEST PAGE STYLES
+   - REQUEST SUBMITTED PAGE STYLES
+
+   MY REQUESTS AND BORROWING WORKFLOW
+   - ACTIVE BORROWINGS DETAILS SECTION
+   - PENDING REQUEST DETAILS SECTION
+   - REQUEST DETAILS - APPROVED SECTION
+   - HISTORY SECTION
+   - BORROWING AGREEMENT SECTION
+   - AGREEMENT CONFIRMED SECTION
+   - RETURN PENDING SECTION
+   - RETURN EQUIPMENT SECTION
+   - REQUEST SUBMITTED SECTION
+   - RETURN STATUS SECTION
+   - REQUEST DETAILS SECTION
+   - BORROWING AGREEMENT - ACTIVE SECTION
+   - HISTORY DETAILS SECTION
+   - EQUIPMENT RETURNED SECTION
+   - AFTER RETURN SECTION
+   - SUBMITTED FEEDBACK SECTION
+
+   ========================================================= */
+
 /* =========================================
    1. GLOBAL STYLES AND RESET
 ========================================= */
@@ -1208,9 +1264,9 @@ BROWSE PAGE STYLES
 }
 
 
-/* =========================================
+/* =========================================================
    MY REQUEST PAGE STYLES
-========================================= */
+   ========================================================= */
 
 .my-request-page.mobile-container {
     width: 100%;
@@ -1563,11 +1619,11 @@ BROWSE PAGE STYLES
     }
 }
 
-/* =========================================
-   SHARED BOTTOM NAVIGATION STYLES
+/* =========================================================
+   MY REQUEST PAGE NAVIGATION OVERRIDES
    HOME, BROWSE, AND MY REQUESTS
    Overrides previous navigation styles only.
-========================================= */
+   ========================================================= */
 
 /* Navigation container */
 .dashboard__bottom-nav,
@@ -3781,7 +3837,9 @@ body::-webkit-scrollbar,
     padding-top: 20px;
 }
 
-/* REQUEST ENTRY PAGE STYLES */
+/* =========================================================
+   REQUEST ENTRY PAGE STYLES
+   ========================================================= */
 
 .browse-page .content-area.request-entry-view {
     padding: 16px 16px 24px;
@@ -4028,7 +4086,9 @@ body::-webkit-scrollbar,
     line-height: 1.35;
 }
 
-/* COMPLETE REQUEST FORM PAGE STYLES */
+/* =========================================================
+   COMPLETE REQUEST FORM PAGE STYLES
+   ========================================================= */
 
 .browse-page .content-area.complete-request-view {
     padding: 16px 16px 24px;
@@ -4258,7 +4318,9 @@ body::-webkit-scrollbar,
     color: #172033;
 }
 
-/* REVIEW REQUEST PAGE STYLES */
+/* =========================================================
+   REVIEW REQUEST PAGE STYLES
+   ========================================================= */
 
 .browse-page .content-area.review-request-view {
     padding: 16px 16px 24px;
@@ -4458,7 +4520,9 @@ body::-webkit-scrollbar,
     color: #172033;
 }
 
-/* REQUEST SUBMITTED PAGE STYLES */
+/* =========================================================
+   REQUEST SUBMITTED PAGE STYLES
+   ========================================================= */
 
 .browse-page .content-area.request-submitted-view {
     padding: 16px 16px 24px;
