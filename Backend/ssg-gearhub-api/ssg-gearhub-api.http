@@ -4,3 +4,11 @@ GET {{ssg_gearhub_api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+@ssg_gearhub_api_HttpsAddress = https://localhost:7009
+@staffToken = replace-with-a-staff-jwt
+
+### Verify the current staff session
+GET {{ssg_gearhub_api_HttpsAddress}}/api/auth/session
+Authorization: Bearer {{staffToken}}
+Accept: application/json
