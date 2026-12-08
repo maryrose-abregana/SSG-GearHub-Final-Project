@@ -240,6 +240,20 @@ function App() {
     const handleRequestTabNavigate = (filter = 'Pending') =>
         handleNavigate('requests', '', { requestFilter: filter });
 
+    const handleUpdateUser = (updatedUser) => {
+        setSession((currentSession) => {
+            if (!currentSession) return currentSession;
+
+            return {
+                ...currentSession,
+                user: {
+                    ...currentSession.user,
+                    ...updatedUser,
+                },
+            };
+        });
+    };
+
     const handleLogin = (loginResponse) => {
         setSession(loginResponse);
         setSubmittedRequest(loadStoredRequest(loginResponse.user));
@@ -341,6 +355,7 @@ function App() {
                     user={session.user}
                     onNavigate={handleNavigate}
                     onLogout={handleLogout}
+                    onUpdateUser={handleUpdateUser}
                 />
             )}
 

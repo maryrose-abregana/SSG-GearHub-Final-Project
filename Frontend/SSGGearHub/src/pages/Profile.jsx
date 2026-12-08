@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import AvatarImage from '../assets/Avatar.svg';
 
 const getDisplayText = (value, fallback) =>
@@ -101,7 +102,32 @@ const InfoIcon = () => (
   </svg>
 );
 
-export default function Profile({ user, onNavigate, onLogout }) {
+export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
+  const [activeView, setActiveView] = useState('profile');
+  const fileInputRef = useRef(null);
+  const actualCourseSection = typeof (user?.courseSection || user?.course) === 'string'
+    ? (user.courseSection || user.course).trim()
+    : '';
+  const savedPhoto = typeof user?.profilePhoto === 'string' ? user.profilePhoto : '';
+  const [formData, setFormData] = useState({
+    fullName: typeof user?.fullName === 'string' ? user.fullName : '',
+    studentId: typeof user?.studentId === 'string' ? user.studentId : '',
+    courseSection: actualCourseSection,
+    email: typeof user?.email === 'string' ? user.email : '',
+  });
+  const [photoPreview, setPhotoPreview] = useState(savedPhoto);
+
+  const courseOptions = [
+    'BSIT - 3A',
+    'BSIT - 3B',
+    'BSIT - 4A',
+    'BSCS - 3A',
+    'BSIS - 3A',
+  ];
+  if (actualCourseSection && !courseOptions.includes(actualCourseSection)) {
+    courseOptions.push(actualCourseSection);
+  }
+
   const fullName = getDisplayText(user?.fullName, 'Student');
   const courseSection = getDisplayText(
     user?.courseSection || user?.course,
@@ -122,67 +148,284 @@ export default function Profile({ user, onNavigate, onLogout }) {
     { id: 6, label: 'About SSG Gearhub', icon: <InfoIcon />, hasChevron: true },
   ];
 
+  const resetPersonalForm = () => {
+    setFormData({
+      fullName: typeof user?.fullName === 'string' ? user.fullName : '',
+      studentId: typeof user?.studentId === 'string' ? user.studentId : '',
+      courseSection: typeof (user?.courseSection || user?.course) === 'string'
+        ? (user.courseSection || user.course).trim()
+        : '',
+      email: typeof user?.email === 'string' ? user.email : '',
+    });
+    setPhotoPreview(savedPhoto);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const openPersonalInformation = () => {
+    resetPersonalForm();
+    setActiveView('personal-information');
+  };
+
+  const returnToProfileMenu = () => {
+    resetPersonalForm();
+    setActiveView('profile');
+  };
+
   const handleMenuClick = (label) => {
-    console.log(`Navigating to ${label}`);
+    if (label === 'Personal Information') {
+      openPersonalInformation();
+      return;
+    }
+  };
+
+  const handlePersonalChange = (field) => (event) => {
+    setFormData((current) => ({
+      ...current,
+      [field]: event.target.value,
+    }));
+  };
+
+  const handlePhotoSelection = (event) => {
+    const [file] = event.target.files;
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      event.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setPhotoPreview(typeof reader.result === 'string' ? reader.result : '');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePersonalSubmit = (event) => {
+    event.preventDefault();
+    if (!event.currentTarget.reportValidity()) return;
+
+    const updatedUser = {
+      fullName: formData.fullName.trim(),
+      studentId: formData.studentId.trim(),
+      courseSection: formData.courseSection.trim(),
+      course: formData.courseSection.trim(),
+      email: formData.email.trim(),
+      profilePhoto: photoPreview,
+    };
+
+    onUpdateUser?.(updatedUser);
+    setActiveView('profile');
+    window.alert('Personal information updated successfully.');
   };
 
   return (
     <div className="mobile-container profile-page">
-      
-
       <main className="content-area">
-        <section className="profile-card">
-          <div className="profile-header">
-            <div className="avatar-wrapper">
-              <img src={AvatarImage} alt="Profile avatar" className="profile-avatar" />
-            </div>
-            <div className="user-details">
-              <h1 className="user-name">{fullName}</h1>
-              <p className="user-course">{courseSection}</p>
-              <p className="user-id">Student ID: {studentId}</p>
-            </div>
-          </div>
-
-          <div className="account-status-box">
-            <div className="status-labels">
-              <span className="status-title">Account Status</span>
-              <span className="status-subtitle">{accountStatus}</span>
-            </div>
-            <span className={`status-pill ${statusClass}`}>{accountStatus}</span>
-          </div>
-        </section>
-
-        <div className="menu-list">
-          {menuItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="menu-item-button"
-              onClick={() => handleMenuClick(item.label)}
-            >
-              <div className="menu-item-left">
-                <span className="menu-item-icon">{item.icon}</span>
-                <span className="menu-item-text">{item.label}</span>
+        {activeView === 'profile' ? (
+          <>
+            <section className="profile-card">
+              <div className="profile-header">
+                <div className="avatar-wrapper">
+                  <img
+                    src={savedPhoto || AvatarImage}
+                    alt="Profile avatar"
+                    className="profile-avatar"
+                  />
+                </div>
+                <div className="user-details">
+                  <h1 className="user-name">{fullName}</h1>
+                  <p className="user-course">{courseSection}</p>
+                  <p className="user-id">Student ID: {studentId}</p>
+                </div>
               </div>
-              {item.hasChevron && (
-                <span className="menu-chevron">
-                  <ChevronRightIcon />
-                </span>
-              )}
+
+              <div className="account-status-box">
+                <div className="status-labels">
+                  <span className="status-title">Account Status</span>
+                  <span className="status-subtitle">{accountStatus}</span>
+                </div>
+                <span className={`status-pill ${statusClass}`}>{accountStatus}</span>
+              </div>
+            </section>
+
+            <div className="menu-list">
+              {menuItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="menu-item-button"
+                  onClick={() => handleMenuClick(item.label)}
+                >
+                  <div className="menu-item-left">
+                    <span className="menu-item-icon">{item.icon}</span>
+                    <span className="menu-item-text">{item.label}</span>
+                  </div>
+                  {item.hasChevron && (
+                    <span className="menu-chevron">
+                      <ChevronRightIcon />
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <section className="support-info-section">
+              <h2 className="support-title">Help & Support</h2>
+              <p className="support-description">
+                For account, request or penalty help, visit the SSG Office, CTU Argao Campus.
+              </p>
+            </section>
+
+            <button type="button" className="logout-button" onClick={onLogout}>
+              Logout
             </button>
-          ))}
-        </div>
+          </>
+        ) : (
+          <div className="personal-info-container">
+            <header className="personal-info-header">
+              <button
+                type="button"
+                className="personal-info-back-button"
+                aria-label="Return to profile menu"
+                onClick={returnToProfileMenu}
+              >
+                <BackIcon />
+              </button>
+              <h1 className="personal-info-title">Personal Information</h1>
+            </header>
 
-        <section className="support-info-section">
-          <h2 className="support-title">Help & Support</h2>
-          <p className="support-description">
-            For account, request or penalty help, visit the SSG Office, CTU Argao Campus.
-          </p>
-        </section>
+            {/* =========================================================
+                PERSONAL INFORMATION SECTION
+            ========================================================= */}
+            <section className="personal-info-content">
+              <div className="personal-avatar-section">
+                <div className="personal-avatar-wrapper">
+                  <img
+                    src={photoPreview || AvatarImage}
+                    alt="Selected profile"
+                    className="personal-avatar-image"
+                  />
+                  <button
+                    type="button"
+                    className="personal-camera-badge"
+                    aria-label="Select profile photo"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                      <circle cx="12" cy="13" r="4" />
+                    </svg>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="personal-change-photo"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  Change Photo
+                </button>
+                <input
+                  ref={fileInputRef}
+                  className="personal-photo-input"
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoSelection}
+                  aria-label="Choose profile photo"
+                />
+              </div>
 
-        <button type="button" className="logout-button" onClick={onLogout}>
-          Logout
-        </button>
+              <form className="personal-info-form" onSubmit={handlePersonalSubmit}>
+                <div className="personal-form-card">
+                  <div className="personal-form-group">
+                    <label htmlFor="personal-full-name">
+                      Full Name <span className="personal-required">*</span>
+                    </label>
+                    <input
+                      id="personal-full-name"
+                      type="text"
+                      value={formData.fullName}
+                      onChange={handlePersonalChange('fullName')}
+                      required
+                    />
+                  </div>
+
+                  <div className="personal-form-group">
+                    <label htmlFor="personal-student-id">
+                      Student ID <span className="personal-required">*</span>
+                    </label>
+                    <input
+                      id="personal-student-id"
+                      type="text"
+                      value={formData.studentId}
+                      onChange={handlePersonalChange('studentId')}
+                      required
+                    />
+                  </div>
+
+                  <div className="personal-form-group">
+                    <label htmlFor="personal-course-section">
+                      Course / Section <span className="personal-required">*</span>
+                    </label>
+                    <div className="personal-select-wrapper">
+                      <select
+                        id="personal-course-section"
+                        value={formData.courseSection}
+                        onChange={handlePersonalChange('courseSection')}
+                        required
+                      >
+                        {formData.courseSection &&
+                          !courseOptions.includes(formData.courseSection) && (
+                            <option value={formData.courseSection}>
+                              {formData.courseSection}
+                            </option>
+                          )}
+                        {courseOptions.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                      <svg className="personal-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <div className="personal-form-group">
+                    <label htmlFor="personal-email">
+                      Email <span className="personal-required">*</span>
+                    </label>
+                    <input
+                      id="personal-email"
+                      type="email"
+                      value={formData.email}
+                      onChange={handlePersonalChange('email')}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="personal-actions-stack">
+                  <button type="submit" className="personal-save-button">
+                    Save Changes
+                  </button>
+                  <button
+                    type="button"
+                    className="personal-cancel-button"
+                    onClick={returnToProfileMenu}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+
+              <p className="personal-helper-note">
+                * Required. Check all required fields and use a valid email before saving.
+              </p>
+            </section>
+          </div>
+        )}
       </main>
 
       <nav className="bottom-nav" aria-label="Main navigation">
