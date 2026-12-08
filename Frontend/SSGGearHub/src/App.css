@@ -3337,6 +3337,185 @@ BROWSE PAGE STYLES
     transform: scale(0.98);
 }
 
+/* =========================================================
+   ABOUT SSG GEARHUB SECTION
+   ========================================================= */
+
+.profile-page .about-ssg-container {
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    color: #1e293b;
+}
+
+.profile-page .about-ssg-header {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0 -16px 2px;
+    padding: 6px 16px 8px;
+}
+
+.profile-page .about-ssg-back-button {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #1e293b;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.profile-page .about-ssg-back-button:hover {
+    background: #f1f5f9;
+}
+
+.profile-page .about-ssg-back-button:focus-visible {
+    outline: 2px solid #b91c1c;
+    outline-offset: 2px;
+}
+
+.profile-page .about-ssg-header-title {
+    margin: 0;
+    color: #1e293b;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.profile-page .about-ssg-main {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0 32px;
+}
+
+.profile-page .about-ssg-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 10px 0 28px;
+}
+
+.profile-page .about-ssg-logo-wrap {
+    width: 120px;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-page .about-ssg-logo-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.profile-page .about-ssg-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-page .about-ssg-brand-title {
+    display: flex;
+    flex-direction: column;
+    line-height: 0.98;
+}
+
+.profile-page .brand-ssg {
+    color: #a31616;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.profile-page .brand-gearhub {
+    color: #2d3748;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.profile-page .about-ssg-tagline {
+    margin: 6px 0 18px;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+
+.profile-page .about-ssg-subtitle {
+    margin: 0;
+    color: #475569;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.profile-page .about-ssg-card {
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.profile-page .about-ssg-card-title {
+    margin: 0 0 12px;
+    color: #1e293b;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.profile-page .about-ssg-card-body {
+    margin: 0;
+    padding-left: 12px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.profile-page .about-ssg-location {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 0 10px;
+}
+
+.profile-page .about-ssg-pin {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.profile-page .about-ssg-location-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-page .about-ssg-location-title {
+    margin: 0 0 2px;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.profile-page .about-ssg-location-detail {
+    margin: 0;
+    color: #64748b;
+    font-size: 14.4px;
+    line-height: 1.38;
+}
+
 @media (max-width: 480px) {
     .profile-page.mobile-container {
         max-width: 100%;
