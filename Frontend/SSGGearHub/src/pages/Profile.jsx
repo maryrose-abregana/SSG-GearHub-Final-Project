@@ -4,6 +4,46 @@ import AvatarImage from '../assets/Avatar.svg';
 const getDisplayText = (value, fallback) =>
   typeof value === 'string' && value.trim() ? value.trim() : fallback;
 
+const DEFAULT_NOTIFICATION_PREFERENCES = {
+  requests: true,
+  reminders: true,
+  penalties: false,
+};
+
+const getNotificationStorageId = (user) =>
+  user?.id ||
+  user?.studentId ||
+  user?.email ||
+  user?.fullName?.trim() ||
+  'current-user';
+
+const getNotificationStorageKey = (user) =>
+  `gearhub-notification-preferences:${encodeURIComponent(
+    getNotificationStorageId(user)
+  )}`;
+
+const loadNotificationPreferences = (user) => {
+  try {
+    const saved = window.sessionStorage.getItem(getNotificationStorageKey(user));
+    if (!saved) return { ...DEFAULT_NOTIFICATION_PREFERENCES };
+
+    const parsed = JSON.parse(saved);
+    return {
+      requests: typeof parsed.requests === 'boolean'
+        ? parsed.requests
+        : DEFAULT_NOTIFICATION_PREFERENCES.requests,
+      reminders: typeof parsed.reminders === 'boolean'
+        ? parsed.reminders
+        : DEFAULT_NOTIFICATION_PREFERENCES.reminders,
+      penalties: typeof parsed.penalties === 'boolean'
+        ? parsed.penalties
+        : DEFAULT_NOTIFICATION_PREFERENCES.penalties,
+    };
+  } catch {
+    return { ...DEFAULT_NOTIFICATION_PREFERENCES };
+  }
+};
+
 const BackIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M19 12H5" />
@@ -122,6 +162,11 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     confirmPassword: '',
   });
   const [changePasswordError, setChangePasswordError] = useState('');
+  const [savedNotificationPreferences, setSavedNotificationPreferences] =
+    useState(() => loadNotificationPreferences(user));
+  const [notificationPreferences, setNotificationPreferences] =
+    useState(() => loadNotificationPreferences(user));
+  const [notificationSaveMessage, setNotificationSaveMessage] = useState('');
 
   const courseOptions = [
     'BSIT - 3A',
@@ -193,6 +238,16 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     setActiveView('change-password');
   };
 
+  const openNotificationPreferences = () => {
+    clearChangePasswordForm();
+    resetPersonalForm();
+    const savedPreferences = loadNotificationPreferences(user);
+    setSavedNotificationPreferences(savedPreferences);
+    setNotificationPreferences(savedPreferences);
+    setNotificationSaveMessage('');
+    setActiveView('notification-preferences');
+  };
+
   const handleMenuClick = (label) => {
     if (label === 'Personal Information') {
       openPersonalInformation();
@@ -200,6 +255,10 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     }
     if (label === 'Change Password') {
       openChangePassword();
+      return;
+    }
+    if (label === 'Notification Preferences') {
+      openNotificationPreferences();
     }
   };
 
@@ -274,6 +333,44 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
     window.alert(
       'Frontend demonstration completed. Your account password was not changed.'
     );
+  };
+
+  const hasUnsavedNotificationChanges =
+    notificationPreferences.requests !== savedNotificationPreferences.requests ||
+    notificationPreferences.reminders !== savedNotificationPreferences.reminders ||
+    notificationPreferences.penalties !== savedNotificationPreferences.penalties;
+
+  const handleNotificationToggle = (key) => {
+    setNotificationPreferences((current) => ({
+      ...current,
+      [key]: !current[key],
+    }));
+    setNotificationSaveMessage('');
+  };
+
+  const handleNotificationSave = (event) => {
+    event.preventDefault();
+
+    try {
+      window.sessionStorage.setItem(
+        getNotificationStorageKey(user),
+        JSON.stringify(notificationPreferences)
+      );
+      setSavedNotificationPreferences(notificationPreferences);
+      setNotificationSaveMessage(
+        'Preferences saved for this browser tab. This is a frontend demonstration.'
+      );
+    } catch {
+      setNotificationSaveMessage(
+        'Preferences could not be saved in this browser tab.'
+      );
+    }
+  };
+
+  const handleNotificationCancel = () => {
+    setNotificationPreferences(savedNotificationPreferences);
+    setNotificationSaveMessage('');
+    setActiveView('profile');
   };
 
   return (
@@ -480,6 +577,130 @@ export default function Profile({ user, onNavigate, onLogout, onUpdateUser }) {
               <p className="personal-helper-note">
                 * Required. Check all required fields and use a valid email before saving.
               </p>
+            </section>
+          </div>
+        ) : activeView === 'notification-preferences' ? (
+          <div className="notification-prefs-container">
+            <header className="notification-prefs-header">
+              <button
+                type="button"
+                className="notification-prefs-back-button"
+                aria-label="Return to profile menu"
+                onClick={returnToProfileMenu}
+              >
+                <BackIcon />
+              </button>
+              <h1 className="notification-prefs-title">
+                Notification Preferences
+              </h1>
+            </header>
+
+            {/* =========================================================
+                NOTIFICATION PREFERENCES SECTION
+            ========================================================= */}
+            <section className="notification-prefs-content">
+              <p className="notification-prefs-subtitle">
+                Choose which notification categories you receive.
+              </p>
+
+              <section
+                className={`notification-prefs-unsaved-banner ${
+                  hasUnsavedNotificationChanges ? 'is-dirty' : ''
+                }`}
+                role="status"
+              >
+                <h2>Changes are not saved yet</h2>
+                <p>
+                  Select Save to apply these preferences. Cancel leaves your saved
+                  preferences unchanged.
+                </p>
+              </section>
+
+              <form
+                className="notification-prefs-form"
+                onSubmit={handleNotificationSave}
+              >
+                <section className="notification-prefs-card">
+                  {[
+                    {
+                      key: 'requests',
+                      title: 'Requests',
+                      description: 'Request submissions and status updates.',
+                    },
+                    {
+                      key: 'reminders',
+                      title: 'Reminders',
+                      description: 'Borrowing and return reminders.',
+                    },
+                    {
+                      key: 'penalties',
+                      title: 'Penalties',
+                      description: 'Updates about penalties recorded by the office.',
+                    },
+                  ].map((category, index, categories) => {
+                    const isOn = Boolean(notificationPreferences[category.key]);
+                    return (
+                      <div key={category.key}>
+                        <div className="notification-pref-row">
+                          <div className="notification-pref-info">
+                            <span className="notification-pref-title">
+                              {category.title}
+                            </span>
+                            <span className="notification-pref-description">
+                              {category.description}
+                            </span>
+                          </div>
+                          <div className="notification-pref-toggle-group">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={isOn}
+                              aria-label={`${category.title} notifications`}
+                              className={`notification-toggle-switch ${
+                                isOn ? 'on' : 'off'
+                              }`}
+                              onClick={() =>
+                                handleNotificationToggle(category.key)
+                              }
+                            >
+                              <span className="notification-toggle-thumb" />
+                            </button>
+                            <span className="notification-toggle-state">
+                              {isOn ? 'On' : 'Off'}
+                            </span>
+                          </div>
+                        </div>
+                        {index < categories.length - 1 && (
+                          <div className="notification-pref-divider" />
+                        )}
+                      </div>
+                    );
+                  })}
+                </section>
+
+                {notificationSaveMessage && (
+                  <p className="notification-prefs-save-message" role="status">
+                    {notificationSaveMessage}
+                  </p>
+                )}
+
+                <p className="notification-prefs-helper-note">
+                  These categories match Notifications: Requests, Reminders and Penalties.
+                </p>
+
+                <div className="notification-prefs-actions-stack">
+                  <button type="submit" className="notification-prefs-save-button">
+                    Save
+                  </button>
+                  <button
+                    type="button"
+                    className="notification-prefs-cancel-button"
+                    onClick={handleNotificationCancel}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
             </section>
           </div>
         ) : (
