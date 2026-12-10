@@ -1,53 +1,87 @@
 import { useMemo, useState } from 'react';
 import Icon from '../../components/Icon';
-import { getRequestEquipment, getRequestStudentName, formatRequestDate } from '../../requestHelpers';
+import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
+import { formatRequestDate, getRequestEquipment, getRequestStudentName } from '../../requestHelpers';
 
-const ReturnsConditionCheck = ({ equipment, requests }) => {
-    const returnRequests = useMemo(() => requests
-        .filter((request) => ['Return Requested', 'Borrowed', 'Returned'].includes(request.status))
-        .sort((left, right) => new Date(right.submittedAt || 0) - new Date(left.submittedAt || 0)),
+const conditionOptions = ['Good', 'Minor Damage', 'Major Damage', 'Missing or Lost'];
+const readTimestamp = (value) => {
+    const timestamp = Date.parse(value || '');
+    return Number.isFinite(timestamp) ? timestamp : 0;
+};
+
+const ReturnsConditionCheck = ({ equipment, requests, token, onReturnConfirmed, onRefreshRequests }) => {
+    const returnRequests = useMemo(() => [...requests]
+        .filter((request) => request.status === 'Return Requested')
+        .sort((left, right) => readTimestamp(right.returnRequestedAt) - readTimestamp(left.returnRequestedAt)),
     [requests]);
-    const initial = returnRequests.find((request) => request.status === 'Return Requested') || returnRequests[0];
-    const [selectedId, setSelectedId] = useState(initial?.requestId || '');
-    const [condition, setCondition] = useState('Good');
-    const [receivedQuantity, setReceivedQuantity] = useState(initial ? String(initial.quantity || 1) : '1');
-    const [accessoriesResolved, setAccessoriesResolved] = useState(false);
+    const [selectedId, setSelectedId] = useState(returnRequests[0]?.requestId || '');
+    const [condition, setCondition] = useState('');
     const [inspectionNotes, setInspectionNotes] = useState('');
-    const [confirming, setConfirming] = useState(false);
-    const [confirmed, setConfirmed] = useState(false);
-    const [inspectionSubmitted, setInspectionSubmitted] = useState(false);
-    const [evidenceConfirmed, setEvidenceConfirmed] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
 
     const selected = returnRequests.find((request) => request.requestId === selectedId);
     const item = selected ? getRequestEquipment(selected, equipment) : null;
 
-    const selectReturn = (request) => {
+    const selectRequest = (request) => {
         setSelectedId(request.requestId);
-        setCondition('Good');
-        setReceivedQuantity(String(request.quantity || 1));
-        setAccessoriesResolved(false);
+        setCondition('');
         setInspectionNotes('');
-        setConfirming(false);
-        setConfirmed(false);
-        setInspectionSubmitted(false);
-        setEvidenceConfirmed(false);
+        setError('');
         setNotice('');
     };
 
-    const canSubmit = Boolean(selected) && Number(receivedQuantity) > 0
-        && Number(receivedQuantity) <= Number(selected.quantity || 0);
+    const confirmReturn = async () => {
+        if (!selected || submitting) return;
+        if (selected.status !== 'Return Requested') {
+            setError('Only requests with status Return Requested can be confirmed. Refresh the return queue and try again.');
+            return;
+        }
+        if (isPreviewMode || !token) {
+            setError('Return confirmation requires a real Admin or SSG Staff session.');
+            return;
+        }
+        if (!condition.trim()) {
+            setError('Select a return condition.');
+            return;
+        }
+        if (condition.trim().length > 50) {
+            setError('Return condition must be 50 characters or fewer.');
+            return;
+        }
+        if (inspectionNotes.trim().length > 500) {
+            setError('Inspection notes must be 500 characters or fewer.');
+            return;
+        }
 
-    const confirmReturn = () => {
-        setConfirmed(true);
-        setConfirming(false);
-        setNotice('Return confirmation recorded in preview mode.');
-    };
+        setSubmitting(true);
+        setError('');
+        setNotice('');
 
-    const submitInspection = () => {
-        if (!canSubmit) return;
-        setInspectionSubmitted(true);
-        setNotice('Return inspection submitted in preview mode.');
+        try {
+            const updatedRequest = await apiRequest(
+                `/borrowing-requests/${encodeURIComponent(selected.requestId)}/confirm-return`,
+                {
+                    method: 'PATCH',
+                    token,
+                    body: {
+                        returnCondition: condition.trim(),
+                        inspectionNotes: inspectionNotes.trim() || null,
+                    },
+                },
+            );
+
+            onReturnConfirmed?.(updatedRequest);
+            setNotice(`${selected.requestId} was confirmed as returned.`);
+        } catch (requestError) {
+            setError(getApiErrorMessage(requestError));
+            if (requestError?.status !== 401 && requestError?.status !== 403) {
+                onRefreshRequests?.();
+            }
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -55,202 +89,138 @@ const ReturnsConditionCheck = ({ equipment, requests }) => {
             <div className="admin-page-heading">
                 <div>
                     <h1>Returns &amp; Condition Check</h1>
-                    <p>Sample environment · Snapshot as of {new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date())}</p>
+                    <p>Confirm physical return and restore equipment stock.</p>
                 </div>
+                <span className="admin-date-note">Live records</span>
             </div>
 
             <p className="admin-data-banner" role="status">
-                Preview mode: condition checks update only for this screen and are not saved.
+                Only requests with status “Return Requested” can be confirmed. The confirmed quantity is restored in full.
             </p>
 
+            {isPreviewMode && <p className="admin-data-banner" role="status">Return confirmation is disabled in sample preview because this workflow requires an authenticated session.</p>}
+            {notice && <p className="request-inline-success" role="status"><Icon name="check" size={17} />{notice}</p>}
+            {error && <p className="request-inline-error" role="alert"><Icon name="alert" size={17} />{error}</p>}
+
             <section className="admin-panel return-queue-panel">
-                <div className="return-queue-heading">
+                <div className="admin-panel-header">
                     <div>
                         <h2>Return request queue</h2>
-                        <p>All returns, pending physical receipt and completed inspections.</p>
+                        <span>{returnRequests.length} awaiting physical confirmation</span>
                     </div>
-                    <span>Status: awaiting physical return</span>
                 </div>
                 <div className="return-request-list">
                     {returnRequests.map((request) => (
                         <button
                             className={`return-request-card${selectedId === request.requestId ? ' is-selected' : ''}`}
                             key={request.requestId}
-                            onClick={() => selectReturn(request)}
+                            onClick={() => selectRequest(request)}
                             type="button"
                         >
-                            <span className={`return-request-avatar ${request.status === 'Returned' ? 'returned' : ''}`}>
-                                {request.status === 'Returned' ? <Icon name="check" size={17} /> : <span>{String(getRequestStudentName(request)).charAt(0)}</span>}
-                            </span>
+                            <span className="return-request-avatar"><span>{String(getRequestStudentName(request)).charAt(0)}</span></span>
                             <div>
-                                <strong>{request.requestId} · RET-2026-013 · {getRequestStudentName(request)} <small>{request.status}</small></strong>
-                                <p>{getRequestEquipment(request, equipment)?.name || 'Equipment'} · Qty {request.quantity || 1} · Due {formatRequestDate(request.expectedReturnDate, true)} ·
-                                    {' '}{request.status === 'Returned' ? 'Returned and inspected' : 'Return requested'}</p>
+                                <strong>{request.requestId} · {getRequestStudentName(request)}</strong>
+                                <p>{getRequestEquipment(request, equipment)?.name || request.equipmentId} · Qty {request.quantity || 1} · Due {formatRequestDate(request.expectedReturnDate, true)}</p>
                             </div>
-                            <span className={`admin-status ${request.status === 'Returned' ? 'returned' : 'return-requested'}`}>
-                                {request.status === 'Returned' ? 'Completed' : 'Overdue'}
-                            </span>
+                            <span className="admin-status return-requested">Return Requested</span>
                             <span className="return-request-view">View</span>
                         </button>
                     ))}
+                    {returnRequests.length === 0 && (
+                        <div className="request-empty-row">
+                            <strong>No returns awaiting confirmation</strong>
+                            <span>Returned requests are removed from this queue after successful confirmation.</span>
+                        </div>
+                    )}
                 </div>
             </section>
 
             {selected && (
-                <>
-                    <section className="admin-panel selected-return-panel">
-                        <div className="selected-return-heading">
-                            <div>
-                                <h2>Selected return</h2>
-                                <p>{selected.requestId} · {getRequestStudentName(selected)}</p>
-                            </div>
-                            <div>
-                                <span>Status: awaiting physical return</span>
-                                <strong>Overdue</strong>
-                            </div>
+                <section className="admin-panel condition-check-panel">
+                    <div className="admin-panel-header">
+                        <div>
+                            <h2>Condition check</h2>
+                            <span>{selected.requestId} · {getRequestStudentName(selected)}</span>
                         </div>
-                        <div className="selected-return-table">
-                            <div><span>Borrower</span><strong>{getRequestStudentName(selected)}</strong></div>
-                            <div><span>Equipment</span><strong>{item?.name || getRequestEquipment(selected, equipment)?.name || selected.equipmentId}</strong></div>
-                            <div><span>Quantity</span><strong>{selected.quantity || 1}</strong></div>
-                            <div><span>Released</span><strong>{formatRequestDate(selected.releasedAt, true)}</strong></div>
-                            <div><span>Due</span><strong>{formatRequestDate(selected.expectedReturnDate, true)}</strong></div>
-                            <div><span>Return requested</span><strong>{formatRequestDate(selected.submittedAt, true)}</strong></div>
-                            <div><span>Actual return date</span><strong>{formatRequestDate(selected.actualReturnDate, true)}</strong></div>
-                        </div>
-                    </section>
+                        <span className="admin-status return-requested">Awaiting confirmation</span>
+                    </div>
 
-                    <section className="admin-panel condition-check-panel">
-                        <div className="condition-heading">
-                            <div>
-                                <h2>Condition check</h2>
-                                <p>Inspection not started · awaiting physical receipt</p>
-                            </div>
-                            <span>Inspection: Not Started</span>
-                        </div>
-                        <div className="condition-grid">
-                            <div>
-                                <span className="condition-field-label">Condition of release</span>
-                                <div className="condition-readonly">Good</div>
-                            </div>
-                            <div>
-                                <span className="condition-field-label">Current condition <b>*</b> – not assessed</span>
-                                <div className="condition-options" role="radiogroup" aria-label="Current condition">
-                                    {['Good', 'Minor Damage', 'Major Damage', 'Missing or Lost'].map((option) => (
-                                        <button
-                                            className={condition === option ? 'is-selected' : ''}
-                                            key={option}
-                                            onClick={() => setCondition(option)}
-                                            type="button"
-                                        >
-                                            {option}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                            <label>
-                                <span className="condition-field-label">Inspection notes</span>
-                                <textarea
-                                    onChange={(event) => setInspectionNotes(event.target.value)}
-                                    placeholder="Add inspection findings, damage notes, or missing accessories here."
-                                    value={inspectionNotes}
-                                />
-                            </label>
-                            <label>
-                                <span className="condition-field-label">Received quantity</span>
-                                <input
-                                    min="0"
-                                    max={selected.quantity || 1}
-                                    onChange={(event) => setReceivedQuantity(event.target.value)}
-                                    type="number"
-                                    value={receivedQuantity}
-                                />
-                            </label>
-                            <label className="condition-checkbox">
-                                <input
-                                    checked={accessoriesResolved}
-                                    onChange={(event) => setAccessoriesResolved(event.target.checked)}
-                                    type="checkbox"
-                                />
-                                <span>Accessories resolved</span>
-                            </label>
-                            <div>
-                                <span className="condition-field-label">Actual return date / time</span>
-                                <div className="condition-readonly">—</div>
-                            </div>
-                        </div>
+                    <div className="selected-return-table">
+                        <div><span>Borrower</span><strong>{getRequestStudentName(selected)}</strong></div>
+                        <div><span>Equipment</span><strong>{item?.name || selected.equipmentId}</strong></div>
+                        <div><span>Quantity</span><strong>{selected.quantity || 1}</strong></div>
+                        <div><span>Due</span><strong>{formatRequestDate(selected.expectedReturnDate, true)}</strong></div>
+                    </div>
 
-                        <label className="evidence-checkbox">
-                            <input
-                                checked={evidenceConfirmed}
-                                onChange={(event) => setEvidenceConfirmed(event.target.checked)}
-                                type="checkbox"
+                    <div className="condition-grid">
+                        <div>
+                            <span className="condition-field-label">Return condition <b>*</b></span>
+                            <div className="condition-options" role="radiogroup" aria-label="Return condition" aria-required="true">
+                                {conditionOptions.map((option, index) => (
+                                    <button
+                                        aria-checked={condition === option}
+                                        className={condition === option ? 'is-selected' : ''}
+                                        key={option}
+                                        onClick={() => setCondition(option)}
+                                        onKeyDown={(event) => {
+                                            const keyDirections = {
+                                                ArrowDown: 1,
+                                                ArrowRight: 1,
+                                                ArrowLeft: -1,
+                                                ArrowUp: -1,
+                                            };
+                                            let nextIndex;
+
+                                            if (Object.prototype.hasOwnProperty.call(keyDirections, event.key)) {
+                                                nextIndex = (index + keyDirections[event.key] + conditionOptions.length) % conditionOptions.length;
+                                            } else if (event.key === 'Home') {
+                                                nextIndex = 0;
+                                            } else if (event.key === 'End') {
+                                                nextIndex = conditionOptions.length - 1;
+                                            }
+
+                                            if (nextIndex !== undefined) {
+                                                event.preventDefault();
+                                                setCondition(conditionOptions[nextIndex]);
+                                                event.currentTarget.parentElement
+                                                    ?.querySelectorAll('[role="radio"]')[nextIndex]
+                                                    ?.focus();
+                                            }
+                                        }}
+                                        role="radio"
+                                        tabIndex={condition === option || (!condition && index === 0) ? 0 : -1}
+                                        type="button"
+                                        disabled={submitting}
+                                    >
+                                        {option}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        <label>
+                            <span className="condition-field-label">Inspection notes</span>
+                            <textarea
+                                maxLength={500}
+                                onChange={(event) => setInspectionNotes(event.target.value)}
+                                placeholder="Add inspection findings or damage notes."
+                                value={inspectionNotes}
+                                disabled={submitting}
                             />
-                            <span>Admin confirms physical receipt before inspection submission</span>
-                            <button
-                                onClick={() => setNotice('Photo evidence added in preview mode.')}
-                                type="button"
-                            >
-                                Add photo evidence
-                            </button>
                         </label>
+                    </div>
 
-                        <div className="condition-submit-row">
-                            <p>Submit: Return inspection first. Confirm Return only after receipt and inspection are complete.</p>
-                            <div>
-                                <button
-                                    className="request-cancel-button"
-                                    disabled={!canSubmit || !evidenceConfirmed}
-                                    onClick={submitInspection}
-                                    type="button"
-                                >
-                                    Submit Return Inspection
-                                </button>
-                                <button
-                                    className="request-action-button confirm-return-button"
-                                    disabled={!canSubmit || !inspectionSubmitted}
-                                    onClick={() => setConfirming(true)}
-                                    type="button"
-                                >
-                                    Confirm Return
-                                </button>
-                            </div>
-                        </div>
-                    </section>
-
-                    {confirming && (
-                        <section className="admin-panel confirm-return-dialog" role="dialog" aria-modal="true">
-                            <h2>Confirm return</h2>
-                            <p>This action records the return and sends a notification to the borrower. Physical review remains a separate step.</p>
-                            <div className="confirm-return-checklist">
-                                <label><input type="checkbox" checked disabled /><span>Physical receipt confirmed</span></label>
-                                <label><input type="checkbox" checked disabled /><span>Inspection submitted</span></label>
-                                <label><input type="checkbox" checked readOnly /><span>Notify borrower on confirmation</span></label>
-                            </div>
-                            <div className="confirm-return-items">
-                                <strong>Good</strong><span>Restores available quantity</span>
-                                <strong>Minor Damage</strong><span>Moves to repair / unavailable</span>
-                                <strong>Major Damage</strong><span>Decreases separately with policy</span>
-                                <strong>Missing or Lost</strong><span>Decreases separately with policy</span>
-                            </div>
-                            <div className="confirm-return-actions">
-                                <button className="request-cancel-button" onClick={() => setConfirming(false)} type="button">Cancel</button>
-                                <button className="request-action-button" onClick={confirmReturn} type="button">Confirm</button>
-                            </div>
-                        </section>
-                    )}
-
-                    {confirmed && (
-                        <div className="request-inline-success" role="status">
-                            <Icon name="check" size={17} /> {notice}
-                        </div>
-                    )}
-                    {!confirmed && notice && (
-                        <div className="request-inline-success" role="status">
-                            <Icon name="check" size={17} /> {notice}
-                        </div>
-                    )}
-                </>
+                    <div className="condition-submit-row">
+                        <p>Confirming the return restores the full requested quantity and records the returned status.</p>
+                        <button
+                            className="request-action-button confirm-return-button"
+                            disabled={submitting || selected.status !== 'Return Requested' || !condition.trim() || isPreviewMode || !token}
+                            onClick={confirmReturn}
+                            type="button"
+                        >
+                            {submitting ? 'Confirming…' : 'Confirm Return'}
+                        </button>
+                    </div>
+                </section>
             )}
         </div>
     );

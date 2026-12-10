@@ -120,7 +120,7 @@ const EquipmentManagement = ({
         : '—';
 
     const metrics = [
-        { label: 'Total equipment', value: totalStock, detail: `${equipment.length} equipment types · ${equipment.length} records`, icon: 'equipment', color: '' },
+        { label: 'Total stock units', value: totalStock, detail: `${equipment.length} inventory records`, icon: 'equipment', color: '' },
         { label: 'Available', value: availableStock, detail: 'Ready for reservation or release', icon: 'check', color: 'teal' },
         { label: 'Borrowed', value: borrowedStock, detail: 'Active borrowing units', icon: 'records', color: 'blue' },
         { label: 'Repair', value: repairStock, detail: hasRepairData ? 'Damaged or under maintenance' : 'Not tracked by API', icon: 'alert', color: 'gold' },
@@ -338,7 +338,7 @@ const EquipmentManagement = ({
             <section className="admin-panel equipment-list-panel" aria-label="Equipment inventory">
                 <div className="admin-panel-header equipment-list-heading">
                     <div>
-                        <h2>Inventory sample</h2>
+                        <h2>{isPreviewMode ? 'Preview inventory' : 'Equipment inventory'}</h2>
                         <span>{equipment.length} equipment types · {filteredInventory.length} records shown</span>
                     </div>
                     <div className="equipment-heading-actions">
@@ -432,7 +432,7 @@ const EquipmentManagement = ({
                                     <td>
                                         <div className="equipment-row-actions">
                                             <button className="request-view-button" onClick={() => onViewEquipment?.(item.equipmentId)} type="button">View</button>
-                                            <button className="request-mini-action" onClick={() => selectEquipment(item)} type="button">Edit</button>
+                                            <button className="request-view-button" onClick={() => selectEquipment(item)} type="button">Edit</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -441,8 +441,10 @@ const EquipmentManagement = ({
                                 <tr>
                                     <td colSpan="11">
                                         <div className="request-empty-row">
-                                            <strong>No equipment found</strong>
-                                            <span>Try changing the search or filters.</span>
+                                            <strong>{equipment.length === 0 ? 'No equipment records yet' : 'No equipment matches these filters'}</strong>
+                                            <span>{equipment.length === 0
+                                                ? 'Add equipment to begin building the inventory.'
+                                                : 'Try changing the search or filters.'}</span>
                                         </div>
                                     </td>
                                 </tr>
@@ -468,7 +470,7 @@ const EquipmentManagement = ({
                         <h2>Add/Edit equipment</h2>
                         <span>Update equipment details and check inventory totals.</span>
                     </div>
-                    <span className="equipment-record-count">Sample data</span>
+                    <span className="equipment-record-count">{isPreviewMode ? 'Preview data' : 'Live data'}</span>
                 </div>
 
                 <div className="equipment-forms-grid">

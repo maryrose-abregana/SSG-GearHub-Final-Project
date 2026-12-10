@@ -290,9 +290,8 @@ const BorrowingRecords = ({ adminName, equipment, onReleased, requests, token })
                     <table className="request-table borrowing-table">
                         <thead>
                             <tr>
-                                <th>Record ID</th>
+                                <th>Equipment</th>
                                 <th>Borrower</th>
-                                <th>Item</th>
                                 <th>Qty</th>
                                 <th>Approval</th>
                                 <th>Release</th>
@@ -309,9 +308,11 @@ const BorrowingRecords = ({ adminName, equipment, onReleased, requests, token })
 
                                 return (
                                     <tr className={selectedRequestId === request.requestId ? 'is-selected' : ''} key={request.requestId}>
-                                        <td><strong>{request.requestId}</strong></td>
+                                        <td className="admin-record-equipment-cell">
+                                            <strong>{item?.name || request.equipmentId || 'Equipment'}</strong>
+                                            <small>{request.equipmentId || 'Equipment ID unavailable'}</small>
+                                        </td>
                                         <td>{getRequestStudentName(request)}</td>
-                                        <td>{item?.name || request.equipmentId}</td>
                                         <td>{request.quantity || 1}</td>
                                         <td>{request.reviewedAt ? formatRequestDate(request.reviewedAt) : request.status === 'Approved' ? 'Approved' : '—'}</td>
                                         <td>{request.releasedAt ? formatRequestDate(request.releasedAt) : '—'}</td>
@@ -336,7 +337,7 @@ const BorrowingRecords = ({ adminName, equipment, onReleased, requests, token })
                             })}
                             {visibleRequests.length === 0 && (
                                 <tr>
-                                    <td colSpan="9">
+                                    <td colSpan="8">
                                         <div className="request-empty-row">
                                             <strong>No borrowing records found</strong>
                                             <span>Try another status, search term, or submitted date.</span>
@@ -359,7 +360,15 @@ const BorrowingRecords = ({ adminName, equipment, onReleased, requests, token })
                         <h2>Release record</h2>
                         <span>Confirm the equipment handover for the selected borrowing record.</span>
                     </div>
-                    {selectedRequest && <span className="borrowing-record-badge">{selectedRequest.requestId}</span>}
+                    {selectedRequest && (
+                        <span
+                            aria-label={`Request ID ${selectedRequest.requestId}`}
+                            className="borrowing-record-badge"
+                            title={`Request ID: ${selectedRequest.requestId}`}
+                        >
+                            {selectedRequest.requestId}
+                        </span>
+                    )}
                 </div>
 
                 {!selectedRequest ? (

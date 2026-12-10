@@ -171,9 +171,9 @@ const RequestManagement = ({ requests, equipment, penalties, onSelectRequest }) 
                     <table className="admin-table request-table">
                         <thead>
                             <tr>
-                                <th>Request ID</th>
+                                <th>Equipment</th>
                                 <th>Student</th>
-                                <th>Equipment + Qty</th>
+                                <th>Quantity</th>
                                 <th>Request date</th>
                                 <th>Borrowing date</th>
                                 <th>Status</th>
@@ -185,9 +185,12 @@ const RequestManagement = ({ requests, equipment, penalties, onSelectRequest }) 
                                 const item = getRequestEquipment(request, equipment);
                                 return (
                                     <tr key={request.requestId}>
-                                        <td><strong>{request.requestId}</strong></td>
+                                        <td className="admin-request-equipment-cell">
+                                            <strong>{item?.name || request.equipmentId || 'Equipment'}</strong>
+                                            <small>{request.equipmentId || 'Equipment ID unavailable'}</small>
+                                        </td>
                                         <td>{getRequestStudentName(request)}</td>
-                                        <td>{item?.name || request.equipmentId} · qty {request.quantity}</td>
+                                        <td>Qty {request.quantity}</td>
                                         <td>{formatRequestDate(request.submittedAt)}</td>
                                         <td>{formatRequestDate(request.intendedBorrowingDate)}</td>
                                         <td>

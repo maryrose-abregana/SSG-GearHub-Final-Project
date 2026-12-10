@@ -127,6 +127,7 @@ namespace ssg_gearhub_api.Services.Users
             var secretKey = jwtSettings["SecretKey"]
                 ?? throw new InvalidOperationException(
                     "JWT Secret Key is missing.");
+        
 
             var issuer = jwtSettings["Issuer"];
             var audience = jwtSettings["Audience"];
@@ -192,6 +193,49 @@ namespace ssg_gearhub_api.Services.Users
                     AccountStatus = user.AccountStatus,
                     CreatedAt = user.CreatedAt
                 }
+            };
+        }
+
+        public async Task<UserResponseDto> RegisterStaffAsync(CreateStaffDto dto)
+        {
+            var email = dto.Email.Trim();
+
+            var existingUser = await _context.Users
+                .FirstOrDefaultAsync(u => u.Email == email);
+
+            if (existingUser != null)
+            {
+                throw new InvalidOperationException("Email is already registered.");
+            }
+
+            var staff = new User
+            {
+                UserId = Guid.NewGuid(),
+                Role = "SSGStaff",
+                StudentId = null,
+                FullName = dto.FullName.Trim(),
+                CourseSection = null,
+                Email = email,
+                AccountStatus = "Active",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+
+            staff.PasswordHash = _passwordHasher.HashPassword(staff, dto.Password);
+
+            _context.Users.Add(staff);
+            await _context.SaveChangesAsync();
+
+            return new UserResponseDto
+            {
+                UserId = staff.UserId,
+                Role = staff.Role,
+                StudentId = staff.StudentId,
+                FullName = staff.FullName,
+                CourseSection = staff.CourseSection,
+                Email = staff.Email,
+                AccountStatus = staff.AccountStatus,
+                CreatedAt = staff.CreatedAt
             };
         }
     }

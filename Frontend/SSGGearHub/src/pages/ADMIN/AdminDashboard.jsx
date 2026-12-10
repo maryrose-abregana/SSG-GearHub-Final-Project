@@ -268,6 +268,42 @@ const AdminDashboard = ({ session, onLogout }) => {
             };
         });
     };
+    const updateConfirmedReturn = (updatedRequest) => {
+        setDashboardData((currentData) => {
+            if (!currentData) return currentData;
+
+            const existingRequest = currentData.requests.find(
+                (request) => request.requestId === updatedRequest.requestId,
+            );
+            const shouldRestoreStock = existingRequest
+                && String(existingRequest.status || '').toLowerCase() !== 'returned';
+
+            return {
+                ...currentData,
+                requests: currentData.requests.map((request) => (
+                    request.requestId === updatedRequest.requestId ? updatedRequest : request
+                )),
+                equipment: shouldRestoreStock
+                    ? currentData.equipment.map((item) => (
+                        item.equipmentId === updatedRequest.equipmentId
+                            ? {
+                                ...item,
+                                availableStock: Math.min(
+                                    item.totalStock,
+                                    Number(item.availableStock || 0) + Number(updatedRequest.quantity || 0),
+                                ),
+                            }
+                            : item
+                    ))
+                    : currentData.equipment,
+            };
+        });
+    };
+    const reloadDashboardData = () => {
+        setLoading(true);
+        setError('');
+        setReloadKey((currentKey) => currentKey + 1);
+    };
 
     return (
         <div className="admin-dashboard">
@@ -586,7 +622,10 @@ const AdminDashboard = ({ session, onLogout }) => {
                     ) : currentPage === 'returns' ? (
                         <ReturnsConditionCheck
                             equipment={equipment}
+                            onReturnConfirmed={updateConfirmedReturn}
+                            onRefreshRequests={reloadDashboardData}
                             requests={requests}
+                            token={session.token}
                         />
                     ) : currentPage === 'penalties' ? (
                         <PenaltyManagement

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon';
 import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
 import {
@@ -40,9 +40,8 @@ const FeedbackManagement = ({
     requests,
     token,
 }) => {
-    const enrichedFeedback = useMemo(() => feedback.map((entry, index) => {
-        const request = requests.find((item) => item.requestId === entry.requestId)
-            || requests.find((item) => String(item.userId || '').toLowerCase() === String(entry.userId || '').toLowerCase());
+    const enrichedFeedback = useMemo(() => feedback.map((entry) => {
+        const request = requests.find((item) => item.requestId === entry.requestId);
         const item = equipment.find((equipmentItem) => (
             equipmentItem.equipmentId === (entry.equipmentId || request?.equipmentId)
         ));
@@ -52,13 +51,26 @@ const FeedbackManagement = ({
             ...entry,
             request,
             equipmentItem: item,
-            studentName: entry.studentName || getRequestStudentName(request || { userId: entry.userId }),
+            studentName: entry.studentName || (request ? getRequestStudentName(request) : 'Student details unavailable'),
             studentId: entry.studentId || request?.studentId || 'Student ID unavailable',
             equipmentName: entry.equipmentName || item?.name || 'Equipment details unavailable',
-            displayId: entry.displayId
-                || (feedbackId.startsWith('FB-')
+            displayId: isPreviewMode && entry.displayId
+                ? entry.displayId
+                : feedbackId.startsWith('FB-')
                     ? feedbackId
-                    : `FB-${String(index + 1).padStart(3, '0')}`),
+                    : feedbackId
+                        ? `Feedback ${feedbackId.replace(/-/g, '').slice(0, 8).toUpperCase()}`
+                        : 'Feedback ID unavailable',
+            statusLabel: entry.status === 'Pending'
+                ? 'New'
+                : entry.status === 'Reviewed'
+                    ? 'Reviewed'
+                    : 'Unknown',
+            statusClass: entry.status === 'Pending'
+                ? statusClassName('Pending')
+                : entry.status === 'Reviewed'
+                    ? statusClassName('Reviewed')
+                    : 'unknown',
             averageRating: getAverageRating(entry),
         };
     }), [equipment, feedback, requests]);
@@ -89,7 +101,7 @@ const FeedbackManagement = ({
         { label: 'Total feedback', value: enrichedFeedback.length, icon: 'feedback', color: '' },
         { label: 'Average rating', value: averageRating ? averageRating.toFixed(1) : '—', icon: 'star', color: 'gold' },
         { label: 'New feedback', value: pendingCount, icon: 'email', color: 'blue' },
-        { label: 'Reviewed', value: reviewedCount, icon: 'check', color: 'teal' },
+        { label: 'Reviewed', value: reviewedCount, icon: 'check', color: 'green' },
     ];
 
     const filteredFeedback = enrichedFeedback.filter((entry) => {
@@ -98,6 +110,7 @@ const FeedbackManagement = ({
         const query = search.trim().toLowerCase();
         const matchesSearch = !query || [
             entry.displayId,
+            entry.feedbackId,
             entry.studentName,
             entry.studentId,
             entry.equipmentName,
@@ -112,6 +125,10 @@ const FeedbackManagement = ({
 
     const pageCount = Math.max(1, Math.ceil(filteredFeedback.length / pageSize));
     const visibleFeedback = filteredFeedback.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+    useEffect(() => {
+        setCurrentPage((page) => Math.min(page, pageCount));
+    }, [pageCount]);
 
     const selectFeedback = (entry) => {
         setSelectedFeedbackId(entry.feedbackId);
@@ -255,7 +272,7 @@ const FeedbackManagement = ({
                         <table className="request-table feedback-table">
                             <thead>
                                 <tr>
-                                    <th>ID</th>
+                                    <th>Feedback ID</th>
                                     <th>Student</th>
                                     <th>Equipment</th>
                                     <th>Borrowing ID</th>
@@ -270,7 +287,13 @@ const FeedbackManagement = ({
                                         key={entry.feedbackId}
                                     >
                                         <td>
-                                            <button className="feedback-id-button" onClick={() => selectFeedback(entry)} type="button">
+                                            <button
+                                                aria-label={`Feedback ID ${entry.feedbackId || 'unavailable'}`}
+                                                className="feedback-id-button"
+                                                onClick={() => selectFeedback(entry)}
+                                                title={entry.feedbackId || 'Feedback ID unavailable'}
+                                                type="button"
+                                            >
                                                 {entry.displayId}
                                             </button>
                                         </td>
@@ -366,8 +389,8 @@ const FeedbackManagement = ({
                                     <strong>{selectedFeedback.studentName}</strong>
                                     <small>{selectedFeedback.studentId}</small>
                                 </div>
-                                <span className={`admin-status ${statusClassName(selectedFeedback.status)}`}>
-                                    {selectedFeedback.status === 'Pending' ? 'New' : 'Reviewed'}
+                                <span className={`admin-status ${selectedFeedback.statusClass}`}>
+                                    {selectedFeedback.statusLabel}
                                 </span>
                             </div>
                             <div className="feedback-detail-rating">

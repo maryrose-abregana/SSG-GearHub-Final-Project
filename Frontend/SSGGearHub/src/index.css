@@ -2,16 +2,84 @@
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
   color: #172033;
   background: #fff;
+  /* Shared GearHub design tokens. Existing declarations remain literal in this phase. */
+  --gh-color-brand-primary: #B91C1C;
+  --gh-color-brand-dark: #7F1D1D;
+  --gh-color-brand-soft: #FEE2E2;
+  --gh-color-brand-tint: #FFF1F2;
+  --gh-color-surface: #FFFFFF;
+  --gh-color-page: #F8FAFC;
+  --gh-color-text: #1F2937;
+  --gh-color-text-muted: #6B7280;
+  --gh-color-border: #E5E7EB;
+  --gh-color-border-subtle: #F1F5F9;
+  --gh-color-success: #166534;
+  --gh-color-success-soft: #DCFCE7;
+  --gh-color-warning: #92400E;
+  --gh-color-warning-soft: #FEF3C7;
+  --gh-color-error: #B91C1C;
+  --gh-color-error-soft: #FEE2E2;
+  --gh-color-info: #1D4ED8;
+  --gh-color-info-soft: #DBEAFE;
+
+  --gh-space-1: 4px;
+  --gh-space-2: 8px;
+  --gh-space-3: 12px;
+  --gh-space-4: 16px;
+  --gh-space-5: 20px;
+  --gh-space-6: 24px;
+  --gh-space-8: 32px;
+  --gh-space-10: 40px;
+
+  --gh-font-sans: "Segoe UI", Arial, Helvetica, sans-serif;
+  --gh-font-size-page-title: 28px;
+  --gh-font-size-page-title-mobile: 23px;
+  --gh-font-size-section: 18px;
+  --gh-font-size-card-title: 16px;
+  --gh-font-size-body: 14px;
+  --gh-font-size-label: 13px;
+  --gh-font-size-button: 14px;
+  --gh-font-size-meta: 12px;
+  --gh-font-weight-regular: 400;
+  --gh-font-weight-medium: 500;
+  --gh-font-weight-semibold: 600;
+  --gh-line-height-tight: 1.2;
+  --gh-line-height-heading: 1.35;
+  --gh-line-height-body: 1.5;
+
+  --gh-radius-control: 8px;
+  --gh-radius-card: 12px;
+  --gh-radius-dialog: 16px;
+  --gh-radius-frame: 24px;
+  --gh-radius-pill: 999px;
+
+  --gh-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --gh-shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.12);
+  --gh-shadow-frame: 0 18px 48px rgba(15, 23, 42, 0.14);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
 }
 
 body {
-  margin: 0;
-  min-width: 320px;
   min-height: 100vh;
 }
 
-#root {
-  min-height: 100vh;
+button,
+input {
+  font: inherit;
 }
