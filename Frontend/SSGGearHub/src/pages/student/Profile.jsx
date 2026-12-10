@@ -1,4 +1,4 @@
-import AvatarImage from '../assets/Avatar.svg';
+import AvatarImage from '../../assets/Avatar.svg';
 
 const getDisplayText = (value, fallback) =>
   typeof value === 'string' && value.trim() ? value.trim() : fallback;
@@ -130,22 +130,30 @@ export default function Profile({ user, onNavigate, onLogout }) {
     'Course and section not provided'
   );
   const studentId = getDisplayText(user?.studentId, 'Not provided');
+  const hasAccountStatus = typeof (user?.accountStatus || user?.status) === 'string'
+    && Boolean((user?.accountStatus || user?.status).trim());
   const accountStatus = getDisplayText(
     user?.accountStatus || user?.status,
-    'Unavailable'
+    'Status not available'
   );
-  const statusClass = accountStatus.toLowerCase() === 'active' ? 'active' : 'unavailable';
+  const statusClass = !hasAccountStatus
+    ? 'unknown'
+    : accountStatus.toLowerCase() === 'active' ? 'active' : 'unavailable';
   const menuItems = [
     { id: 1, label: 'Personal Information', icon: <UserIcon />, hasChevron: true },
     { id: 2, label: 'Change Password', icon: <LockIcon />, hasChevron: true },
-    { id: 3, label: 'Notification Preferences', icon: <BellIcon />, hasChevron: false },
+    { id: 3, label: 'Notification Preferences', icon: <BellIcon />, hasChevron: false, target: 'notification-preferences' },
     { id: 4, label: 'My Penalties', icon: <AlertCircleIcon />, hasChevron: false },
     { id: 5, label: 'Help & Support', icon: <HelpCircleIcon />, hasChevron: false },
     { id: 6, label: 'About SSG Gearhub', icon: <InfoIcon />, hasChevron: true },
   ];
 
-  const handleMenuClick = (label) => {
-    console.log(`Navigating to ${label}`);
+  const handleMenuClick = (item) => {
+    if (item.target) {
+      onNavigate?.(item.target);
+      return;
+    }
+    console.log(`Navigating to ${item.label}`);
   };
 
   return (
@@ -162,12 +170,13 @@ export default function Profile({ user, onNavigate, onLogout }) {
       <header className="profile-page-header">
         <button
           type="button"
-          className="profile-back-button"
+          className="profile-back-button student-page-back-button"
           aria-label="Back to Home"
           onClick={() => onNavigate?.('home')}
         >
           <BackIcon />
         </button>
+        <h1 className="profile-page-title">Profile</h1>
       </header>
 
       <main className="content-area">
@@ -198,7 +207,7 @@ export default function Profile({ user, onNavigate, onLogout }) {
               key={item.id}
               type="button"
               className="menu-item-button"
-              onClick={() => handleMenuClick(item.label)}
+              onClick={() => handleMenuClick(item)}
             >
               <div className="menu-item-left">
                 <span className="menu-item-icon">{item.icon}</span>

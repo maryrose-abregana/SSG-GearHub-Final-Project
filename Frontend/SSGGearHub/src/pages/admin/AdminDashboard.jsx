@@ -1,22 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
-import logo from '../assets/logo.png';
-import Icon from '../components/Icon';
-import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
-import { adminPreviewData } from '../adminPreviewData';
+import logo from '../../assets/logo.png';
+import Icon from '../../components/Icon';
+import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
+import { adminPreviewData } from '../../adminPreviewData';
 import RequestDetails from './RequestDetails';
 import RequestManagement from './RequestManagement';
 import BorrowingRecords from './BorrowingRecords';
 import EquipmentManagement from './EquipmentManagement';
 import FeedbackManagement from './FeedbackManagement';
-import { getRequestStudentName, statusClassName } from '../requestHelpers';
+import ReturnsConditionCheck from './ReturnsConditionCheck';
+import PenaltyManagement from './PenaltyManagement';
+import { getRequestStudentName, statusClassName } from '../../requestHelpers';
 
 const navigationItems = [
     { label: 'Dashboard', icon: 'dashboard', page: 'dashboard' },
     { label: 'Request Management', icon: 'requests', page: 'requests' },
     { label: 'Borrowing Records', icon: 'records', page: 'borrowing-records' },
     { label: 'Equipment Management', icon: 'equipment', page: 'equipment' },
-    { label: 'Returns & Condition Check', icon: 'return' },
-    { label: 'Penalty Management', icon: 'penalty' },
+    { label: 'Returns & Condition Check', icon: 'return', page: 'returns' },
+    { label: 'Penalty Management', icon: 'penalty', page: 'penalties' },
     { label: 'Feedback', icon: 'feedback', page: 'feedback' },
     { label: 'User Management', icon: 'users' },
     { label: 'Reports', icon: 'reports' },
@@ -160,6 +162,8 @@ const AdminDashboard = ({ session, onLogout }) => {
         'request-details': 'Request Management / Request Details',
         'borrowing-records': 'Borrowing Records / Equipment Release',
         equipment: 'Equipment Management',
+        returns: 'Returns & Condition Check',
+        penalties: 'Penalty Management',
         feedback: 'Feedback Management',
     };
     const breadcrumb = breadcrumbByPage[currentPage] || 'Request Management';
@@ -181,6 +185,57 @@ const AdminDashboard = ({ session, onLogout }) => {
                     ))
                     : currentData.equipment,
             };
+        });
+    };
+    const updateConfirmedReturn = (updatedRequest) => {
+        setDashboardData((currentData) => {
+            if (!currentData) return currentData;
+
+            const existingRequest = currentData.requests.find(
+                (request) => request.requestId === updatedRequest.requestId,
+            );
+            const shouldRestoreStock = existingRequest
+                && String(existingRequest.status || '').toLowerCase() !== 'returned';
+
+            return {
+                ...currentData,
+                requests: currentData.requests.map((request) => (
+                    request.requestId === updatedRequest.requestId ? updatedRequest : request
+                )),
+                equipment: shouldRestoreStock
+                    ? currentData.equipment.map((item) => (
+                        item.equipmentId === updatedRequest.equipmentId
+                            ? {
+                                ...item,
+                                availableStock: Math.min(
+                                    item.totalStock,
+                                    Number(item.availableStock || 0) + Number(updatedRequest.quantity || 0),
+                                ),
+                            }
+                            : item
+                    ))
+                    : currentData.equipment,
+            };
+        });
+    };
+    const reloadDashboardData = () => {
+        setLoading(true);
+        setError('');
+        setReloadKey((currentKey) => currentKey + 1);
+    };
+    const updatePenalty = (updatedPenalty) => {
+        setDashboardData((currentData) => {
+            if (!currentData) return currentData;
+
+            const existingIndex = (currentData.penalties || emptyList)
+                .findIndex((penalty) => penalty.penaltyId === updatedPenalty.penaltyId);
+            const nextPenalties = existingIndex >= 0
+                ? (currentData.penalties || emptyList).map((penalty) => (
+                    penalty.penaltyId === updatedPenalty.penaltyId ? updatedPenalty : penalty
+                ))
+                : [...(currentData.penalties || emptyList), updatedPenalty];
+
+            return { ...currentData, penalties: nextPenalties };
         });
     };
 
@@ -469,6 +524,22 @@ const AdminDashboard = ({ session, onLogout }) => {
                         <EquipmentManagement
                             equipment={equipment}
                             onEquipmentChange={updateEquipment}
+                            requests={requests}
+                            token={session.token}
+                        />
+                    ) : currentPage === 'returns' ? (
+                        <ReturnsConditionCheck
+                            equipment={equipment}
+                            onReturnConfirmed={updateConfirmedReturn}
+                            onRefreshRequests={reloadDashboardData}
+                            requests={requests}
+                            token={session.token}
+                        />
+                    ) : currentPage === 'penalties' ? (
+                        <PenaltyManagement
+                            equipment={equipment}
+                            onPenaltyChange={updatePenalty}
+                            penalties={penalties}
                             requests={requests}
                             token={session.token}
                         />

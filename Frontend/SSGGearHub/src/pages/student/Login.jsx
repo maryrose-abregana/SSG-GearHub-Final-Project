@@ -1,7 +1,15 @@
 import React, { useState } from 'react';
-import logo from '../assets/logo.png';
+import logo from '../../assets/logo.png';
+import { loginUser } from '../../services/authApi';
 
-const Login = ({ onNavigate }) => {
+const BackIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+    </svg>
+);
+
+const Login = ({ onNavigate, onSuccess, notice }) => {
 
     const [formData, setFormData] = useState({
         email: '',
@@ -32,61 +40,34 @@ const Login = ({ onNavigate }) => {
         setMessage({ text: '', type: '' });
 
         try {
-            const response = await fetch('https://localhost:7009/api/users/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    email: formData.email,
-                    password: formData.password
-                })
-            });
+            const data = await loginUser({
+                email: formData.email,
+                password: formData.password,
+            }, ['Student']);
 
-            if (response.status === 401) {
+            if (data.user.role !== 'Student') {
                 setMessage({
-                    text: 'Invalid email or password.',
+                    text: 'This portal is for Student accounts only.',
                     type: 'error'
                 });
                 return;
             }
-
-            if (response.status === 429) {
-                setMessage({
-                    text: 'Too many login attempts. Please wait a moment and try again.',
-                    type: 'error'
-                });
-                return;
-            }
-
-            if (!response.ok) {
-                setMessage({
-                    text: 'The login service is unavailable. Please try again.',
-                    type: 'error'
-                });
-                return;
-            }
-
-            const data = await response.json();
-
-            if (!data.token) {
-                setMessage({
-                    text: 'Login succeeded but no access token was received.',
-                    type: 'error'
-                });
-                return;
-            }
-
-            sessionStorage.setItem('gearhub_token', data.token);
-            sessionStorage.setItem('gearhub_user', JSON.stringify(data.user));
 
             setMessage({
                 text: 'Login successful!',
                 type: 'success'
             });
+
+            onSuccess?.(data);
         } catch (error) {
             setMessage({
-                text: 'Unable to connect to the API. Please check your connection and try again.',
+                text: error?.status === 401
+                    ? 'Invalid email or password.'
+                    : error?.status === 429
+                        ? 'Too many login attempts. Please wait a moment and try again.'
+                        : error instanceof TypeError
+                            ? 'Unable to connect to the API. Please check your connection and try again.'
+                            : error?.message || 'The login service is unavailable. Please try again.',
                 type: 'error'
             });
         } finally {
@@ -116,11 +97,26 @@ const Login = ({ onNavigate }) => {
                     />
                 </div>
 
-                <h2 className="auth-heading">
-                    Welcome back!
-                </h2>
+                <div className="student-login-heading-row">
+                    <button
+                        type="button"
+                        className="student-page-back-button"
+                        aria-label="Back to landing page"
+                        onClick={() => onNavigate('landing')}
+                    >
+                        <BackIcon />
+                    </button>
+                    <h2 className="auth-heading">Welcome back!</h2>
+                    <span aria-hidden="true" />
+                </div>
 
                 <form onSubmit={handleSubmit} className="auth-form">
+
+                    {notice && (
+                        <p className="switch-text" role="status" style={{ marginTop: '0', color: '#bd1e1e' }}>
+                            {notice}
+                        </p>
+                    )}
 
                     <div className="form-group">
                         <label>
@@ -207,13 +203,6 @@ const Login = ({ onNavigate }) => {
                         Sign up
                     </span>
                 </p>
-
-                <button
-                    className="back-button"
-                    onClick={() => onNavigate('landing')}
-                >
-                    Back
-                </button>
 
             </div>
         </div>

@@ -1,58 +1,35 @@
+import { apiRequest } from '../api';
 
-const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
-
-async function postJson(path, payload) {
-  let response;
-
-  try {
-    response = await fetch(`${apiBaseUrl}${path}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-  } catch (error) {
-    throw new Error(
-      'Unable to connect to GearHub. Please check if the backend is running.'
-    );
-  }
-
-  let result;
-
-  try {
-    result = await response.json();
-  } catch {
-    throw new Error('The server returned an unreadable response.');
-  }
-
-  if (!response.ok) {
-    const validationErrors = Object.values(result?.errors ?? {})
-      .flat()
-      .filter(Boolean);
-
-    throw new Error(
-      result?.message ||
-      validationErrors.join(' ') ||
-      `Request failed with status ${response.status}.`
-    );
-  }
-
-  return result;
-}
-
-// Register a new student account
+// Register a new student account through the shared configured API client.
 export function registerUser(userData) {
-  return postJson('/api/users/register', userData);
+  return apiRequest('/users/register', {
+    method: 'POST',
+    body: userData,
+  });
 }
 
-// Log in an existing student account
-export async function loginUser(credentials) {
-  const result = await postJson('/api/users/login', credentials);
+// Authenticate and verify the returned token and role before exposing a session.
+export async function loginUser(credentials, allowedRoles = []) {
+  const result = await apiRequest('/users/login', {
+    method: 'POST',
+    body: credentials,
+  });
 
   if (!result?.token || !result?.user) {
     throw new Error('The server returned an incomplete login response.');
   }
 
-  return result;
+  const verifiedUser = await apiRequest('/users/me', { token: result.token });
+  if (
+    !verifiedUser?.role
+    || verifiedUser.role !== result.user.role
+    || !allowedRoles.includes(verifiedUser.role)
+  ) {
+    throw new Error('The authenticated account role could not be verified for this portal.');
+  }
+
+  return {
+    ...result,
+    user: { ...result.user, ...verifiedUser },
+  };
 }

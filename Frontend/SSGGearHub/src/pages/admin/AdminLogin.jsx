@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import logo from '../assets/logo.png';
-import Icon from '../components/Icon';
-import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
+import logo from '../../assets/logo.png';
+import Icon from '../../components/Icon';
+import { getApiErrorMessage, isPreviewMode } from '../../api';
+import { loginUser } from '../../services/authApi';
 
-const AdminLogin = ({ onLogin }) => {
+const AdminLogin = ({ onLogin, sessionNotice }) => {
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
@@ -18,44 +19,47 @@ const AdminLogin = ({ onLogin }) => {
         setNotice('');
 
         if (!identifier.trim() || !password) {
-            setError('Enter your admin email or ID and password to continue.');
+            setError('Enter your Admin or SSG Staff email and password to continue.');
             return;
         }
 
         setSubmitting(true);
 
         try {
-            if (isPreviewMode) {
-                await new Promise((resolve) => window.setTimeout(resolve, 300));
-                onLogin({
-                    token: null,
-                    user: {
-                        email: identifier.trim(),
-                        fullName: 'Administrator',
-                        role: 'Admin',
-                    },
-                    mode: 'preview',
-                    rememberMe,
-                });
-                return;
-            }
-
-            const result = await apiRequest('/users/login', {
-                method: 'POST',
-                body: { email: identifier.trim(), password },
+            const result = await loginUser(
+                { email: identifier.trim(), password },
+                ['Admin', 'SSGStaff'],
+            );
+            onLogin({
+                ...result,
+                mode: 'api',
+                rememberMe,
             });
-
-            if (!result?.token || !result?.user) {
-                throw new Error('The server returned an invalid login response.');
-            }
-
-            if (String(result.user.role || '').toLowerCase() !== 'admin') {
-                throw new Error('This account does not have administrator access.');
-            }
-
-            onLogin({ ...result, mode: 'api', rememberMe });
         } catch (requestError) {
             setError(getApiErrorMessage(requestError));
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handlePreviewLogin = async () => {
+        if (!isPreviewMode || submitting) return;
+
+        setError('');
+        setNotice('');
+        setSubmitting(true);
+        try {
+            await new Promise((resolve) => window.setTimeout(resolve, 300));
+            onLogin({
+                token: null,
+                user: {
+                    email: 'preview@gearhub.local',
+                    fullName: 'Administrator',
+                    role: 'Admin',
+                },
+                mode: 'preview',
+                rememberMe: false,
+            });
         } finally {
             setSubmitting(false);
         }
@@ -68,28 +72,29 @@ const AdminLogin = ({ onLogin }) => {
                     <img className="admin-login-logo" src={logo} alt="SSG GearHub" />
                     <div className="admin-login-brand-copy">
                         <strong>SSG GEARHUB</strong>
-                        <span>ADMIN PORTAL</span>
+                        <span>ADMIN / STAFF PORTAL</span>
                     </div>
                 </div>
 
-                <h1 className="admin-login-heading" id="admin-login-title">Login (Admin)</h1>
+                <h1 className="admin-login-heading" id="admin-login-title">Login (Admin / SSG Staff)</h1>
                 <p className="admin-login-intro">
-                    Authorized administrators only. Sign in to manage SSG GearHub.
+                    Authorized Admin and SSG Staff accounts only. Sign in to manage SSG GearHub.
                 </p>
 
                 {isPreviewMode && (
                     <p className="admin-preview-note" role="status">
-                        Preview mode: enter any non-empty admin email or ID and password. No account is verified or saved.
+                        Preview mode is enabled. Sign in uses real credentials; sample data is available only through the separate preview action.
                     </p>
                 )}
 
                 {notice && <p className="admin-form-notice" role="status">{notice}</p>}
+                {sessionNotice && <p className="admin-form-notice" role="status">{sessionNotice}</p>}
                 {error && <p className="admin-form-error" role="alert">{error}</p>}
 
                 <form className="admin-login-form" onSubmit={handleSubmit} noValidate>
                     <div className="admin-form-field">
                         <label htmlFor="admin-identifier">
-                            Admin email or ID <span className="admin-required">*</span>
+                            Admin or SSG Staff email <span className="admin-required">*</span>
                         </label>
                         <div className="admin-input-wrap">
                             <Icon name="email" className="admin-input-icon" />
@@ -97,7 +102,7 @@ const AdminLogin = ({ onLogin }) => {
                                 id="admin-identifier"
                                 type="text"
                                 autoComplete="username"
-                                placeholder="Enter your admin email or ID"
+                                placeholder="Enter your Admin or SSG Staff email"
                                 value={identifier}
                                 onChange={(event) => {
                                     setIdentifier(event.target.value);
@@ -107,9 +112,7 @@ const AdminLogin = ({ onLogin }) => {
                                 aria-invalid={Boolean(error)}
                             />
                         </div>
-                        {!isPreviewMode && (
-                            <p className="admin-form-hint">Use the administrator email registered with GearHub.</p>
-                        )}
+                        <p className="admin-form-hint">Use the email registered with GearHub.</p>
                     </div>
 
                     <div className="admin-form-field">
@@ -166,8 +169,19 @@ const AdminLogin = ({ onLogin }) => {
                     </button>
                 </form>
 
+                {isPreviewMode && (
+                    <button
+                        className="admin-submit-button"
+                        type="button"
+                        disabled={submitting}
+                        onClick={handlePreviewLogin}
+                    >
+                        Start sample preview
+                    </button>
+                )}
+
                 <p className="admin-login-footer">
-                    SSG GearHub · Administrator access
+                    SSG GearHub · Admin and SSG Staff access
                 </p>
             </section>
         </main>

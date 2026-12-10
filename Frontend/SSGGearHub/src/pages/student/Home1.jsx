@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { apiRequest, getApiErrorMessage } from '../../api';
 
 const SAMPLE_DASHBOARD_DATA = {
     summary: {
@@ -142,30 +143,75 @@ function formatIntendedDates(request) {
     ].filter(Boolean).join(' – ');
 }
 
-const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
+const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
     const [activeTab, setActiveTab] = useState('Home');
     const [expandedRequest, setExpandedRequest] = useState('');
-    const [expandedNotification, setExpandedNotification] = useState('');
     const [showAllRequests, setShowAllRequests] = useState(false);
-    const [showAllNotifications, setShowAllNotifications] = useState(false);
-    const searchRef = useRef(null);
+    const [searchQuery, setSearchQuery] = useState('');
     const headerRef = useRef(null);
     const requestsRef = useRef(null);
     const notificationsRef = useRef(null);
+    const fetchRequestsRef = useRef(null);
 
-    const isPreview = !dashboardData;
-    const data = dashboardData ?? SAMPLE_DASHBOARD_DATA;
-    const requests = data.recentRequests ?? [];
-    const notifications = data.notifications ?? [];
-    const latestRequest = requests[0];
+    // API-driven state
+    const [requests, setRequests] = useState([]);
+    const [loadState, setLoadState] = useState('loading'); // 'loading' | 'success' | 'error'
+    const [errorMessage, setErrorMessage] = useState('');
+
+    useEffect(() => {
+        if (!token) {
+            setLoadState('error');
+            setErrorMessage('You are not signed in. Please log in to view your dashboard.');
+            return;
+        }
+
+        let cancelled = false;
+
+        async function fetchRequests() {
+            setLoadState('loading');
+            setErrorMessage('');
+            try {
+                const data = await apiRequest('/borrowing-requests/my', { token });
+                if (!cancelled) {
+                    setRequests(Array.isArray(data) ? data : []);
+                    setLoadState('success');
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setErrorMessage(getApiErrorMessage(err));
+                    setLoadState('error');
+                }
+            }
+        }
+
+        fetchRequestsRef.current = fetchRequests;
+        fetchRequests();
+        return () => {
+            cancelled = true;
+            fetchRequestsRef.current = null;
+        };
+    }, [token]);
+
+    // Counts derived from live API data
+    const pendingCount = requests.filter(
+        (r) => r.status === 'Pending' || r.status === 'Approved'
+    ).length;
+    const borrowingCount = requests.filter((r) => r.status === 'Borrowed').length;
+    const returnCount = requests.filter((r) => r.status === 'Return Requested').length;
+
+    // Most recent request for summary card detail line
+    const latestPending = requests.find(
+        (r) => r.status === 'Pending' || r.status === 'Approved'
+    );
+    const latestPendingEquipment = latestPending
+        ? latestPending.equipmentName
+            ?? latestPending.equipment?.name
+            ?? latestPending.equipmentId
+            ?? 'Equipment'
+        : '';
+
+    // Recent requests for the dashboard section (most recent 1 or all)
     const visibleRequests = showAllRequests ? requests : requests.slice(0, 1);
-    const visibleNotifications = showAllNotifications
-        ? notifications
-        : notifications.slice(0, 1);
-    const pendingCount = data.summary?.pendingReview
-        ?? requests.filter((request) => request.status === 'Pending review').length;
-    const borrowingCount = data.summary?.activeBorrowing ?? 0;
-    const returnCount = data.summary?.returnPending ?? 0;
     const fullName = user?.fullName?.trim() || 'Student';
     const studentInformation = user?.studentId
         ? `Student ID ${user.studentId}`
@@ -220,6 +266,13 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
         requestsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
+    const submitEquipmentSearch = (event) => {
+        event.preventDefault();
+        const query = searchQuery.trim();
+        if (!query) return;
+        onSearchSubmit?.(query);
+    };
+
     const openNotification = (notificationId) => {
         setExpandedNotification((current) => current === notificationId ? '' : notificationId);
         notificationsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -252,15 +305,22 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                         {initials}
                     </button>
                 </div>
-                <label className="dashboard__search">
-                    <Icon name="search" />
+                <form className="dashboard__search" role="search" onSubmit={submitEquipmentSearch}>
+                    <button
+                        type="submit"
+                        className="dashboard__search-submit"
+                        aria-label="Search equipment"
+                    >
+                        <Icon name="search" />
+                    </button>
                     <input
-                        ref={searchRef}
                         type="search"
                         aria-label="Browse equipment"
                         placeholder="Browse equipment..."
+                        value={searchQuery}
+                        onChange={(event) => setSearchQuery(event.target.value)}
                     />
-                </label>
+                </form>
             </header>
 
             <main className="dashboard__content">
@@ -274,8 +334,8 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                         </div>
                         <strong className="dashboard__summary-count">{pendingCount}</strong>
                         <p className="dashboard__summary-detail">
-                            {latestRequest
-                                ? `${latestRequest.requestId} · ${latestRequest.equipmentName}`
+                            {latestPending
+                                ? `${latestPendingEquipment}${pendingCount > 1 ? ` · +${pendingCount - 1} more` : ''}`
                                 : 'No pending requests'}
                         </p>
                     </article>
@@ -328,42 +388,68 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                         </button>
                     </div>
 
-                    {visibleRequests.length > 0 ? visibleRequests.map((request) => {
+                    {loadState === 'loading' && (
+                        <p className="dashboard__empty-state">Loading requests…</p>
+                    )}
+
+                    {loadState === 'error' && (
+                        <div className="dashboard__empty-state">
+                            <p>{errorMessage}</p>
+                            {token && (
+                                <button
+                                    type="button"
+                                    className="dashboard__text-action"
+                                    onClick={() => fetchRequestsRef.current?.()}
+                                    style={{ marginTop: '8px' }}
+                                >
+                                    Retry
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {loadState === 'success' && visibleRequests.length === 0 && (
+                        <p className="dashboard__empty-state">No recent requests.</p>
+                    )}
+
+                    {loadState === 'success' && visibleRequests.length > 0 && visibleRequests.map((request) => {
                         const requestId = request.requestId ?? request.id;
                         const quantity = request.quantity ?? 0;
                         const equipmentName = request.equipmentName
                             ?? request.equipment?.name
                             ?? request.equipmentId
                             ?? 'Equipment';
+                        const equipmentId = request.equipmentId || request.equipment?.equipmentId;
+                        const submittedAt = formatRequestDate(request);
+                        const intendedDates = formatIntendedDates(request);
                         const isExpanded = expandedRequest === requestId;
 
                         return (
                             <article className="dashboard__request-card" key={requestId}>
-                                <div className="dashboard__request-info">
-                                    <h3>{requestId}</h3>
-                                    <p>{equipmentName} · qty {quantity}</p>
-                                    <p>{formatRequestDate(request)}</p>
-                                    <p>
-                                        {formatIntendedDates(request)}
-                                        {request.purpose && ` · ${request.purpose}`}
-                                    </p>
+                                <div className="dashboard__request-heading">
+                                    <div className="dashboard__request-equipment">
+                                        <h3>{equipmentName}</h3>
+                                        {equipmentId && equipmentName !== equipmentId && (
+                                            <p className="dashboard__request-equipment-id">Equipment ID: {equipmentId}</p>
+                                        )}
+                                    </div>
                                     <span className="dashboard__badge dashboard__badge--pending">
-                                        {request.status || 'Pending review'}
+                                        {request.status || 'Pending'}
                                     </span>
                                 </div>
-                                <div className="dashboard__request-meta">
-                                    <span className="dashboard__badge dashboard__badge--date">
-                                        {request.submittedDateLabel
-                                            || (isPreview ? 'Submitted 14 Sep' : formatRequestDate(request))}
-                                    </span>
-                                    <span className="dashboard__badge dashboard__badge--neutral">
-                                        {quantity} item{quantity === 1 ? '' : 's'}
-                                    </span>
+                                <div className="dashboard__request-facts">
+                                    <p><span>Quantity</span>{quantity} item{quantity === 1 ? '' : 's'}</p>
+                                    <p><span>Submitted</span>{submittedAt || 'Date unavailable'}</p>
+                                    <p><span>Intended dates</span>{intendedDates || 'Dates unavailable'}</p>
                                 </div>
+                                {request.purpose && (
+                                    <p className="dashboard__request-purpose"><span>Purpose</span>{request.purpose}</p>
+                                )}
                                 {isExpanded && (
-                                    <p className="dashboard__expanded-detail">
-                                        Purpose: {request.purpose || 'Not specified'}
-                                    </p>
+                                    <div className="dashboard__expanded-detail">
+                                        <p><span>Request ID</span>{requestId}</p>
+                                        {request.rejectionReason && <p><span>Rejection reason</span>{request.rejectionReason}</p>}
+                                    </div>
                                 )}
                                 <button
                                     type="button"
@@ -375,9 +461,7 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                                 </button>
                             </article>
                         );
-                    }) : (
-                        <p className="dashboard__empty-state">No recent requests.</p>
-                    )}
+                    })}
                 </section>
 
                 <section
@@ -390,51 +474,13 @@ const Home1 = ({ user, onLogout, onNavigate, dashboardData }) => {
                         <button
                             type="button"
                             className="dashboard__text-action"
-                            onClick={() => {
-                                setShowAllNotifications((shown) => !shown);
-                                focusTarget(NAV_ITEMS[3]);
-                            }}
+                            onClick={() => onNavigate?.('notifications')}
                         >
-                            {showAllNotifications ? 'Show latest' : 'View all'}
+                            View all
                         </button>
                     </div>
 
-                    {visibleNotifications.length > 0 ? visibleNotifications.map((notification) => {
-                        const notificationId = notification.notificationId ?? notification.id;
-                        const isExpanded = expandedNotification === notificationId;
-
-                        return (
-                            <article className="dashboard__notification-card" key={notificationId}>
-                                <div className="dashboard__notification-main">
-                                    <div className="dashboard__notification-copy">
-                                        <h3>{notification.title}</h3>
-                                        <p>{notification.message}</p>
-                                    </div>
-                                    <span className="dashboard__badge dashboard__badge--pending">
-                                        {notification.status || (notification.isRead ? 'Read' : 'Pending')}
-                                    </span>
-                                </div>
-                                {isExpanded && (
-                                    <p className="dashboard__expanded-detail">
-                                        {notification.type || 'Notification'} · {formatDateTime(notification.createdAt)}
-                                    </p>
-                                )}
-                                <div className="dashboard__notification-footer">
-                                    <span>{formatDateTime(notification.createdAt)}</span>
-                                    <button
-                                        type="button"
-                                        className="dashboard__open-button"
-                                        aria-expanded={isExpanded}
-                                        onClick={() => openNotification(notificationId)}
-                                    >
-                                        {isExpanded ? 'Close' : 'Open'}
-                                    </button>
-                                </div>
-                            </article>
-                        );
-                    }) : (
-                        <p className="dashboard__empty-state">No recent notifications.</p>
-                    )}
+                    <p className="dashboard__empty-state">No recent notifications.</p>
                 </section>
             </main>
 

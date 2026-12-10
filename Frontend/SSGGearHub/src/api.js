@@ -1,5 +1,23 @@
 export const isPreviewMode = import.meta.env.DEV
-    && import.meta.env.VITE_DEMO_MODE !== 'false';
+    && import.meta.env.VITE_DEMO_MODE === 'true';
+
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
+
+const notifyUnauthorizedSession = (token) => {
+    if (!token || typeof window === 'undefined') return;
+
+    const studentToken = window.sessionStorage?.getItem('gearhub_token');
+    const adminToken = window.sessionStorage?.getItem('gearhub_admin_token');
+    const portal = studentToken === token
+        ? 'student'
+        : adminToken === token
+            ? 'admin'
+            : null;
+
+    if (portal) {
+        window.dispatchEvent(new CustomEvent('gearhub:unauthorized', { detail: { portal } }));
+    }
+};
 
 export async function apiRequest(path, { method = 'GET', token, body } = {}) {
     const headers = new Headers();
@@ -12,7 +30,7 @@ export async function apiRequest(path, { method = 'GET', token, body } = {}) {
         headers.set('Authorization', `Bearer ${token}`);
     }
 
-    const response = await fetch(`/api${path}`, {
+    const response = await fetch(`${apiBaseUrl}/api${path}`, {
         method,
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -38,7 +56,14 @@ export async function apiRequest(path, { method = 'GET', token, body } = {}) {
                 ? `GearHub API error (${response.status}). Check that the backend is running.`
                 : `Request failed (${response.status}).`);
 
-        throw new Error(message);
+        const error = new Error(message);
+        error.status = response.status;
+
+        if (response.status === 401) {
+            notifyUnauthorizedSession(token);
+        }
+
+        throw error;
     }
 
     return responseBody;
