@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import logo from '../assets/logo.png';
-import { requestPasswordReset } from '../services/passwordRecoveryApi';
+import {
+    getPasswordRecoveryErrorMessage,
+    requestPasswordReset,
+} from '../services/passwordRecoveryApi';
 
 const ForgotPassword = ({ onNavigate, isAdminRecovery = false }) => {
     const [email, setEmail] = useState('');
@@ -20,14 +23,12 @@ const ForgotPassword = ({ onNavigate, isAdminRecovery = false }) => {
         try {
             await requestPasswordReset({ email: email.trim() });
             setMessage({
-                text: 'Your password reset request was submitted.',
+                text: 'If an account matches that email, password reset instructions will be sent.',
                 type: 'success',
             });
         } catch (error) {
             setMessage({
-                text: error instanceof Error
-                    ? error.message
-                    : 'Unable to submit your password reset request.',
+                text: getPasswordRecoveryErrorMessage(error, 'submit the reset request'),
                 type: 'error',
             });
         } finally {
@@ -55,7 +56,11 @@ const ForgotPassword = ({ onNavigate, isAdminRecovery = false }) => {
                 </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="recovery-form">
+            <form
+                onSubmit={handleSubmit}
+                className="recovery-form"
+                aria-busy={isLoading}
+            >
                 <div className="form-group">
                     <label htmlFor={isAdminRecovery ? 'admin-recovery-email' : 'recovery-email'}>
                         Email <span>*</span>
@@ -85,6 +90,7 @@ const ForgotPassword = ({ onNavigate, isAdminRecovery = false }) => {
                     type="submit"
                     className="primary-button"
                     disabled={isLoading}
+                    aria-live="polite"
                 >
                     {isLoading ? 'Submitting request...' : 'Continue'}
                 </button>

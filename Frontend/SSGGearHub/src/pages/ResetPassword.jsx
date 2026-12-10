@@ -1,8 +1,15 @@
 import { useState } from 'react';
 import logo from '../assets/logo.png';
-import { resetPassword } from '../services/passwordRecoveryApi';
+import {
+    getPasswordRecoveryErrorMessage,
+    resetPassword,
+} from '../services/passwordRecoveryApi';
 
-const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
+const ResetPassword = ({
+    onNavigate,
+    isAdminRecovery = false,
+    resetToken = '',
+}) => {
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showNewPassword, setShowNewPassword] = useState(false);
@@ -14,6 +21,14 @@ const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
         event.preventDefault();
 
         if (isLoading) {
+            return;
+        }
+
+        if (!newPassword) {
+            setMessage({
+                text: 'Enter a new password.',
+                type: 'error',
+            });
             return;
         }
 
@@ -29,7 +44,7 @@ const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
         setMessage({ text: '', type: '' });
 
         try {
-            await resetPassword({ newPassword });
+            await resetPassword({ resetToken, newPassword });
             setNewPassword('');
             setConfirmPassword('');
             setMessage({
@@ -38,9 +53,7 @@ const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
             });
         } catch (error) {
             setMessage({
-                text: error instanceof Error
-                    ? error.message
-                    : 'Unable to reset your password.',
+                text: getPasswordRecoveryErrorMessage(error, 'reset your password'),
                 type: 'error',
             });
         } finally {
@@ -68,7 +81,11 @@ const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
                 </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="recovery-form">
+            <form
+                onSubmit={handleSubmit}
+                className="recovery-form"
+                aria-busy={isLoading}
+            >
                 <div className="form-group">
                     <label htmlFor="new-password">
                         New password <span>*</span>
@@ -81,7 +98,10 @@ const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
                             autoComplete="new-password"
                             placeholder="Enter a new password"
                             value={newPassword}
-                            onChange={(event) => setNewPassword(event.target.value)}
+                            onChange={(event) => {
+                                setNewPassword(event.target.value);
+                                setMessage({ text: '', type: '' });
+                            }}
                             required
                         />
                         <button
@@ -108,7 +128,10 @@ const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
                             autoComplete="new-password"
                             placeholder="Re-enter the new password"
                             value={confirmPassword}
-                            onChange={(event) => setConfirmPassword(event.target.value)}
+                            onChange={(event) => {
+                                setConfirmPassword(event.target.value);
+                                setMessage({ text: '', type: '' });
+                            }}
                             required
                         />
                         <button
@@ -147,6 +170,7 @@ const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
                         type="submit"
                         className="primary-button"
                         disabled={isLoading}
+                        aria-live="polite"
                     >
                         {isLoading ? 'Updating password...' : 'Reset password'}
                     </button>
