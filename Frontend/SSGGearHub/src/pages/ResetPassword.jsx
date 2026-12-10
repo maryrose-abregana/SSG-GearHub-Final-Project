@@ -2,7 +2,7 @@ import { useState } from 'react';
 import logo from '../assets/logo.png';
 import { resetPassword } from '../services/passwordRecoveryApi';
 
-const ResetPassword = ({ onNavigate }) => {
+const ResetPassword = ({ onNavigate, isAdminRecovery = false }) => {
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showNewPassword, setShowNewPassword] = useState(false);
@@ -55,10 +55,16 @@ const ResetPassword = ({ onNavigate }) => {
             </div>
 
             <div className="recovery-intro">
-                <p className="recovery-eyebrow">ACCOUNT RECOVERY</p>
-                <h1 className="recovery-heading">Create a new password</h1>
+                <p className="recovery-eyebrow">
+                    {isAdminRecovery ? 'ADMIN ACCOUNT RECOVERY' : 'ACCOUNT RECOVERY'}
+                </p>
+                <h1 className="recovery-heading">
+                    {isAdminRecovery ? 'Create a new admin password' : 'Create a new password'}
+                </h1>
                 <p className="recovery-description">
-                    Enter and confirm the new password for your GearHub account.
+                    {isAdminRecovery
+                        ? 'Enter and confirm the new password for your administrator account.'
+                        : 'Enter and confirm the new password for your GearHub account.'}
                 </p>
             </div>
 
@@ -132,9 +138,9 @@ const ResetPassword = ({ onNavigate }) => {
                     <button
                         type="button"
                         className="primary-button"
-                        onClick={() => onNavigate('login')}
+                        onClick={() => onNavigate(isAdminRecovery ? 'admin-login' : 'login')}
                     >
-                        Back to login
+                        {isAdminRecovery ? 'Back to admin login' : 'Back to login'}
                     </button>
                 ) : (
                     <button
@@ -151,9 +157,9 @@ const ResetPassword = ({ onNavigate }) => {
                 <button
                     type="button"
                     className="recovery-back"
-                    onClick={() => onNavigate('login')}
+                    onClick={() => onNavigate(isAdminRecovery ? 'admin-login' : 'login')}
                 >
-                    Back to login
+                    {isAdminRecovery ? 'Back to admin login' : 'Back to login'}
                 </button>
             </div>
         </main>

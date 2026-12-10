@@ -2,7 +2,7 @@ import { useState } from 'react';
 import logo from '../assets/logo.png';
 import { requestPasswordReset } from '../services/passwordRecoveryApi';
 
-const ForgotPassword = ({ onNavigate }) => {
+const ForgotPassword = ({ onNavigate, isAdminRecovery = false }) => {
     const [email, setEmail] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [message, setMessage] = useState({ text: '', type: '' });
@@ -42,20 +42,26 @@ const ForgotPassword = ({ onNavigate }) => {
             </div>
 
             <div className="recovery-intro">
-                <p className="recovery-eyebrow">ACCOUNT RECOVERY</p>
-                <h1 className="recovery-heading">Forgot your password?</h1>
+                <p className="recovery-eyebrow">
+                    {isAdminRecovery ? 'ADMIN ACCOUNT RECOVERY' : 'ACCOUNT RECOVERY'}
+                </p>
+                <h1 className="recovery-heading">
+                    {isAdminRecovery ? 'Forgot your admin password?' : 'Forgot your password?'}
+                </h1>
                 <p className="recovery-description">
-                    Enter the email address associated with your GearHub account.
+                    {isAdminRecovery
+                        ? 'Enter the email address registered to your administrator account.'
+                        : 'Enter the email address associated with your GearHub account.'}
                 </p>
             </div>
 
             <form onSubmit={handleSubmit} className="recovery-form">
                 <div className="form-group">
-                    <label htmlFor="recovery-email">
+                    <label htmlFor={isAdminRecovery ? 'admin-recovery-email' : 'recovery-email'}>
                         Email <span>*</span>
                     </label>
                     <input
-                        id="recovery-email"
+                        id={isAdminRecovery ? 'admin-recovery-email' : 'recovery-email'}
                         type="email"
                         name="email"
                         autoComplete="email"
@@ -88,16 +94,18 @@ const ForgotPassword = ({ onNavigate }) => {
                 <button
                     type="button"
                     className="text-button"
-                    onClick={() => onNavigate('reset-password')}
+                    onClick={() => onNavigate(isAdminRecovery
+                        ? 'admin-reset-password'
+                        : 'reset-password')}
                 >
                     Have a reset link? Set a new password
                 </button>
                 <button
                     type="button"
                     className="recovery-back"
-                    onClick={() => onNavigate('login')}
+                    onClick={() => onNavigate(isAdminRecovery ? 'admin-login' : 'login')}
                 >
-                    Back to login
+                    {isAdminRecovery ? 'Back to admin login' : 'Back to login'}
                 </button>
             </div>
         </main>

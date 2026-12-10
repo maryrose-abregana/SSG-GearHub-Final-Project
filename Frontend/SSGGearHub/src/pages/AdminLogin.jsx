@@ -3,19 +3,17 @@ import logo from '../assets/logo.png';
 import Icon from '../components/Icon';
 import { apiRequest, getApiErrorMessage, isPreviewMode } from '../api';
 
-const AdminLogin = ({ onLogin }) => {
+const AdminLogin = ({ onLogin, onNavigate }) => {
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
 
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError('');
-        setNotice('');
 
         if (!identifier.trim() || !password) {
             setError('Enter your admin email or ID and password to continue.');
@@ -83,7 +81,6 @@ const AdminLogin = ({ onLogin }) => {
                     </p>
                 )}
 
-                {notice && <p className="admin-form-notice" role="status">{notice}</p>}
                 {error && <p className="admin-form-error" role="alert">{error}</p>}
 
                 <form className="admin-login-form" onSubmit={handleSubmit} noValidate>
@@ -155,7 +152,7 @@ const AdminLogin = ({ onLogin }) => {
                         <button
                             className="admin-forgot-button"
                             type="button"
-                            onClick={() => setNotice('For password assistance, contact the SSG system administrator.')}
+                            onClick={() => onNavigate('admin-forgot-password')}
                         >
                             Forgot password?
                         </button>

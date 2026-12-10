@@ -127,6 +127,14 @@ function App() {
                 <ResetPassword onNavigate={handleNavigate} />
             )}
 
+            {currentPage === 'admin-forgot-password' && (
+                <ForgotPassword onNavigate={handleNavigate} isAdminRecovery />
+            )}
+
+            {currentPage === 'admin-reset-password' && (
+                <ResetPassword onNavigate={handleNavigate} isAdminRecovery />
+            )}
+
             {/* User pages */}
             {currentPage === 'home' && session && (
                 <Home1
@@ -178,7 +186,10 @@ function App() {
 
             {/* Administrator authentication */}
             {currentPage === 'admin-login' && (
-                <AdminLogin onLogin={handleAdminLogin} />
+                <AdminLogin
+                    onLogin={handleAdminLogin}
+                    onNavigate={handleNavigate}
+                />
             )}
 
             {/* Administrator dashboard */}
