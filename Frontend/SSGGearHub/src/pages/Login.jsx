@@ -94,10 +94,6 @@ const Login = ({ onNavigate }) => {
         }
     };
 
-    const handleForgotPassword = () => {
-        alert('Please contact the SSG Office for password assistance.');
-    };
-
     return (
         <div className="phone-screen auth-screen">
 
@@ -169,12 +165,13 @@ const Login = ({ onNavigate }) => {
                         </div>
                     </div>
 
-                    <p
+                    <button
+                        type="button"
                         className="forgot-password"
-                        onClick={handleForgotPassword}
+                        onClick={() => onNavigate('forgot-password')}
                     >
                         Forgot password?
-                    </p>
+                    </button>
 
                     {message.text && (
                         <p

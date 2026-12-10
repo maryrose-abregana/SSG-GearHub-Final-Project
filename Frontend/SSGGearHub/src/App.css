@@ -400,6 +400,124 @@ input {
     text-decoration: underline;
 }
 
+.recovery-screen {
+    width: 100%;
+    max-width: 470px;
+    min-height: 0;
+    padding: 32px clamp(22px, 7vw, 42px);
+    border: 1px solid #f1d5d9;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 18px 48px rgb(105 27 38 / 10%);
+}
+
+.recovery-logo {
+    margin: 0 auto 24px;
+}
+
+.recovery-logo .gearhub-logo {
+    width: min(200px, 65vw);
+}
+
+.recovery-intro {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.recovery-eyebrow {
+    margin-bottom: 8px;
+    color: #bd1e1e;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.recovery-heading {
+    color: #172033;
+    font-size: clamp(22px, 5vw, 27px);
+    line-height: 1.25;
+}
+
+.recovery-description {
+    margin-top: 10px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.recovery-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.recovery-form .form-group {
+    gap: 8px;
+}
+
+.recovery-form .form-group label {
+    font-size: 13px;
+}
+
+.recovery-form .form-group input {
+    height: 48px;
+    border-color: #efcdd2;
+}
+
+.recovery-form .form-group input:focus {
+    border-color: #bd1e1e;
+    box-shadow: 0 0 0 3px rgb(189 30 30 / 10%);
+}
+
+.recovery-input-wrapper .password-toggle {
+    min-height: 36px;
+    padding: 0 4px;
+    color: #bd1e1e;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.recovery-form .form-error,
+.recovery-form .form-notice {
+    margin: 0;
+}
+
+.recovery-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.recovery-back {
+    border: 0;
+    background: transparent;
+    color: #6b7280;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.recovery-back:hover,
+.recovery-back:focus-visible {
+    color: #bd1e1e;
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .recovery-screen {
+        min-height: auto;
+        padding: 28px 22px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .recovery-logo {
+        margin-bottom: 22px;
+    }
+}
+
 .form-error,
 .form-notice {
     padding: 10px 12px;

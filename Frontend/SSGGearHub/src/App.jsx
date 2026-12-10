@@ -3,6 +3,8 @@ import { useState } from 'react';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Home1 from './pages/Home1';
 import BrowseEquipment from './pages/Browse';
 import MyRequest from './pages/MyRequest';
@@ -115,6 +117,14 @@ function App() {
 
             {currentPage === 'signup' && (
                 <Signup onNavigate={handleNavigate} />
+            )}
+
+            {currentPage === 'forgot-password' && (
+                <ForgotPassword onNavigate={handleNavigate} />
+            )}
+
+            {currentPage === 'reset-password' && (
+                <ResetPassword onNavigate={handleNavigate} />
             )}
 
             {/* User pages */}
