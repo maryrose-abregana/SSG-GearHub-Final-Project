@@ -16,7 +16,7 @@ namespace ssg_gearhub_api.Models
         public string RequestId { get; set; } = string.Empty;
 
         [Required]
-        [Column(TypeName = "text")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Reason { get; set; } = string.Empty;
 
         [Required]

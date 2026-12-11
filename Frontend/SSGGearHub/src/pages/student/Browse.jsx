@@ -1,24 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { apiRequest, getApiErrorMessage } from '../../api';
-import ProjectorImage from '../../assets/projector.svg';
-import LaptopImage from '../../assets/Laptop.svg';
-import CameraImage from '../../assets/Camera.svg';
-import ExtensionCordImage from '../../assets/Extension Cord.svg';
-
-const LOCAL_IMAGE_KEYWORDS = [
-  { keyword: 'extension cord', image: ExtensionCordImage },
-  { keyword: 'projector',      image: ProjectorImage },
-  { keyword: 'laptop',         image: LaptopImage },
-  { keyword: 'camera',         image: CameraImage },
-];
-
-function getLocalImage(name) {
-  const normalized = (name || '').toLowerCase();
-  const match = LOCAL_IMAGE_KEYWORDS.find(({ keyword }) =>
-    normalized.includes(keyword)
-  );
-  return match ? match.image : null;
-}
+import EquipmentImage from './EquipmentImage';
+import StudentStatusBar from './StudentStatusBar';
+import StudentBottomNav from './StudentBottomNav';
 
 // SVG Icons
 const SearchIcon = () => (
@@ -66,31 +50,31 @@ const ProfileIcon = () => (
   </svg>
 );
 
-const SignalIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4 17h2v3H4v-3Zm5-4h2v7H9v-7Zm5-4h2v11h-2V9Zm5-4h2v15h-2V5Z" fill="currentColor"/>
-  </svg>
-);
-
-const WifiIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M5 10.5a10 10 0 0 1 14 0"/>
-    <path d="M8.5 14a5 5 0 0 1 7 0"/>
-    <circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none"/>
-  </svg>
-);
-
-const BatteryIcon = () => (
-  <svg width="20" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
-    <rect x="1" y="3" width="18" height="10" rx="2" stroke="currentColor" strokeWidth="1.5"/>
-    <rect x="3.5" y="5.5" width="13" height="5" rx="1" fill="currentColor"/>
-    <path d="M21 6v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-  </svg>
-);
-
 // Derive a display status from availableStock
 function deriveStatus(item) {
   return item.availableStock > 0 ? 'Available' : 'Unavailable';
+}
+
+function normalizeCategory(category) {
+  const label = String(category || '').trim().replace(/\s+/g, ' ');
+  const key = label.toLocaleLowerCase();
+  return key === 'electronic' || key === 'electronics' ? 'electronics' : key;
+}
+
+function getCategoryOptions(items) {
+  const categoriesByKey = new Map();
+  items.forEach((item) => {
+    const label = String(item.category || '').trim().replace(/\s+/g, ' ');
+    if (!label) return;
+    const key = normalizeCategory(label);
+    const preferredLabel = key === 'electronics' ? 'Electronics' : label;
+    if (!categoriesByKey.has(key) || preferredLabel === 'Electronics') {
+      categoriesByKey.set(key, preferredLabel);
+    }
+  });
+  return [...categoriesByKey.entries()]
+    .map(([key, label]) => ({ key, label }))
+    .sort((first, second) => first.label.localeCompare(second.label));
 }
 
 // Format a Date object as "d MMM yyyy"
@@ -104,6 +88,7 @@ function formatSnapshotDate(date) {
 
 export default function BrowseEquipment({ onNavigate, onOpenDetails, token, initialSearchQuery = '', onInitialSearchConsumed }) {
   const [activeFilter, setActiveFilter] = useState('Available');
+  const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState(() => initialSearchQuery);
 
   const [equipment, setEquipment] = useState([]);
@@ -111,6 +96,7 @@ export default function BrowseEquipment({ onNavigate, onOpenDetails, token, init
   const [error, setError] = useState(null);
   const [fetchedAt, setFetchedAt] = useState(null);
   const filters = ['All', 'Available', 'Unavailable'];
+  const categories = getCategoryOptions(equipment);
 
   const fetchEquipment = useCallback(async () => {
     setLoading(true);
@@ -140,23 +126,16 @@ export default function BrowseEquipment({ onNavigate, onOpenDetails, token, init
     const status = deriveStatus(item);
     const matchesFilter =
       activeFilter === 'All' ? true : status === activeFilter;
+    const matchesCategory = activeCategory === 'all' || normalizeCategory(item.category) === activeCategory;
     const matchesQuery =
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesQuery;
+      String(item.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      String(item.category || '').toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesFilter && matchesCategory && matchesQuery;
   });
 
   return (
     <div className="mobile-container browse-page">
-      {/* Status Bar */}
-      <header className="status-bar">
-        <span className="status-time">8:00</span>
-        <div className="status-icons">
-          <SignalIcon />
-          <WifiIcon />
-          <BatteryIcon />
-        </div>
-      </header>
+      <StudentStatusBar />
 
       {/* Main Content Area */}
       <main className="content-area">
@@ -182,19 +161,47 @@ export default function BrowseEquipment({ onNavigate, onOpenDetails, token, init
           />
         </div>
 
-        {/* Filter Pills */}
-        <div className="filter-chips">
-          {filters.map((filter) => (
+        <section className="browse-filter-section" aria-labelledby="browse-availability-label">
+          <h2 className="browse-filter-label" id="browse-availability-label">Availability</h2>
+          <div className="filter-chips browse-availability-filters" role="group" aria-label="Filter by availability">
+            {filters.map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                className={`chip-button ${activeFilter === filter ? 'active' : ''}`}
+                aria-pressed={activeFilter === filter}
+                onClick={() => setActiveFilter(filter)}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="browse-filter-section" aria-labelledby="browse-category-label">
+          <h2 className="browse-filter-label" id="browse-category-label">Category</h2>
+          <div className="filter-chips browse-category-filters" role="group" aria-label="Filter by category">
             <button
-              key={filter}
               type="button"
-              className={`chip-button ${activeFilter === filter ? 'active' : ''}`}
-              onClick={() => setActiveFilter(filter)}
+              className={`chip-button ${activeCategory === 'all' ? 'active' : ''}`}
+              aria-pressed={activeCategory === 'all'}
+              onClick={() => setActiveCategory('all')}
             >
-              {filter}
+              All
             </button>
-          ))}
-        </div>
+            {categories.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                className={`chip-button ${activeCategory === key ? 'active' : ''}`}
+                aria-pressed={activeCategory === key}
+                onClick={() => setActiveCategory(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
 
         {/* Loading State */}
         {loading && (
@@ -239,33 +246,11 @@ export default function BrowseEquipment({ onNavigate, onOpenDetails, token, init
                   <article key={item.equipmentId} className="equipment-card">
                     <div className="card-top">
                       <div className="image-container">
-                        {(() => {
-                          const src = item.imageUrl
-                            || getLocalImage(item.name)
-                            || null;
-                          return src ? (
-                            <img
-                              src={src}
-                              alt={item.name}
-                              className="product-thumb"
-                            />
-                          ) : (
-                            <div
-                              className="product-thumb"
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                background: 'var(--surface-secondary, #f0f0f0)',
-                                borderRadius: '8px',
-                                fontSize: '1.5rem',
-                              }}
-                              aria-label={item.name}
-                            >
-                              📦
-                            </div>
-                          );
-                        })()}
+                        <EquipmentImage
+                          name={item.name}
+                          imageUrl={item.imageUrl}
+                          className="product-thumb"
+                        />
                       </div>
                       <div className="card-info">
                         <h2 className="item-name">{item.name}</h2>
@@ -295,49 +280,7 @@ export default function BrowseEquipment({ onNavigate, onOpenDetails, token, init
         )}
       </main>
 
-      {/* Bottom Navigation */}
-      <nav className="bottom-nav">
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => onNavigate?.('home')}
-        >
-          <HomeIcon />
-          <span>Home</span>
-        </button>
-        <button
-          type="button"
-          className="nav-item active"
-          aria-current="page"
-        >
-          <BrowseIcon />
-          <span>Browse</span>
-        </button>
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => onNavigate?.('requests')}
-        >
-          <RequestsIcon />
-          <span>My Requests</span>
-        </button>
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => onNavigate?.('notifications')}
-        >
-          <NotificationsIcon />
-          <span>Notifications</span>
-        </button>
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => onNavigate?.('profile')}
-        >
-          <ProfileIcon />
-          <span>Profile</span>
-        </button>
-      </nav>
+      <StudentBottomNav currentPage="browse" onNavigate={onNavigate} />
     </div>
   );
 }

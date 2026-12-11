@@ -1,34 +1,26 @@
+import { useState } from 'react';
 import AvatarImage from '../../assets/Avatar.svg';
+import { apiRequest, getApiErrorMessage } from '../../api';
+import HelpSupport from './HelpSupport';
+import AboutSSG from './AboutSSG';
+import MyPenalties from './MyPenalties';
+import StudentStatusBar from './StudentStatusBar';
+import StudentBottomNav from './StudentBottomNav';
 
 const getDisplayText = (value, fallback) =>
   typeof value === 'string' && value.trim() ? value.trim() : fallback;
+
+const getPersonalProfileForm = (user) => ({
+  fullName: user?.fullName || '',
+  studentId: user?.studentId || '',
+  courseSection: user?.courseSection || user?.course || '',
+  email: user?.email || '',
+});
 
 const BackIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M19 12H5" />
     <path d="m12 19-7-7 7-7" />
-  </svg>
-);
-
-const SignalIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4 17h2v3H4v-3Zm5-4h2v7H9v-7Zm5-4h2v11h-2V9Zm5-4h2v15h-2V5Z" fill="currentColor" />
-  </svg>
-);
-
-const WifiIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M5 10.5a10 10 0 0 1 14 0" />
-    <path d="M8.5 14a5 5 0 0 1 7 0" />
-    <circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none" />
-  </svg>
-);
-
-const BatteryIcon = () => (
-  <svg width="20" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
-    <rect x="1" y="3" width="18" height="10" rx="2" stroke="currentColor" strokeWidth="1.5" />
-    <rect x="3.5" y="5.5" width="13" height="5" rx="1" fill="currentColor" />
-    <path d="M21 6v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
 
@@ -123,7 +115,12 @@ const InfoIcon = () => (
   </svg>
 );
 
-export default function Profile({ user, onNavigate, onLogout }) {
+export default function Profile({ user, token, onNavigate, onLogout, onUserUpdated }) {
+  const [activeView, setActiveView] = useState('main');
+  const [personalForm, setPersonalForm] = useState(() => getPersonalProfileForm(user));
+  const [personalErrors, setPersonalErrors] = useState({});
+  const [personalFeedback, setPersonalFeedback] = useState(null);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
   const fullName = getDisplayText(user?.fullName, 'Student');
   const courseSection = getDisplayText(
     user?.courseSection || user?.course,
@@ -140,10 +137,10 @@ export default function Profile({ user, onNavigate, onLogout }) {
     ? 'unknown'
     : accountStatus.toLowerCase() === 'active' ? 'active' : 'unavailable';
   const menuItems = [
-    { id: 1, label: 'Personal Information', icon: <UserIcon />, hasChevron: true },
-    { id: 2, label: 'Change Password', icon: <LockIcon />, hasChevron: true },
+    { id: 1, label: 'Personal Information', icon: <UserIcon />, hasChevron: true, view: 'personal' },
+    { id: 2, label: 'Change Password', icon: <LockIcon />, hasChevron: true, view: 'password' },
     { id: 3, label: 'Notification Preferences', icon: <BellIcon />, hasChevron: false, target: 'notification-preferences' },
-    { id: 4, label: 'My Penalties', icon: <AlertCircleIcon />, hasChevron: false },
+    { id: 4, label: 'My Penalties', icon: <AlertCircleIcon />, hasChevron: false, view: 'penalties' },
     { id: 5, label: 'Help & Support', icon: <HelpCircleIcon />, hasChevron: false },
     { id: 6, label: 'About SSG Gearhub', icon: <InfoIcon />, hasChevron: true },
   ];
@@ -153,33 +150,159 @@ export default function Profile({ user, onNavigate, onLogout }) {
       onNavigate?.(item.target);
       return;
     }
-    console.log(`Navigating to ${item.label}`);
+    if (item.label === 'Help & Support') {
+      setActiveView('help');
+      return;
+    }
+    if (item.label === 'About SSG Gearhub') {
+      setActiveView('about');
+      return;
+    }
+    if (item.view === 'personal') {
+      setPersonalForm(getPersonalProfileForm(user));
+      setPersonalErrors({});
+      setPersonalFeedback(null);
+      setActiveView('personal');
+      return;
+    }
+    if (item.view) setActiveView(item.view);
+  };
+
+  const handlePersonalFieldChange = (event) => {
+    const { name, value } = event.target;
+    setPersonalForm((current) => ({ ...current, [name]: value }));
+    setPersonalErrors((current) => ({ ...current, [name]: '' }));
+    setPersonalFeedback(null);
+  };
+
+  const handlePersonalCancel = () => {
+    setPersonalForm(getPersonalProfileForm(user));
+    setPersonalErrors({});
+    setPersonalFeedback(null);
+    setActiveView('main');
+  };
+
+  const handlePersonalSubmit = async (event) => {
+    event.preventDefault();
+    if (isSavingProfile) return;
+
+    const values = Object.fromEntries(
+      Object.entries(personalForm).map(([key, value]) => [key, value.trim()]),
+    );
+    const errors = {};
+    if (!values.fullName) errors.fullName = 'Enter your full name.';
+    else if (values.fullName.length > 255) errors.fullName = 'Full Name must be 255 characters or fewer.';
+    if (!values.studentId) errors.studentId = 'Enter your Student ID.';
+    else if (values.studentId.length > 20) errors.studentId = 'Student ID must be 20 characters or fewer.';
+    if (!values.courseSection) errors.courseSection = 'Enter your course and section.';
+    else if (values.courseSection.length > 100) errors.courseSection = 'Course / Section must be 100 characters or fewer.';
+    if (!values.email) errors.email = 'Enter your email address.';
+    else if (values.email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+      errors.email = 'Enter a valid email address.';
+    }
+
+    setPersonalErrors(errors);
+    if (Object.keys(errors).length) {
+      setPersonalFeedback({ type: 'error', message: 'Review the highlighted fields.' });
+      return;
+    }
+    if (!token) {
+      setPersonalFeedback({ type: 'error', message: 'Your Student session is unavailable. Please sign in again.' });
+      return;
+    }
+
+    setIsSavingProfile(true);
+    setPersonalFeedback({ type: 'loading', message: 'Saving your profile…' });
+    try {
+      const updatedUser = await apiRequest('/users/me/profile', {
+        method: 'PUT',
+        token,
+        body: values,
+      });
+      setPersonalForm(getPersonalProfileForm(updatedUser));
+      onUserUpdated?.(updatedUser);
+      setPersonalFeedback({ type: 'success', message: 'Your profile information was saved.' });
+    } catch (error) {
+      setPersonalFeedback({ type: 'error', message: getApiErrorMessage(error) });
+    } finally {
+      setIsSavingProfile(false);
+    }
   };
 
   return (
     <div className="mobile-container profile-page">
-      <header className="status-bar">
-        <span className="status-time">8:00</span>
-        <div className="status-icons" aria-hidden="true">
-          <SignalIcon />
-          <WifiIcon />
-          <BatteryIcon />
-        </div>
-      </header>
+      <StudentStatusBar />
 
       <header className="profile-page-header">
-        <button
-          type="button"
-          className="profile-back-button student-page-back-button"
-          aria-label="Back to Home"
-          onClick={() => onNavigate?.('home')}
-        >
-          <BackIcon />
-        </button>
         <h1 className="profile-page-title">Profile</h1>
       </header>
 
       <main className="content-area">
+        {activeView === 'help' ? (
+          <HelpSupport BackIcon={BackIcon} onBack={() => setActiveView('main')} />
+        ) : activeView === 'about' ? (
+          <AboutSSG BackIcon={BackIcon} onBack={() => setActiveView('main')} />
+        ) : activeView === 'penalties' ? (
+          <MyPenalties token={token} onBack={() => setActiveView('main')} />
+        ) : activeView === 'personal' ? (
+          <>
+            <header className="profile-subpage-header">
+              <button type="button" className="profile-back-button student-page-back-button" aria-label="Back to Profile" onClick={handlePersonalCancel}><BackIcon /></button>
+              <h2>Personal Information</h2>
+            </header>
+            <form className="profile-personal-form" onSubmit={handlePersonalSubmit} noValidate>
+              {[
+                { name: 'fullName', label: 'Full Name', maxLength: 255, autoComplete: 'name' },
+                { name: 'studentId', label: 'Student ID', maxLength: 20, autoComplete: 'off' },
+                { name: 'courseSection', label: 'Course / Section', maxLength: 100, autoComplete: 'off' },
+                { name: 'email', label: 'Email', maxLength: 255, autoComplete: 'email', type: 'email' },
+              ].map((field) => (
+                <label className="profile-personal-field" htmlFor={`profile-${field.name}`} key={field.name}>
+                  <span>{field.label} <span className="profile-required-mark" aria-hidden="true">*</span></span>
+                  <input
+                    id={`profile-${field.name}`}
+                    name={field.name}
+                    type={field.type || 'text'}
+                    autoComplete={field.autoComplete}
+                    maxLength={field.maxLength}
+                    required
+                    value={personalForm[field.name]}
+                    onChange={handlePersonalFieldChange}
+                    aria-invalid={Boolean(personalErrors[field.name])}
+                    aria-describedby={personalErrors[field.name] ? `profile-${field.name}-error` : undefined}
+                    disabled={isSavingProfile}
+                  />
+                  {personalErrors[field.name] && (
+                    <small className="profile-field-error" id={`profile-${field.name}-error`}>{personalErrors[field.name]}</small>
+                  )}
+                </label>
+              ))}
+              {personalFeedback && (
+                <p className={`profile-form-feedback is-${personalFeedback.type}`} role={personalFeedback.type === 'error' ? 'alert' : 'status'}>
+                  {personalFeedback.message}
+                </p>
+              )}
+              <div className="profile-personal-actions">
+                <button type="button" className="profile-personal-cancel" onClick={handlePersonalCancel} disabled={isSavingProfile}>Cancel</button>
+                <button type="submit" className="profile-personal-save" disabled={isSavingProfile}>
+                  {isSavingProfile ? 'Saving…' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </>
+        ) : activeView === 'password' ? (
+          <>
+            <header style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '2px 0 12px' }}>
+              <button type="button" className="profile-back-button student-page-back-button" aria-label="Back to Profile" onClick={() => setActiveView('main')}><BackIcon /></button>
+              <h2 style={{ margin: 0, color: '#1f2937', fontSize: 18 }}>Change Password</h2>
+            </header>
+            <section className="support-info-section" role="status">
+              <h2 className="support-title">Password changes unavailable</h2>
+              <p className="support-description">The current backend does not provide an authenticated password-change endpoint. No password form or simulated save is available here.</p>
+            </section>
+          </>
+        ) : (
+          <>
         <section className="profile-card">
           <div className="profile-header">
             <div className="avatar-wrapper">
@@ -232,50 +355,11 @@ export default function Profile({ user, onNavigate, onLogout }) {
         <button type="button" className="logout-button" onClick={onLogout}>
           Logout
         </button>
+          </>
+        )}
       </main>
 
-      <nav className="bottom-nav" aria-label="Main navigation">
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => onNavigate?.('home')}
-        >
-          <HomeIcon />
-          <span>Home</span>
-        </button>
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => onNavigate?.('browse')}
-        >
-          <BrowseIcon />
-          <span>Browse</span>
-        </button>
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => onNavigate?.('requests')}
-        >
-          <RequestsIcon />
-          <span>My Requests</span>
-        </button>
-        <button
-          type="button"
-          className="nav-item"
-          onClick={() => onNavigate?.('notifications')}
-        >
-          <NotificationsIcon />
-          <span>Notifications</span>
-        </button>
-        <button
-          type="button"
-          className="nav-item active"
-          aria-current="page"
-        >
-          <ProfileNavIcon />
-          <span>Profile</span>
-        </button>
-      </nav>
+      <StudentBottomNav currentPage="profile" onNavigate={onNavigate} />
     </div>
   );
 }

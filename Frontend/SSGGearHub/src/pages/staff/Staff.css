@@ -30,26 +30,22 @@
 }
 
 .staff-brand {
-    min-height: 52px;
+    min-height: 86px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 5px 12px;
+    gap: 12px;
+    padding: 13px 8px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.13);
 }
 
-.staff-logo-mark {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(255, 255, 255, 0.65);
+.staff-sidebar-logo {
+    width: 47px;
+    height: 47px;
+    flex: 0 0 47px;
+    border: 2px solid rgb(255 255 255 / 82%);
     border-radius: 50%;
     background: #fff;
-    color: #7b1f23;
-    font-size: 9px;
-    font-weight: 800;
+    object-fit: contain;
 }
 
 .staff-brand strong,
@@ -59,13 +55,18 @@
 
 .staff-brand strong {
     color: #fff;
-    font-size: 11px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.045em;
     line-height: 1.3;
 }
 
 .staff-brand span {
+    margin-top: 3px;
     color: #efd9da;
-    font-size: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.09em;
 }
 
 .staff-navigation {
@@ -863,18 +864,49 @@
     font-weight: 700;
 }
 
-.staff-details textarea {
+.staff-portal .staff-details textarea {
     width: calc(100% - 28px);
     min-height: 66px;
     margin: 0 14px 10px;
     padding: 9px;
     border: 1px solid #e5e8ed;
     border-radius: 6px;
-    background: #f6f7f9;
-    color: #4d596c;
+    background: #ffffff;
+    color: #263246;
+    -webkit-text-fill-color: #263246;
+    caret-color: #263246;
+    opacity: 1;
     font: inherit;
     font-size: 9px;
     resize: vertical;
+}
+
+.staff-portal .staff-details textarea::placeholder {
+    color: #8993a2;
+    -webkit-text-fill-color: #8993a2;
+    opacity: 1;
+}
+
+.staff-portal .staff-details textarea:hover:not(:disabled) {
+    border-color: #cbd2dc;
+}
+
+.staff-portal .staff-details textarea:focus {
+    border-color: #b51e23;
+    outline: 2px solid rgb(181 30 35 / 20%);
+    outline-offset: 1px;
+    background: #ffffff;
+    color: #263246;
+    -webkit-text-fill-color: #263246;
+}
+
+.staff-portal .staff-details textarea:disabled {
+    background: #f1f3f5;
+    color: #606b7b;
+    -webkit-text-fill-color: #606b7b;
+    caret-color: transparent;
+    opacity: 1;
+    cursor: not-allowed;
 }
 
 .staff-modal-backdrop {
@@ -1290,8 +1322,7 @@
     line-height: 1.5;
 }
 
-.staff-logo-mark { font-size: 11px; }
-.staff-brand strong { font-size: 13px; }
+.staff-brand strong { font-size: 15px; }
 .staff-brand span { font-size: 11px; }
 .staff-navigation button { font-size: 12px; line-height: 1.35; }
 .staff-navigation button b { font-size: 10px; }
@@ -1339,7 +1370,7 @@
 .staff-condition legend,
 .staff-notes-label { font-size: 12px; }
 .staff-condition button { font-size: 12px; }
-.staff-details textarea { font-size: 13px; }
+.staff-portal .staff-details textarea { font-size: 13px; }
 .staff-verified,
 .staff-selected-condition { font-size: 11px; }
 .staff-modal h2 { font-size: 21px; }

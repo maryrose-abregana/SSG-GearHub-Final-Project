@@ -1,0 +1,103 @@
+.staff-account-creation {
+    display: grid;
+    gap: 16px;
+    max-width: 860px;
+}
+
+.staff-account-creation .admin-page-heading {
+    margin-bottom: 0;
+}
+
+.staff-account-card {
+    overflow: hidden;
+}
+
+.staff-account-form {
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+}
+
+.staff-account-field {
+    display: grid;
+    gap: 7px;
+    color: #344050;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.staff-account-field > span strong {
+    color: #b91c23;
+}
+
+.staff-account-field input {
+    width: 100%;
+    min-height: 43px;
+    border: 1px solid #d8dee6;
+    border-radius: 6px;
+    background: #fff;
+    padding: 10px 12px;
+    color: #26303d;
+    font: inherit;
+    font-weight: 400;
+}
+
+.staff-account-field input:focus-visible {
+    outline: 3px solid rgb(185 28 35 / 20%);
+    border-color: #a51f28;
+    outline-offset: 1px;
+}
+
+.staff-account-field small {
+    color: #687381;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.staff-account-message {
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.staff-account-message.is-error {
+    border-color: #e6b8b8;
+    background: #fff1f1;
+    color: #842127;
+}
+
+.staff-account-message.is-success {
+    border-color: #b8dfc7;
+    background: #eaf8f0;
+    color: #1d603a;
+}
+
+.staff-account-actions {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #edf0f3;
+    padding-top: 16px;
+}
+
+.staff-account-actions .request-action-button {
+    min-width: 210px;
+    min-height: 42px;
+}
+
+.staff-account-actions .request-action-button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+    .staff-account-form {
+        padding: 15px;
+    }
+
+    .staff-account-actions .request-action-button {
+        width: 100%;
+    }
+}

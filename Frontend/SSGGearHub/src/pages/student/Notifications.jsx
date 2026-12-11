@@ -1,34 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { apiRequest, getApiErrorMessage } from '../../api';
-
-const BackIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M19 12H5" />
-    <path d="m12 19-7-7 7-7" />
-  </svg>
-);
-
-const SignalIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4 17h2v3H4v-3Zm5-4h2v7H9v-7Zm5-4h2v11h-2V9Zm5-4h2v15h-2V5Z" fill="currentColor" />
-  </svg>
-);
-
-const WifiIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-    <path d="M5 10.5a10 10 0 0 1 14 0" />
-    <path d="M8.5 14a5 5 0 0 1 7 0" />
-    <circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none" />
-  </svg>
-);
-
-const BatteryIcon = () => (
-  <svg width="20" height="16" viewBox="0 0 24 16" fill="none" aria-hidden="true">
-    <rect x="1" y="3" width="18" height="10" rx="2" stroke="currentColor" strokeWidth="1.5" />
-    <rect x="3.5" y="5.5" width="13" height="5" rx="1" fill="currentColor" />
-    <path d="M21 6v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
+import StudentStatusBar from './StudentStatusBar';
+import StudentBottomNav from './StudentBottomNav';
 
 const NotificationCheckIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -189,24 +162,9 @@ export default function Notifications({ onNavigate, token }) {
 
   return (
     <div className="mobile-container notifications-page">
-      <header className="status-bar">
-        <span className="status-time">8:00</span>
-        <div className="status-icons" aria-hidden="true">
-          <SignalIcon />
-          <WifiIcon />
-          <BatteryIcon />
-        </div>
-      </header>
+      <StudentStatusBar />
 
       <header className="notifications-page-header">
-        <button
-          type="button"
-          className="notifications-back-button student-page-back-button"
-          aria-label="Back to Home"
-          onClick={() => onNavigate?.('home')}
-        >
-          <BackIcon />
-        </button>
         <h1 className="notifications-page-title">Notifications</h1>
       </header>
 
@@ -290,52 +248,7 @@ export default function Notifications({ onNavigate, token }) {
         </section>
       </main>
 
-        <nav className="bottom-nav" aria-label="Main navigation">
-            <button
-                type="button"
-                className="nav-item"
-                onClick={() => onNavigate?.('home')}
-            >
-                <HomeIcon />
-                <span>Home</span>
-            </button>
-
-            <button
-                type="button"
-                className="nav-item"
-                onClick={() => onNavigate?.('browse')}
-            >
-                <BrowseIcon />
-                <span>Browse</span>
-            </button>
-
-            <button
-                type="button"
-                className="nav-item"
-                onClick={() => onNavigate?.('requests')}
-            >
-                <RequestsIcon />
-                <span>My Requests</span>
-            </button>
-
-            <button
-                type="button"
-                className="nav-item active"
-                aria-current="page"
-            >
-                <NotificationsIcon />
-                <span>Notifications</span>
-            </button>
-
-            <button
-                type="button"
-                className="nav-item"
-                onClick={() => onNavigate?.('profile')}
-            >
-                <ProfileIcon />
-                <span>Profile</span>
-            </button>
-        </nav>
+        <StudentBottomNav currentPage="notifications" onNavigate={onNavigate} />
     </div>
   );
 }

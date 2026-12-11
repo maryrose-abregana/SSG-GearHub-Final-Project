@@ -230,11 +230,11 @@ const RequestDetails = ({ request, equipment, token, onBack, onUpdated }) => {
                         </article>
 
                         <article className="request-action-card reject">
-                            <span className="request-action-icon"><Icon name="alert" size={18} /></span>
-                            <div className="request-action-copy">
+                            <div className="request-rejection-heading">
+                                <span className="request-action-icon"><Icon name="alert" size={16} /></span>
                                 <strong>Reject request</strong>
-                                <p>Provide a clear reason before rejecting this request.</p>
                             </div>
+                            <p className="request-rejection-description">Provide a clear reason before rejecting this request.</p>
                             <label className="request-rejection-field">
                                 <span>Rejection reason <b>*</b></span>
                                 <textarea
@@ -254,7 +254,7 @@ const RequestDetails = ({ request, equipment, token, onBack, onUpdated }) => {
                                 }}
                                 type="button"
                             >
-                                Reject
+                                Reject Request
                             </button>
                         </article>
                     </div>

@@ -11,12 +11,10 @@ const AdminLogin = ({ onLogin, sessionNotice }) => {
     const [showPassword, setShowPassword] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
 
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError('');
-        setNotice('');
 
         if (!identifier.trim() || !password) {
             setError('Enter your Admin or SSG Staff email and password to continue.');
@@ -46,7 +44,6 @@ const AdminLogin = ({ onLogin, sessionNotice }) => {
         if (!isPreviewMode || submitting) return;
 
         setError('');
-        setNotice('');
         setSubmitting(true);
         try {
             await new Promise((resolve) => window.setTimeout(resolve, 300));
@@ -87,7 +84,6 @@ const AdminLogin = ({ onLogin, sessionNotice }) => {
                     </p>
                 )}
 
-                {notice && <p className="admin-form-notice" role="status">{notice}</p>}
                 {sessionNotice && <p className="admin-form-notice" role="status">{sessionNotice}</p>}
                 {error && <p className="admin-form-error" role="alert">{error}</p>}
 
@@ -155,13 +151,6 @@ const AdminLogin = ({ onLogin, sessionNotice }) => {
                             />
                             <span>Remember me</span>
                         </label>
-                        <button
-                            className="admin-forgot-button"
-                            type="button"
-                            onClick={() => setNotice('For password assistance, contact the SSG system administrator.')}
-                        >
-                            Forgot password?
-                        </button>
                     </div>
 
                     <button className="admin-submit-button" type="submit" disabled={submitting}>

@@ -1,7 +1,45 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
 import { statusClassName } from '../../requestHelpers';
+import './EquipmentManagement.css';
+
+const MAX_EQUIPMENT_IMAGE_SIZE = 5 * 1024 * 1024;
+const EQUIPMENT_IMAGE_TYPES = {
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    webp: 'image/webp',
+};
+
+const validateEquipmentImage = (file) => {
+    if (!file) return 'Choose an image file.';
+    if (file.size <= 0 || file.size > MAX_EQUIPMENT_IMAGE_SIZE) {
+        return 'Equipment images must be larger than 0 bytes and 5 MB or smaller.';
+    }
+
+    const extension = file.name.split('.').pop()?.toLowerCase();
+    const expectedType = EQUIPMENT_IMAGE_TYPES[extension];
+    if (!expectedType || (file.type && file.type !== expectedType)) {
+        return 'Choose a PNG, JPG, JPEG, or WebP image.';
+    }
+
+    return '';
+};
+
+const uploadEquipmentImage = async (file, token) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const result = await apiRequest('/equipment/images', {
+        method: 'POST',
+        token,
+        body: formData,
+    });
+    if (typeof result?.imageUrl !== 'string' || !result.imageUrl.trim()) {
+        throw new Error('The image upload did not return an image URL. Please try again.');
+    }
+    return result.imageUrl;
+};
 
 const nextEquipmentId = (equipment) => {
     const largestId = equipment.reduce((largest, item) => {
@@ -72,7 +110,33 @@ const EquipmentManagement = ({
     const [errorMessage, setErrorMessage] = useState('');
     const [archiveState, setArchiveState] = useState('');
     const [submitting, setSubmitting] = useState(false);
+    const [addImageFile, setAddImageFile] = useState(null);
+    const [addImagePreview, setAddImagePreview] = useState('');
+    const [editImageFile, setEditImageFile] = useState(null);
+    const [editImagePreview, setEditImagePreview] = useState('');
     const addFormRef = useRef(null);
+    const addImageInputRef = useRef(null);
+    const editImageInputRef = useRef(null);
+
+    useEffect(() => {
+        if (!addImageFile) {
+            setAddImagePreview('');
+            return undefined;
+        }
+        const previewUrl = URL.createObjectURL(addImageFile);
+        setAddImagePreview(previewUrl);
+        return () => URL.revokeObjectURL(previewUrl);
+    }, [addImageFile]);
+
+    useEffect(() => {
+        if (!editImageFile) {
+            setEditImagePreview('');
+            return undefined;
+        }
+        const previewUrl = URL.createObjectURL(editImageFile);
+        setEditImagePreview(previewUrl);
+        return () => URL.revokeObjectURL(previewUrl);
+    }, [editImageFile]);
 
     const selectedEquipment = equipment.find((item) => item.equipmentId === selectedId);
     const selectedBreakdown = selectedEquipment
@@ -129,6 +193,7 @@ const EquipmentManagement = ({
     const selectEquipment = (item) => {
         setSelectedId(item.equipmentId);
         setEditForm(editEquipmentForm(item));
+        clearEditImageSelection();
         setErrorMessage('');
         setArchiveState('');
     };
@@ -139,6 +204,31 @@ const EquipmentManagement = ({
 
     const setEditField = (field) => (event) => {
         setEditForm((current) => ({ ...current, [field]: event.target.value }));
+    };
+
+    const handleImageSelection = (event, setImageFile) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const validationMessage = validateEquipmentImage(file);
+        if (validationMessage) {
+            setErrorMessage(validationMessage);
+            event.target.value = '';
+            return;
+        }
+
+        setErrorMessage('');
+        setImageFile(file);
+    };
+
+    const clearAddImage = () => {
+        setAddImageFile(null);
+        if (addImageInputRef.current) addImageInputRef.current.value = '';
+    };
+
+    const clearEditImageSelection = () => {
+        setEditImageFile(null);
+        if (editImageInputRef.current) editImageInputRef.current.value = '';
     };
 
     const handleAddEquipment = async (event) => {
@@ -162,6 +252,9 @@ const EquipmentManagement = ({
 
         setSubmitting(true);
         try {
+            const imageUrl = addImageFile && !isPreviewMode
+                ? await uploadEquipmentImage(addImageFile, token)
+                : null;
             const createdItem = isPreviewMode
                 ? {
                     equipmentId: newId,
@@ -172,6 +265,7 @@ const EquipmentManagement = ({
                     repairStock: 0,
                     condition: addForm.condition,
                     description: addForm.description.trim(),
+                    imageUrl: null,
                 }
                 : await apiRequest('/equipment', {
                     method: 'POST',
@@ -182,11 +276,13 @@ const EquipmentManagement = ({
                         category,
                         totalStock: quantity,
                         description: addForm.description.trim() || null,
+                        imageUrl,
                     },
                 });
 
             onEquipmentChange(createdItem, 'add');
             setAddForm(createEquipmentForm([...equipment, createdItem]));
+            clearAddImage();
             setSuccessMessage(`${createdItem.equipmentId} was added to the inventory.`);
         } catch (requestError) {
             setErrorMessage(getApiErrorMessage(requestError));
@@ -221,6 +317,9 @@ const EquipmentManagement = ({
 
         setSubmitting(true);
         try {
+            const imageUrl = editImageFile && !isPreviewMode
+                ? await uploadEquipmentImage(editImageFile, token)
+                : selectedEquipment.imageUrl || null;
             const updatedItem = isPreviewMode
                 ? {
                     ...selectedEquipment,
@@ -231,6 +330,7 @@ const EquipmentManagement = ({
                     repairStock: Number(editForm.repairStock || 0),
                     condition: editForm.condition,
                     description: editForm.description.trim(),
+                    imageUrl,
                 }
                 : await apiRequest(`/equipment/${encodeURIComponent(selectedEquipment.equipmentId)}`, {
                     method: 'PUT',
@@ -241,12 +341,13 @@ const EquipmentManagement = ({
                         owner: selectedEquipment.owner || null,
                         totalStock: quantity,
                         description: editForm.description.trim() || null,
-                        imageUrl: selectedEquipment.imageUrl || null,
+                        imageUrl,
                     },
                 });
 
             onEquipmentChange(updatedItem, 'update');
             setEditForm(editEquipmentForm(updatedItem));
+            clearEditImageSelection();
             setSuccessMessage(`${selectedEquipment.equipmentId} was updated successfully.`);
         } catch (requestError) {
             setErrorMessage(getApiErrorMessage(requestError));
@@ -292,6 +393,7 @@ const EquipmentManagement = ({
 
     const handleResetAdd = () => {
         setAddForm(createEquipmentForm(equipment));
+        clearAddImage();
         setErrorMessage('');
     };
 
@@ -505,6 +607,27 @@ const EquipmentManagement = ({
                             <span>Notes</span>
                             <textarea onChange={setAddField('description')} placeholder="Add equipment notes" rows="3" value={addForm.description} />
                         </label>
+                        <div className="equipment-image-upload">
+                            <label className="equipment-field" htmlFor="add-equipment-image">
+                                <span>Equipment Image <small>Optional · PNG, JPG, JPEG, or WebP · up to 5 MB</small></span>
+                                <input
+                                    ref={addImageInputRef}
+                                    id="add-equipment-image"
+                                    type="file"
+                                    accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                                    disabled={submitting}
+                                    onChange={(event) => handleImageSelection(event, setAddImageFile)}
+                                />
+                            </label>
+                            {addImagePreview && (
+                                <div className="equipment-image-preview">
+                                    <img src={addImagePreview} alt="Preview of the selected equipment" />
+                                    <button className="request-cancel-button" onClick={clearAddImage} type="button">
+                                        Remove selected image
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                         <div className="equipment-form-actions">
                             <button className="request-cancel-button" onClick={handleResetAdd} type="button">Cancel</button>
                             <button className="request-action-button" disabled={submitting} type="submit">
@@ -563,6 +686,34 @@ const EquipmentManagement = ({
                                     <span>Notes</span>
                                     <textarea onChange={setEditField('description')} placeholder="Add equipment notes" rows="3" value={editForm.description} />
                                 </label>
+                                <div className="equipment-image-upload">
+                                    <label className="equipment-field" htmlFor="edit-equipment-image">
+                                        <span>Equipment Image <small>Replace image · PNG, JPG, JPEG, or WebP · up to 5 MB</small></span>
+                                        <input
+                                            ref={editImageInputRef}
+                                            id="edit-equipment-image"
+                                            type="file"
+                                            accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                                            disabled={submitting}
+                                            onChange={(event) => handleImageSelection(event, setEditImageFile)}
+                                        />
+                                    </label>
+                                    <div className="equipment-image-preview">
+                                        {(editImagePreview || selectedEquipment.imageUrl) ? (
+                                            <img
+                                                src={editImagePreview || selectedEquipment.imageUrl}
+                                                alt={`Preview of ${selectedEquipment.name}`}
+                                            />
+                                        ) : (
+                                            <span>No saved equipment image.</span>
+                                        )}
+                                        {editImageFile && (
+                                            <button className="request-cancel-button" onClick={clearEditImageSelection} type="button">
+                                                Keep saved image
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
                                 <div className="equipment-form-actions">
                                     <button className="request-cancel-button" onClick={handleArchiveRequest} type="button">Archive</button>
                                     <button className="request-action-button" disabled={submitting} type="submit">

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import logo from '../../assets/logo.png';
 import { registerUser } from '../../services/authApi';
 import { getApiErrorMessage } from '../../api';
+import StudentStatusBar from './StudentStatusBar';
 
 const Signup = ({ onNavigate }) => {
 
@@ -72,10 +73,7 @@ const Signup = ({ onNavigate }) => {
     return (
         <div className="phone-screen signup-screen">
 
-            <div className="status-bar">
-                <span>8:00</span>
-                <span></span>
-            </div>
+            <StudentStatusBar className="auth-status-bar" />
 
             <div className="signup-content">
 

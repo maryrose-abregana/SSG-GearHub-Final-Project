@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import logo from '../../assets/logo.png';
 import { loginUser } from '../../services/authApi';
+import StudentStatusBar from './StudentStatusBar';
 
 const BackIcon = () => (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -75,17 +76,10 @@ const Login = ({ onNavigate, onSuccess, notice }) => {
         }
     };
 
-    const handleForgotPassword = () => {
-        alert('Please contact the SSG Office for password assistance.');
-    };
-
     return (
         <div className="phone-screen auth-screen">
 
-            <div className="status-bar">
-                <span>8:00</span>
-                <span></span>
-            </div>
+            <StudentStatusBar className="auth-status-bar" />
 
             <div className="auth-content">
 
@@ -164,13 +158,6 @@ const Login = ({ onNavigate, onSuccess, notice }) => {
                             </button>
                         </div>
                     </div>
-
-                    <p
-                        className="forgot-password"
-                        onClick={handleForgotPassword}
-                    >
-                        Forgot password?
-                    </p>
 
                     {message.text && (
                         <p

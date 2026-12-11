@@ -1,21 +1,8 @@
 import { useRef, useState } from 'react';
 import { apiRequest, getApiErrorMessage } from '../../api';
-import ProjectorImage from '../../assets/projector.svg';
-import LaptopImage from '../../assets/Laptop.svg';
-import CameraImage from '../../assets/Camera.svg';
-import ExtensionCordImage from '../../assets/Extension Cord.svg';
-
-const LOCAL_IMAGE_KEYWORDS = [
-  { keyword: 'extension cord', image: ExtensionCordImage },
-  { keyword: 'projector', image: ProjectorImage },
-  { keyword: 'laptop', image: LaptopImage },
-  { keyword: 'camera', image: CameraImage },
-];
-
-function getLocalImage(name) {
-  const normalized = (name || '').toLowerCase();
-  return LOCAL_IMAGE_KEYWORDS.find(({ keyword }) => normalized.includes(keyword))?.image || null;
-}
+import EquipmentImage from './EquipmentImage';
+import StudentStatusBar from './StudentStatusBar';
+import StudentBottomNav from './StudentBottomNav';
 
 const HomeIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -52,24 +39,6 @@ const ProfileIcon = () => (
     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
     <circle cx="12" cy="7" r="4" />
   </svg>
-);
-
-const DeviceStatusIcons = () => (
-  <span className="status-icons" aria-hidden="true">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-      <path d="M4 17h2v3H4v-3Zm5-4h2v7H9v-7Zm5-4h2v11h-2V9Zm5-4h2v15h-2V5Z" fill="currentColor" />
-    </svg>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <path d="M5 10.5a10 10 0 0 1 14 0" />
-      <path d="M8.5 14a5 5 0 0 1 7 0" />
-      <circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none" />
-    </svg>
-    <svg width="20" height="16" viewBox="0 0 24 16" fill="none">
-      <rect x="1" y="3" width="18" height="10" rx="2" stroke="currentColor" strokeWidth="1.5" />
-      <rect x="3.5" y="5.5" width="13" height="5" rx="1" fill="currentColor" />
-      <path d="M21 6v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  </span>
 );
 
 const BackIcon = () => (
@@ -160,7 +129,7 @@ export default function EquipmentDetails({ equipment, onNavigate, token }) {
         return;
       }
 
-      const createdRequest = await apiRequest('/borrowing-requests', {
+      await apiRequest('/borrowing-requests', {
         method: 'POST',
         token,
         body: {
@@ -173,9 +142,7 @@ export default function EquipmentDetails({ equipment, onNavigate, token }) {
         },
       });
 
-      const confirmation = createdRequest?.requestId
-        ? `Request ${createdRequest.requestId} submitted successfully.`
-        : 'Borrowing request submitted successfully.';
+      const confirmation = 'Borrowing request submitted successfully.';
       onNavigate?.('requests', confirmation);
     } catch (error) {
       setRequestError(getApiErrorMessage(error));
@@ -188,6 +155,7 @@ export default function EquipmentDetails({ equipment, onNavigate, token }) {
   if (!equipment?.equipmentId) {
     return (
       <div className="mobile-container browse-page equipment-details-page">
+        <StudentStatusBar />
         <main className="content-area">
           <section className="equipment-details-card" role="status">
             <header className="equipment-details-header">
@@ -208,14 +176,11 @@ export default function EquipmentDetails({ equipment, onNavigate, token }) {
     );
   }
 
-  const image = equipment.imageUrl || getLocalImage(equipment.name);
+  const isAvailable = Number(equipment.availableStock) > 0;
 
   return (
     <div className="mobile-container browse-page equipment-details-page">
-      <header className="status-bar">
-        <span className="status-time">8:00</span>
-        <DeviceStatusIcons />
-      </header>
+      <StudentStatusBar />
 
       <main className="content-area">
         <header className="header-section equipment-details-header">
@@ -241,23 +206,29 @@ export default function EquipmentDetails({ equipment, onNavigate, token }) {
           </ol>
 
           {step === 1 && <>
-          {image ? (
-            <img className="equipment-details-image" src={image} alt={equipment.name} />
-          ) : (
-            <div className="equipment-details-image equipment-details-image-fallback" role="img" aria-label={`No image available for ${equipment.name}`}>
-              Image unavailable
-            </div>
-          )}
+          <EquipmentImage
+            name={equipment.name}
+            imageUrl={equipment.imageUrl}
+            className="equipment-details-image"
+            fallbackClassName="equipment-details-image equipment-details-image-fallback"
+          />
           <div className="equipment-details-copy">
             <h2 className="item-name" id="selected-equipment-title">{equipment.name}</h2>
-            <span className="item-category">{equipment.category || 'Category unavailable'}</span>
-            <p>{equipment.description || 'No description available.'}</p>
-            <p><strong>Equipment ID:</strong> {equipment.equipmentId}</p>
-            <p><strong>Owner:</strong> {equipment.owner || 'Owner unavailable'}</p>
-            <p><strong>Total stock:</strong> {equipment.totalStock ?? 'Unavailable'}</p>
-            <p><strong>Available stock:</strong> {equipment.availableStock ?? 'Unavailable'}</p>
+            <div className="equipment-details-meta">
+              <span className="item-category">{equipment.category || 'Category unavailable'}</span>
+              <span className={`status-badge ${isAvailable ? 'available' : 'unavailable'}`}>
+                {isAvailable ? 'Available' : 'Unavailable'}
+              </span>
+            </div>
+            <p className="equipment-details-description">{equipment.description || 'No description available.'}</p>
+            <dl className="equipment-details-facts">
+              <div><dt>Equipment ID</dt><dd>{equipment.equipmentId}</dd></div>
+              <div><dt>Owner</dt><dd>{equipment.owner || 'Owner unavailable'}</dd></div>
+              <div><dt>Total stock</dt><dd>{equipment.totalStock ?? 'Unavailable'}</dd></div>
+              <div><dt>Available stock</dt><dd>{equipment.availableStock ?? 'Unavailable'}</dd></div>
+            </dl>
           </div>
-          {Number(equipment.availableStock) > 0 ? (
+          {isAvailable ? (
             <div className="borrowing-actions">
               <button type="button" className="secondary-button" onClick={() => onNavigate?.('browse')}>Cancel</button>
               <button type="button" className="primary-button" onClick={() => { setRequestError(''); setStep(2); }}>Request Equipment</button>
@@ -334,8 +305,6 @@ export default function EquipmentDetails({ equipment, onNavigate, token }) {
                 <span>I agree to the borrowing conditions and will return the equipment by the expected return date.</span>
               </label>
               <div className="borrowing-actions">
-                <button type="button" className="secondary-button" onClick={() => { setRequestError(''); setStep(1); }}>Back</button>
-                <button type="button" className="secondary-button" onClick={() => onNavigate?.('browse')}>Cancel</button>
                 <button type="submit" className="primary-button">Continue to Review</button>
               </div>
             </form>
@@ -346,7 +315,12 @@ export default function EquipmentDetails({ equipment, onNavigate, token }) {
               <h2 id="borrowing-review-title">Review Request</h2>
               {requestError && <p role="alert" className="equipment-request-error">{requestError}</p>}
               <div className="borrowing-review-equipment">
-                {image && <img src={image} alt="" />}
+                <EquipmentImage
+                  name={equipment.name}
+                  imageUrl={equipment.imageUrl}
+                  className="equipment-details-image"
+                  fallbackClassName="equipment-details-image equipment-details-image-fallback"
+                />
                 <div>
                   <h3>{equipment.name}</h3>
                   <p><strong>Equipment ID:</strong> {equipment.equipmentId}</p>
@@ -373,13 +347,7 @@ export default function EquipmentDetails({ equipment, onNavigate, token }) {
         </section>
       </main>
 
-      <nav className="bottom-nav" aria-label="Main navigation">
-        <button type="button" className="nav-item" onClick={() => onNavigate?.('home')}><HomeIcon /><span>Home</span></button>
-        <button type="button" className="nav-item active" aria-current="page" onClick={() => onNavigate?.('browse')}><BrowseIcon /><span>Browse</span></button>
-        <button type="button" className="nav-item" onClick={() => onNavigate?.('requests')}><RequestsIcon /><span>My Requests</span></button>
-        <button type="button" className="nav-item" onClick={() => onNavigate?.('notifications')}><NotificationsIcon /><span>Notifications</span></button>
-        <button type="button" className="nav-item" onClick={() => onNavigate?.('profile')}><ProfileIcon /><span>Profile</span></button>
-      </nav>
+      <StudentBottomNav currentPage="equipment-details" onNavigate={onNavigate} />
     </div>
   );
 }

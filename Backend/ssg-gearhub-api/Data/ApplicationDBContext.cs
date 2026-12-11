@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ssg_gearhub_api.Data.Configurations;
 using ssg_gearhub_api.Models;
 
 namespace ssg_gearhub_api.Data
@@ -19,10 +20,13 @@ namespace ssg_gearhub_api.Data
         public DbSet<Feedback> Feedbacks { get; set; }
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<NotificationPreference> NotificationPreferences { get; set; }
+        public DbSet<BorrowingRequestQrCredential> BorrowingRequestQrCredentials { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.ApplyConfiguration(new BorrowingRequestQrCredentialConfiguration());
 
             // USERS
             modelBuilder.Entity<User>()
@@ -70,6 +74,10 @@ namespace ssg_gearhub_api.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             // PENALTIES
+            modelBuilder.Entity<Penalty>()
+                .HasIndex(p => p.RequestId)
+                .IsUnique();
+
             modelBuilder.Entity<Penalty>()
                 .HasOne<User>()
                 .WithMany()

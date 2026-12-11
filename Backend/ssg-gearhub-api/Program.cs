@@ -162,6 +162,8 @@ builder.Services.AddHostedService<ReturnReminderService>();
 
 // User service
 builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<BorrowingRequestReleaseService>();
+builder.Services.AddScoped<BorrowingRequestQrService>();
 
 builder.Services.AddControllers();
 
@@ -239,6 +241,7 @@ app.MapEquipmentEndpoints();
 // BORROWING REQUEST ENDPOINTS
 // ==========================================
 app.MapBorrowingRequestEndpoints();
+app.MapBorrowingRequestQrEndpoints();
 
 // ==========================================
 // FEEDBACK ENDPOINTS

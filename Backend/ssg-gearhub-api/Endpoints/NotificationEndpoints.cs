@@ -16,7 +16,8 @@ namespace ssg_gearhub_api.Endpoints
                     HttpContext context) =>
                 {
                     if (!context.User.IsInRole("Student") &&
-                        !context.User.IsInRole("Admin"))
+                        !context.User.IsInRole("Admin") &&
+                        !context.User.IsInRole("SSGStaff"))
                     {
                         return Results.Forbid();
                     }
@@ -60,7 +61,8 @@ namespace ssg_gearhub_api.Endpoints
                     HttpContext context) =>
                 {
                     if (!context.User.IsInRole("Student") &&
-                        !context.User.IsInRole("Admin"))
+                        !context.User.IsInRole("Admin") &&
+                        !context.User.IsInRole("SSGStaff"))
                     {
                         return Results.Forbid();
                     }

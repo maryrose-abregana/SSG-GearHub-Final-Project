@@ -1,0 +1,313 @@
+.my-penalties-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 16px;
+}
+
+.my-penalties-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.my-penalties-header h2 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.my-penalties-back {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: #fff;
+  color: #263246;
+  cursor: pointer;
+}
+
+.my-penalties-back:focus-visible,
+.my-penalties-retry:focus-visible {
+  outline: 3px solid #e8a2a5;
+  outline-offset: 2px;
+}
+
+.my-penalties-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.my-penalties-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.my-penalties-card > h3,
+.my-penalties-record-heading h3 {
+  margin: 7px 0 5px;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.my-penalties-card > p,
+.my-penalties-summary p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.my-penalties-label {
+  display: block;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.my-penalties-summary strong {
+  display: block;
+  margin-top: 5px;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.my-penalties-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.my-penalties-record-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.my-penalties-card-main {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.my-penalties-equipment-image {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border: 1px solid #eef0f3;
+  border-radius: 9px;
+  background: #f8fafc;
+  object-fit: contain;
+}
+
+.my-penalties-equipment-image-fallback {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  color: #64748b;
+  font-size: 9px;
+  text-align: center;
+}
+
+.my-penalties-card-content,
+.my-penalties-record-title {
+  min-width: 0;
+}
+
+.my-penalties-card-content {
+  flex: 1;
+}
+
+.my-penalties-record-title h3 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.my-penalties-request-id {
+  display: block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.my-penalties-record-heading h3 {
+  margin: 0;
+}
+
+.my-penalties-status {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 22px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.my-penalties-status.is-paid {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.my-penalties-status.is-unpaid {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.my-penalties-status.is-neutral {
+  background: #eef2f7;
+  color: #475569;
+}
+
+.my-penalties-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 8px 0 0;
+}
+
+.my-penalties-fields div {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.65fr) minmax(0, 1.35fr);
+  gap: 9px;
+  padding: 8px 0;
+  border-top: 1px solid #f0f2f5;
+}
+
+.my-penalties-fields dt {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.my-penalties-fields dd {
+  min-width: 0;
+  margin: 0;
+  color: #263246;
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.my-penalties-message {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #fff;
+  color: #475569;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.my-penalties-message p {
+  margin: 0 0 9px;
+}
+
+.my-penalties-message.is-error {
+  border-color: #fecaca;
+  background: #fff7f7;
+  color: #991b1b;
+}
+
+.my-penalties-retry {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #b91c1c;
+  border-radius: 7px;
+  background: #b91c1c;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.my-penalties-note {
+  margin: 0;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.my-penalties-office-contact {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.my-penalties-office-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 9px;
+  background: #fff1f2;
+  color: #b91c1c;
+}
+
+.my-penalties-office-contact h3 {
+  margin: 0 0 4px;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.my-penalties-office-contact p {
+  margin: 0;
+  color: #475569;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .my-penalties-card {
+    padding: 12px;
+  }
+
+  .my-penalties-summary strong {
+    font-size: 21px;
+  }
+
+  .my-penalties-card-main {
+    gap: 9px;
+  }
+
+  .my-penalties-equipment-image {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+  }
+
+  .my-penalties-record-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}

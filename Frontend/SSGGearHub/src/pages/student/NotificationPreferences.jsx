@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiRequest, getApiErrorMessage } from '../../api';
+import StudentStatusBar from './StudentStatusBar';
+import StudentBottomNav from './StudentBottomNav';
 
 const emptyPreferences = null;
 
@@ -167,9 +169,7 @@ export default function NotificationPreferences({ token, onNavigate }) {
 
   return (
     <div className="mobile-container profile-page notification-preferences-page">
-      <header className="status-bar" aria-hidden="true">
-        <span className="status-time">8:00</span>
-      </header>
+      <StudentStatusBar />
 
       <header className="profile-page-header">
         <button
@@ -257,13 +257,7 @@ export default function NotificationPreferences({ token, onNavigate }) {
         )}
       </main>
 
-      <nav className="bottom-nav" aria-label="Main navigation">
-        <button type="button" className="nav-item" onClick={() => onNavigate?.('home')}><HomeIcon /><span>Home</span></button>
-        <button type="button" className="nav-item" onClick={() => onNavigate?.('browse')}><BrowseIcon /><span>Browse</span></button>
-        <button type="button" className="nav-item" onClick={() => onNavigate?.('requests')}><RequestsIcon /><span>My Requests</span></button>
-        <button type="button" className="nav-item" onClick={() => onNavigate?.('notifications')}><NotificationsIcon /><span>Notifications</span></button>
-        <button type="button" className="nav-item active" aria-current="page"><ProfileIcon /><span>Profile</span></button>
-      </nav>
+      <StudentBottomNav currentPage="notification-preferences" onNavigate={onNavigate} />
     </div>
   );
 }

@@ -21,8 +21,9 @@ const notifyUnauthorizedSession = (token) => {
 
 export async function apiRequest(path, { method = 'GET', token, body } = {}) {
     const headers = new Headers();
+    const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
 
-    if (body !== undefined) {
+    if (body !== undefined && !isFormData) {
         headers.set('Content-Type', 'application/json');
     }
 
@@ -33,7 +34,7 @@ export async function apiRequest(path, { method = 'GET', token, body } = {}) {
     const response = await fetch(`${apiBaseUrl}/api${path}`, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     });
 
     const responseText = await response.text();

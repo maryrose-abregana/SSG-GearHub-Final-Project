@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import logo from '../../assets/logo.png';
 import { apiRequest, getApiErrorMessage } from '../../api';
 import './Staff.css';
+import './StaffQrScanner.css';
 
 const navigation = [
     ['Dashboard', 'dashboard'],
     ['Borrowing Requests', 'request'],
     ['Borrowing Records', 'records'],
     ['Return Management', 'return'],
+    ['QR Handover', 'qr'],
     ['Notifications', 'bell'],
 ];
 
@@ -15,6 +18,7 @@ const iconShapes = {
     request: <><path d="M7 3h10v18H7z" /><path d="M10 7h4M10 11h4M10 15h4" /></>,
     records: <><path d="M4 7h16v13H4zM8 7V4h8v3" /><path d="M8 12h8M8 16h5" /></>,
     return: <><path d="M4 12h14" /><path d="m10 8-4 4 4 4" /><path d="M18 7v10" /></>,
+    qr: <><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v2M17 20h4M20 18v3" /></>,
     bell: <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
     search: <><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></>,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
@@ -85,8 +89,8 @@ const mapRequestForStaff = (request, equipmentNames) => {
     return {
         ...item,
         id: item.requestId,
-        student: 'Student name unavailable',
-        studentId: item.userId ? `User ID ${item.userId}` : 'User ID unavailable',
+        student: item.studentName || item.student || 'Student name unavailable',
+        studentId: item.studentId || 'Student ID unavailable',
         equipment: equipmentName || (item.equipmentId
             ? `Equipment ID ${item.equipmentId}`
             : 'Equipment identifier unavailable'),
@@ -148,6 +152,18 @@ const getRequestActionErrorMessage = (error, actionLabel) => {
     return message;
 };
 
+const getQrActionErrorMessage = (error, actionLabel) => {
+    const message = getApiErrorMessage(error);
+    if (message === 'Request failed (400).') {
+        return 'This QR code is invalid, expired, already used, or the request is no longer eligible.';
+    }
+    if (message === 'Request failed (401).') return 'Your Staff session is invalid or expired. Sign in again.';
+    if (message === 'Request failed (403).') return 'Your account is not authorized to verify or release equipment.';
+    if (message === 'Request failed (404).') return 'The borrowing request could not be found.';
+    if (message === 'Request failed (409).') return 'The request or QR changed before the action completed. Refresh the request status and scan a current QR code.';
+    return `Unable to ${actionLabel}: ${message}`;
+};
+
 const Staff = ({ onNavigate, token }) => {
     const [activeSection, setActiveSection] = useState('Dashboard');
     const [requests, setRequests] = useState([]);
@@ -165,8 +181,7 @@ const Staff = ({ onNavigate, token }) => {
     const [selectedRequest, setSelectedRequest] = useState('');
     const [selectedReleaseRequestId, setSelectedReleaseRequestId] = useState('');
     const [selectedReturnRequestId, setSelectedReturnRequestId] = useState('');
-    const [condition, setCondition] = useState('');
-    const [notes, setNotes] = useState('');
+    const [returnInspectionByRequestId, setReturnInspectionByRequestId] = useState({});
     const [notice, setNotice] = useState('');
     const [dateRange, setDateRange] = useState({ start: '', end: '' });
     const [requestDateRange, setRequestDateRange] = useState({ start: '', end: '' });
@@ -174,7 +189,27 @@ const Staff = ({ onNavigate, token }) => {
     const [dialog, setDialog] = useState(null);
     const [rejectionReason, setRejectionReason] = useState('');
     const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+    const [qrToken, setQrToken] = useState('');
+    const [qrVerifying, setQrVerifying] = useState(false);
+    const [qrError, setQrError] = useState('');
+    const [qrVerified, setQrVerified] = useState(null);
+    const [qrReleaseConfirmation, setQrReleaseConfirmation] = useState(false);
+    const [qrReleasing, setQrReleasing] = useState(false);
+    const [qrReleaseResult, setQrReleaseResult] = useState(null);
+    const [qrCameraActive, setQrCameraActive] = useState(false);
+    const [qrCameraStarting, setQrCameraStarting] = useState(false);
+    const [qrCameraError, setQrCameraError] = useState('');
     const accountMenuRef = useRef(null);
+    const qrVideoRef = useRef(null);
+    const qrStreamRef = useRef(null);
+    const qrAnimationFrameRef = useRef(null);
+    const qrCameraSessionRef = useRef(0);
+    const qrFlowGenerationRef = useRef(0);
+    const qrVerifyLockRef = useRef(false);
+    const qrReleaseLockRef = useRef(false);
+    const qrCameraStartLockRef = useRef(false);
+    const authTokenRef = useRef(token);
+    authTokenRef.current = token;
     const equipmentNamesRef = useRef(new Map());
     const requestLoadIdRef = useRef(0);
     const notificationLoadIdRef = useRef(0);
@@ -186,6 +221,242 @@ const Staff = ({ onNavigate, token }) => {
         setDialog(null);
         setDialogError('');
     }, [isSubmittingRequestAction]);
+
+    const stopQrCamera = useCallback(() => {
+        qrCameraSessionRef.current += 1;
+        if (qrAnimationFrameRef.current !== null) {
+            window.cancelAnimationFrame(qrAnimationFrameRef.current);
+            qrAnimationFrameRef.current = null;
+        }
+        qrStreamRef.current?.getTracks().forEach((track) => track.stop());
+        qrStreamRef.current = null;
+        if (qrVideoRef.current) qrVideoRef.current.srcObject = null;
+        setQrCameraActive(false);
+    }, []);
+
+    const clearQrSession = useCallback(() => {
+        qrFlowGenerationRef.current += 1;
+        stopQrCamera();
+        setQrToken('');
+        setQrVerified(null);
+        setQrReleaseConfirmation(false);
+        setQrReleaseResult(null);
+        setQrError('');
+        setQrCameraError('');
+    }, [stopQrCamera]);
+
+    const verifyQrToken = useCallback(async (tokenValue = qrToken) => {
+        const candidate = String(tokenValue || '').trim();
+        if (qrVerifyLockRef.current || qrReleaseLockRef.current) return;
+        if (!/^[A-Za-z0-9_-]{43}$/.test(candidate)) {
+            setQrToken('');
+            setQrError('Enter a valid 43-character QR token, or scan the student QR code.');
+            return;
+        }
+
+        qrVerifyLockRef.current = true;
+        const flowGeneration = qrFlowGenerationRef.current;
+        stopQrCamera();
+        setQrToken(candidate);
+        setQrError('');
+        setQrVerified(null);
+        setQrReleaseConfirmation(false);
+        setQrReleaseResult(null);
+        setQrVerifying(true);
+        try {
+            const result = await apiRequest('/borrowing-requests/handover-qr/verify', {
+                method: 'POST',
+                token,
+                body: { qrToken: candidate },
+            });
+            if (flowGeneration !== qrFlowGenerationRef.current) return;
+            if (!result?.requestId || !result.studentName || !result.equipmentName
+                || !Number.isInteger(result.quantity) || result.status !== 'Approved') {
+                throw new Error('The server returned incomplete or ineligible QR verification details.');
+            }
+            setQrVerified(result);
+        } catch (error) {
+            if (flowGeneration !== qrFlowGenerationRef.current) return;
+            setQrToken('');
+            setQrVerified(null);
+            setQrError(getQrActionErrorMessage(error, 'verify this QR code'));
+        } finally {
+            qrVerifyLockRef.current = false;
+            setQrVerifying(false);
+        }
+    }, [qrToken, stopQrCamera, token]);
+
+    const startQrCamera = async () => {
+        if (qrCameraActive || qrCameraStartLockRef.current || qrVerifying || qrReleasing || qrVerified) return;
+        setQrCameraError('');
+        setQrError('');
+        if (typeof navigator.mediaDevices?.getUserMedia !== 'function') {
+            setQrCameraError('Camera access is unavailable in this browser or page context. Enter the QR token manually below.');
+            return;
+        }
+        if (typeof window.requestAnimationFrame !== 'function' || typeof document?.createElement !== 'function') {
+            setQrCameraError('Camera scanning is unsupported in this browser. Enter the QR token manually below.');
+            return;
+        }
+
+        qrCameraStartLockRef.current = true;
+        setQrCameraStarting(true);
+        const sessionId = ++qrCameraSessionRef.current;
+        try {
+            let decodeQr;
+            try {
+                ({ default: decodeQr } = await import('jsqr'));
+            } catch {
+                setQrCameraError('The QR decoder could not be loaded. Enter the QR token manually below.');
+                return;
+            }
+            if (typeof decodeQr !== 'function') {
+                setQrCameraError('The QR decoder is unavailable. Enter the QR token manually below.');
+                return;
+            }
+
+            const scanCanvas = document.createElement('canvas');
+            const scanContext = scanCanvas.getContext('2d', { willReadFrequently: true });
+            if (!scanContext) {
+                setQrCameraError('This browser cannot process camera frames for QR scanning. Enter the QR token manually below.');
+                return;
+            }
+
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' } },
+                audio: false,
+            });
+            if (sessionId !== qrCameraSessionRef.current) {
+                stream.getTracks().forEach((track) => track.stop());
+                return;
+            }
+            qrStreamRef.current = stream;
+            if (!qrVideoRef.current) {
+                stream.getTracks().forEach((track) => track.stop());
+                qrStreamRef.current = null;
+                setQrCameraError('The camera preview is unavailable. Enter the QR token manually.');
+                return;
+            }
+            qrVideoRef.current.srcObject = stream;
+            await qrVideoRef.current.play();
+            if (sessionId !== qrCameraSessionRef.current) return;
+            setQrCameraActive(true);
+
+            let lastScanAt = 0;
+            const scanFrame = () => {
+                if (sessionId !== qrCameraSessionRef.current || !qrVideoRef.current) return;
+                try {
+                    const video = qrVideoRef.current;
+                    const now = performance.now();
+                    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+                        && video.videoWidth > 0 && video.videoHeight > 0
+                        && now - lastScanAt >= 120) {
+                        lastScanAt = now;
+                        const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
+                        const width = Math.max(1, Math.floor(video.videoWidth * scale));
+                        const height = Math.max(1, Math.floor(video.videoHeight * scale));
+                        if (scanCanvas.width !== width || scanCanvas.height !== height) {
+                            scanCanvas.width = width;
+                            scanCanvas.height = height;
+                        }
+                        scanContext.drawImage(video, 0, 0, width, height);
+                        const pixels = scanContext.getImageData(0, 0, width, height);
+                        const decoded = decodeQr(pixels.data, width, height, { inversionAttempts: 'dontInvert' });
+                        if (decoded?.data) {
+                            stopQrCamera();
+                            const scannedValue = decoded.data.trim();
+                            if (!/^[A-Za-z0-9_-]{43}$/.test(scannedValue)) {
+                                setQrToken('');
+                                setQrError('This QR code does not contain a valid GearHub handover token. Scan a current student QR or enter the token manually.');
+                                return;
+                            }
+                            setQrToken(scannedValue);
+                            void verifyQrToken(scannedValue);
+                            return;
+                        }
+                    }
+                } catch {
+                    if (sessionId !== qrCameraSessionRef.current) return;
+                    stopQrCamera();
+                    setQrCameraError('The camera frame could not be processed. Restart the camera or enter the QR token manually.');
+                    return;
+                }
+                if (sessionId === qrCameraSessionRef.current) {
+                    qrAnimationFrameRef.current = window.requestAnimationFrame(scanFrame);
+                }
+            };
+            qrAnimationFrameRef.current = window.requestAnimationFrame(scanFrame);
+        } catch (error) {
+            if (sessionId !== qrCameraSessionRef.current) return;
+            stopQrCamera();
+            const cameraMessage = error?.name === 'NotAllowedError' || error?.name === 'SecurityError'
+                ? 'Camera permission was denied or blocked. Allow camera access, or enter the QR token manually.'
+                : error?.name === 'NotFoundError' || error?.name === 'DevicesNotFoundError'
+                    ? 'No camera was found. Enter the QR token manually.'
+                    : error?.name === 'NotReadableError' || error?.name === 'TrackStartError'
+                        ? 'The camera is already in use or could not start. Close other camera apps and try again, or enter the QR token manually.'
+                    : 'Could not start the camera. Check browser permission and try again, or enter the QR token manually.';
+            setQrCameraError(cameraMessage);
+        } finally {
+            qrCameraStartLockRef.current = false;
+            setQrCameraStarting(false);
+        }
+    };
+
+    const releaseVerifiedQr = async () => {
+        if (!qrVerified || !qrToken || qrVerifyLockRef.current || qrReleaseLockRef.current) return;
+        qrReleaseLockRef.current = true;
+        const flowGeneration = qrFlowGenerationRef.current;
+        setQrReleasing(true);
+        setQrError('');
+        try {
+            const result = await apiRequest(
+                `/borrowing-requests/${encodeURIComponent(qrVerified.requestId)}/release/qr`,
+                { method: 'PATCH', token, body: { qrToken } },
+            );
+            if (flowGeneration !== qrFlowGenerationRef.current) {
+                if (authTokenRef.current === token) await reloadRequests();
+                return;
+            }
+            if (result?.requestId !== qrVerified.requestId || result.status !== 'Borrowed'
+                || result.releaseMethod !== 'QR' || !result.releasedAt
+                || Number.isNaN(new Date(result.releasedAt).getTime())) {
+                throw new Error('The server did not confirm a completed QR handover. Check the request status before trying again.');
+            }
+            setQrReleaseResult(result);
+            setQrToken('');
+            setQrVerified(null);
+            setQrReleaseConfirmation(false);
+            await reloadRequests();
+        } catch (error) {
+            if (flowGeneration !== qrFlowGenerationRef.current) {
+                if (authTokenRef.current === token) await reloadRequests();
+                return;
+            }
+            setQrToken('');
+            setQrVerified(null);
+            setQrReleaseConfirmation(false);
+            setQrError(getQrActionErrorMessage(error, 'complete this QR release'));
+            await reloadRequests();
+        } finally {
+            qrReleaseLockRef.current = false;
+            setQrReleasing(false);
+        }
+    };
+
+    useEffect(() => {
+        if (activeSection !== 'QR Handover') clearQrSession();
+    }, [activeSection, clearQrSession]);
+
+    useEffect(() => {
+        clearQrSession();
+        return () => {
+            qrCameraSessionRef.current += 1;
+            if (qrAnimationFrameRef.current !== null) window.cancelAnimationFrame(qrAnimationFrameRef.current);
+            qrStreamRef.current?.getTracks().forEach((track) => track.stop());
+            qrStreamRef.current = null;
+        };
+    }, [token, clearQrSession]);
 
     const reloadRequests = useCallback(async () => {
         const loadId = ++requestLoadIdRef.current;
@@ -315,8 +586,8 @@ const Staff = ({ onNavigate, token }) => {
 
         return {
             ...item,
-            student: 'Student name unavailable',
-            studentId: item.userId ? `User ID ${item.userId}` : 'User ID unavailable',
+            student: item.studentName || item.student || 'Student name unavailable',
+            studentId: item.studentId || 'Student ID unavailable',
             equipment: item.equipment || (item.equipmentId
                 ? `Equipment ID ${item.equipmentId}`
                 : 'Equipment identifier unavailable'),
@@ -399,8 +670,9 @@ const Staff = ({ onNavigate, token }) => {
         if (isSubmittingRequestAction || requestDialog.item?.status !== expectedStatus) return;
 
         const rejectionMessage = rejectionReason.trim();
-        const returnCondition = condition.trim();
-        const inspectionNotes = notes.trim();
+        const returnInspection = returnInspectionByRequestId[requestDialog.item?.id] || {};
+        const returnCondition = (returnInspection.condition || '').trim();
+        const inspectionNotes = (returnInspection.notes || '').trim();
         if (requestDialog.type === 'reject'
             && (rejectionMessage.length < 3 || rejectionMessage.length > 500)) {
             setDialogError('Rejection reason must be between 3 and 500 characters.');
@@ -444,7 +716,17 @@ const Staff = ({ onNavigate, token }) => {
                 throw new Error('The server returned an invalid borrowing request response.');
             }
 
-            const mappedRequest = mapRequestForStaff(updatedRequest, equipmentNamesRef.current);
+            const mappedRequest = mapRequestForStaff(
+                { ...requestDialog.item, ...updatedRequest },
+                equipmentNamesRef.current,
+            );
+            if (requestDialog.type === 'return') {
+                setReturnInspectionByRequestId((current) => {
+                    const next = { ...current };
+                    delete next[requestDialog.item.id];
+                    return next;
+                });
+            }
             setRequests((current) => current.map((item) => (
                 item.id === mappedRequest.id ? mappedRequest : item
             )));
@@ -534,6 +816,30 @@ const Staff = ({ onNavigate, token }) => {
     const selectedReturnRequest = requests.find(
         (item) => item.id === selectedReturnRequestId && item.status === 'Return Requested',
     ) || requests.find((item) => item.status === 'Return Requested');
+    const selectedReturnInspectionState = selectedReturnRequest
+        ? returnInspectionByRequestId[selectedReturnRequest.id] || {}
+        : {};
+    const selectedReturnInspection = {
+        condition: selectedReturnInspectionState.condition || '',
+        notes: selectedReturnInspectionState.notes || '',
+    };
+    const dialogReturnInspectionState = dialog?.type === 'return'
+        ? returnInspectionByRequestId[dialog.item?.id] || {}
+        : selectedReturnInspection;
+    const dialogReturnInspection = {
+        condition: dialogReturnInspectionState.condition || '',
+        notes: dialogReturnInspectionState.notes || '',
+    };
+    const updateSelectedReturnInspection = (field, value) => {
+        if (!selectedReturnRequest) return;
+        setReturnInspectionByRequestId((current) => ({
+            ...current,
+            [selectedReturnRequest.id]: {
+                ...(current[selectedReturnRequest.id] || {}),
+                [field]: value,
+            },
+        }));
+    };
     const inspectionRecord = records.find((item) => item.status === 'Return Requested');
     const requestActionCanSubmit = !requestsLoading
         && !requestsError
@@ -544,11 +850,11 @@ const Staff = ({ onNavigate, token }) => {
                 return: 'Return Requested',
             }[dialog?.type] || 'Pending')
         ));
-    const returnValidationError = !condition.trim()
+    const returnValidationError = !dialogReturnInspection.condition.trim()
         ? 'Select a return condition before confirming.'
-        : condition.trim().length > 50
+        : dialogReturnInspection.condition.trim().length > 50
             ? 'Return condition must be 50 characters or fewer.'
-            : notes.trim().length > 500
+            : dialogReturnInspection.notes.trim().length > 500
                 ? 'Inspection notes must be 500 characters or fewer.'
                 : '';
 
@@ -556,7 +862,7 @@ const Staff = ({ onNavigate, token }) => {
         <div className="staff-portal">
             <aside className="staff-sidebar">
                 <div className="staff-brand">
-                    <div className="staff-logo-mark">SSG</div>
+                    <img className="staff-sidebar-logo" src={logo} alt="" />
                     <div><strong>SSG GearHub</strong><span>SSG Staff Portal</span></div>
                 </div>
                 <nav className="staff-navigation" aria-label="Staff navigation">
@@ -616,6 +922,91 @@ const Staff = ({ onNavigate, token }) => {
 
                 <div className="staff-content">
                     {notice && <p className="staff-notice" role="status">{notice}</p>}
+                    {activeSection === 'QR Handover' && (
+                        <>
+                            <PageHeading title="QR Handover" subtitle="Verify a student’s current handover QR, then explicitly confirm physical release." />
+                            <section className="staff-qr-panel" aria-labelledby="staff-qr-scan-heading">
+                                <div className="staff-qr-panel-heading">
+                                    <div>
+                                        <h2 id="staff-qr-scan-heading">Scan student QR code</h2>
+                                        <p>Verification checks the current Approved request. Equipment is recorded as Borrowed only after you confirm the physical handover.</p>
+                                    </div>
+                                    <span className="staff-qr-badge">Staff action</span>
+                                </div>
+                                <div className="staff-qr-camera">
+                                    <video ref={qrVideoRef} className="staff-qr-video" muted playsInline aria-label="Camera preview for scanning the student handover QR code" />
+                                    {!qrCameraActive && <div className="staff-qr-camera-placeholder">Camera preview appears here after you choose Start camera.</div>}
+                                </div>
+                                <div className="staff-qr-actions">
+                                    <button className="staff-qr-primary" type="button" onClick={startQrCamera} disabled={qrCameraActive || qrCameraStarting || qrVerifying || qrReleasing || Boolean(qrVerified)}>
+                                        {qrCameraStarting ? 'Starting camera…' : qrCameraActive ? 'Camera running' : 'Start camera'}
+                                    </button>
+                                    {(qrCameraActive || qrCameraStarting) && <button className="staff-qr-secondary" type="button" onClick={stopQrCamera}>Stop camera</button>}
+                                </div>
+                                {qrCameraError && <p className="staff-qr-message" role="status">{qrCameraError}</p>}
+                                <div className="staff-qr-divider"><span>or enter the token manually</span></div>
+                                <form className="staff-qr-manual" onSubmit={(event) => { event.preventDefault(); verifyQrToken(); }}>
+                                    <label htmlFor="staff-qr-token">QR token</label>
+                                    <input
+                                        id="staff-qr-token"
+                                        type="password"
+                                        autoComplete="off"
+                                        spellCheck="false"
+                                        maxLength={43}
+                                        value={qrToken}
+                                        onChange={(event) => { setQrToken(event.target.value); setQrVerified(null); setQrReleaseConfirmation(false); setQrReleaseResult(null); setQrError(''); }}
+                                        placeholder="Enter the token encoded in the student QR"
+                                        disabled={qrVerifying || qrReleasing || Boolean(qrVerified)}
+                                    />
+                                    <button className="staff-qr-primary" type="submit" disabled={qrVerifying || qrReleasing || Boolean(qrVerified) || !qrToken.trim()}>
+                                        {qrVerifying ? 'Verifying…' : 'Verify QR'}
+                                    </button>
+                                </form>
+                                <p className="staff-qr-security-note">The token stays in temporary page memory and is not displayed or saved by this page. Verification alone does not release equipment.</p>
+                                {qrError && <p className="staff-qr-error" role="alert">{qrError}</p>}
+                            </section>
+
+                            {qrVerified && (
+                                <section className="staff-qr-panel" aria-labelledby="staff-qr-verified-heading">
+                                    <div className="staff-qr-panel-heading">
+                                        <div>
+                                            <h2 id="staff-qr-verified-heading">Request verified</h2>
+                                            <p>Confirm the student, equipment, and quantity before physically handing over the equipment.</p>
+                                        </div>
+                                        <Status value={qrVerified.status} />
+                                    </div>
+                                    <dl className="staff-qr-details">
+                                        <div><dt>Request ID</dt><dd>{qrVerified.requestId}</dd></div>
+                                        <div><dt>Student</dt><dd>{qrVerified.studentName}</dd></div>
+                                        <div><dt>Student ID</dt><dd>{qrVerified.studentId || 'Not provided'}</dd></div>
+                                        <div><dt>Equipment</dt><dd>{qrVerified.equipmentName}</dd></div>
+                                        <div><dt>Quantity</dt><dd>{qrVerified.quantity}</dd></div>
+                                    </dl>
+                                    <div className="staff-qr-warning" role="note">Check the student’s identity and the equipment in person. A valid QR scan is not proof that equipment has been handed over.</div>
+                                    {qrReleaseConfirmation ? (
+                                        <div className="staff-qr-confirm" role="group" aria-label="Confirm physical equipment handover">
+                                            <p>Have you physically handed the listed equipment to this student?</p>
+                                            <button className="staff-qr-primary" type="button" onClick={releaseVerifiedQr} disabled={qrReleasing}>{qrReleasing ? 'Recording release…' : 'Yes, confirm physical handover'}</button>
+                                            <button className="staff-qr-secondary" type="button" onClick={() => setQrReleaseConfirmation(false)} disabled={qrReleasing}>Cancel</button>
+                                        </div>
+                                    ) : (
+                                        <div className="staff-qr-actions">
+                                            <button className="staff-qr-primary" type="button" onClick={() => setQrReleaseConfirmation(true)} disabled={qrReleasing}>Confirm physical handover</button>
+                                            <button className="staff-qr-secondary" type="button" onClick={clearQrSession} disabled={qrReleasing}>Cancel verification</button>
+                                        </div>
+                                    )}
+                                </section>
+                            )}
+
+                            {qrReleaseResult && (
+                                <section className="staff-qr-success" role="status" aria-live="polite">
+                                    <h2>Physical handover recorded</h2>
+                                    <p>Request {qrReleaseResult.requestId} is now {qrReleaseResult.status}. The server recorded the QR release at {formatDateTimeLabel(qrReleaseResult.releasedAt)}.</p>
+                                    <button className="staff-qr-secondary" type="button" onClick={clearQrSession}>Scan another QR</button>
+                                </section>
+                            )}
+                        </>
+                    )}
                     {activeSection === 'Dashboard' && (
                         <>
                             <PageHeading title="Staff Dashboard" subtitle={`Welcome back, SSG Staff · Daily operations · ${formatDateLabel(todayDateOnly())}`} />
@@ -827,15 +1218,15 @@ const Staff = ({ onNavigate, token }) => {
                                 <fieldset className="staff-condition">
                                     <legend>Equipment condition <span>*</span></legend>
                                     {['Good', 'Damaged', 'Incomplete'].map((option) => (
-                                        <button type="button" key={option} className={condition === option ? 'selected' : ''} onClick={() => setCondition(option)} disabled={isSubmittingRequestAction}>{option}</button>
+                                        <button type="button" key={option} className={selectedReturnInspection.condition === option ? 'selected' : ''} onClick={() => updateSelectedReturnInspection('condition', option)} disabled={isSubmittingRequestAction}>{option}</button>
                                     ))}
                                 </fieldset>
                                 <label className="staff-notes-label" htmlFor="staff-return-notes">Inspection notes / remarks</label>
-                                <textarea id="staff-return-notes" value={notes} maxLength={500} onChange={(event) => setNotes(event.target.value)} disabled={isSubmittingRequestAction} />
+                                <textarea id="staff-return-notes" value={selectedReturnInspection.notes} maxLength={500} placeholder="Add inspection notes or remarks…" onChange={(event) => updateSelectedReturnInspection('notes', event.target.value)} disabled={isSubmittingRequestAction} />
                                 <p className="staff-verified"><Icon name="check" /> Verify physical receipt, quantity, and accessories before confirming.</p>
                                 <div className="staff-actions">
-                                    <button type="button" className="staff-button" disabled={selectedReturnRequest.status !== 'Return Requested' || isSubmittingRequestAction} onClick={() => { setCondition(''); setNotes(''); setDialogError(''); setDialog({ type: 'return', item: selectedReturnRequest }); }}>Confirm Return</button>
-                                    <span className="staff-selected-condition">Selected condition: <strong>{condition}</strong></span>
+                                    <button type="button" className="staff-button" disabled={selectedReturnRequest.status !== 'Return Requested' || isSubmittingRequestAction} onClick={() => { setDialogError(''); setDialog({ type: 'return', item: selectedReturnRequest }); }}>Confirm Return</button>
+                                    <span className="staff-selected-condition">Selected condition: <strong>{selectedReturnInspection.condition}</strong></span>
                                 </div>
                             </section>}
                         </>
@@ -884,8 +1275,8 @@ const Staff = ({ onNavigate, token }) => {
                 onConfirm={confirmDialog}
                 rejectionReason={rejectionReason}
                 setRejectionReason={setRejectionReason}
-                condition={condition}
-                notes={notes}
+                condition={dialogReturnInspection.condition}
+                notes={dialogReturnInspection.notes}
                 dialogError={dialogError}
                 isSubmitting={isSubmittingRequestAction}
                 requestActionCanSubmit={requestActionCanSubmit}

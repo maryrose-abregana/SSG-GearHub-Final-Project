@@ -70,6 +70,9 @@ namespace ssg_gearhub_api.Migrations
                     b.Property<string>("RejectionReason")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ReleaseMethod")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("ReleasedAt")
                         .HasColumnType("datetime2");
 
@@ -91,6 +94,12 @@ namespace ssg_gearhub_api.Migrations
 
                     b.Property<Guid?>("ReviewedByAdminId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -119,6 +128,51 @@ namespace ssg_gearhub_api.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("BorrowingRequests");
+                });
+
+            modelBuilder.Entity("ssg_gearhub_api.Models.BorrowingRequestQrCredential", b =>
+                {
+                    b.Property<Guid>("CredentialId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("ConsumedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("GeneratedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("InvalidatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RequestId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("CredentialId");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique();
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("BorrowingRequestQrCredentials");
                 });
 
             modelBuilder.Entity("ssg_gearhub_api.Models.Equipment", b =>
@@ -156,6 +210,12 @@ namespace ssg_gearhub_api.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("TotalStock")
                         .HasColumnType("int");
 
@@ -177,7 +237,7 @@ namespace ssg_gearhub_api.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Comments")
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
@@ -295,7 +355,7 @@ namespace ssg_gearhub_api.Migrations
 
                     b.Property<string>("Reason")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RequestId")
                         .IsRequired()
@@ -320,7 +380,8 @@ namespace ssg_gearhub_api.Migrations
 
                     b.HasIndex("AssessedByAdminId");
 
-                    b.HasIndex("RequestId");
+                    b.HasIndex("RequestId")
+                        .IsUnique();
 
                     b.HasIndex("ResolvedByAdminId");
 
@@ -412,6 +473,15 @@ namespace ssg_gearhub_api.Migrations
                     b.HasOne("ssg_gearhub_api.Models.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ssg_gearhub_api.Models.BorrowingRequestQrCredential", b =>
+                {
+                    b.HasOne("ssg_gearhub_api.Models.BorrowingRequest", null)
+                        .WithOne()
+                        .HasForeignKey("ssg_gearhub_api.Models.BorrowingRequestQrCredential", "RequestId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

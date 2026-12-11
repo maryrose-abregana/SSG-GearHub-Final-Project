@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+using ssg_gearhub_api.Data;
 using ssg_gearhub_api.DTOs.Users;
 using ssg_gearhub_api.Services.Users;
 
@@ -170,21 +172,107 @@ namespace ssg_gearhub_api.Endpoints
                 .Produces(StatusCodes.Status403Forbidden)
                 .Produces(StatusCodes.Status409Conflict);
 
-            // GET CURRENT AUTHENTICATED USER
-            app.MapGet("/api/users/me", (HttpContext context) =>
+            app.MapPut("/api/users/me/profile", async Task<IResult> (
+                UpdateStudentProfileDto dto,
+                HttpContext context,
+                ApplicationDbContext db) =>
             {
-                var userId = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var fullName = context.User.FindFirst(ClaimTypes.Name)?.Value;
-                var email = context.User.FindFirst(ClaimTypes.Email)?.Value;
-                var role = context.User.FindFirst(ClaimTypes.Role)?.Value;
+                var userIdValue = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (!Guid.TryParse(userIdValue, out var userId))
+                    return Results.Unauthorized();
 
-                return Results.Ok(new
+                dto.FullName = dto.FullName?.Trim() ?? string.Empty;
+                dto.StudentId = dto.StudentId?.Trim() ?? string.Empty;
+                dto.CourseSection = dto.CourseSection?.Trim() ?? string.Empty;
+                dto.Email = dto.Email?.Trim() ?? string.Empty;
+
+                var validationResults = new List<ValidationResult>();
+                var isValid = Validator.TryValidateObject(
+                    dto,
+                    new ValidationContext(dto),
+                    validationResults,
+                    validateAllProperties: true);
+
+                if (!isValid)
                 {
-                    userId,
-                    fullName,
-                    email,
-                    role
+                    var errors = validationResults
+                        .GroupBy(result => result.MemberNames.FirstOrDefault() ?? "General")
+                        .ToDictionary(
+                            group => group.Key,
+                            group => group.Select(result => result.ErrorMessage ?? "Invalid value.").ToArray());
+
+                    return Results.Json(new { errors }, statusCode: StatusCodes.Status400BadRequest);
+                }
+
+                var user = await db.Users.FirstOrDefaultAsync(candidate => candidate.UserId == userId);
+                if (user is null || user.Role != "Student")
+                    return Results.Unauthorized();
+
+                var emailInUse = await db.Users.AnyAsync(candidate =>
+                    candidate.UserId != userId && candidate.Email == dto.Email);
+                if (emailInUse)
+                    return Results.Conflict(new { message = "That email address is already in use." });
+
+                var studentIdInUse = await db.Users.AnyAsync(candidate =>
+                    candidate.UserId != userId && candidate.StudentId == dto.StudentId);
+                if (studentIdInUse)
+                    return Results.Conflict(new { message = "That Student ID is already in use." });
+
+                user.FullName = dto.FullName;
+                user.StudentId = dto.StudentId;
+                user.CourseSection = dto.CourseSection;
+                user.Email = dto.Email;
+                user.UpdatedAt = DateTime.UtcNow;
+
+                await db.SaveChangesAsync();
+
+                return Results.Ok(new UserResponseDto
+                {
+                    UserId = user.UserId,
+                    Role = user.Role,
+                    StudentId = user.StudentId,
+                    FullName = user.FullName,
+                    CourseSection = user.CourseSection,
+                    Email = user.Email,
+                    AccountStatus = user.AccountStatus,
+                    CreatedAt = user.CreatedAt
                 });
+            })
+            .WithName("UpdateStudentProfile")
+            .WithTags("Users")
+            .RequireAuthorization(policy => policy.RequireRole("Student"))
+            .Produces<UserResponseDto>(StatusCodes.Status200OK)
+            .Produces(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .Produces(StatusCodes.Status403Forbidden)
+            .Produces(StatusCodes.Status409Conflict);
+
+            // GET CURRENT AUTHENTICATED USER
+            app.MapGet("/api/users/me", async Task<IResult> (HttpContext context, ApplicationDbContext db) =>
+            {
+                var userIdValue = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+                if (!Guid.TryParse(userIdValue, out var userId))
+                    return Results.Unauthorized();
+
+                var user = await db.Users
+                    .AsNoTracking()
+                    .Where(candidate => candidate.UserId == userId)
+                    .Select(candidate => new
+                    {
+                        userId = candidate.UserId,
+                        fullName = candidate.FullName,
+                        studentId = candidate.StudentId,
+                        courseSection = candidate.CourseSection,
+                        email = candidate.Email,
+                        role = candidate.Role,
+                        accountStatus = candidate.AccountStatus
+                    })
+                    .FirstOrDefaultAsync();
+
+                if (user is null)
+                    return Results.Unauthorized();
+
+                return Results.Ok(user);
             })
             .WithName("GetCurrentUser")
             .WithTags("Users")

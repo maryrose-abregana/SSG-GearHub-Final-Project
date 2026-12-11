@@ -1,15 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon';
 import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
-import { formatRequestDate, getRequestEquipment, getRequestStudentName } from '../../requestHelpers';
+import { formatRequestDate, formatRequestDateTime, getRequestEquipment, getRequestStudentName } from '../../requestHelpers';
 
 const conditionOptions = ['Good', 'Minor Damage', 'Major Damage', 'Missing or Lost'];
 const readTimestamp = (value) => {
     const timestamp = Date.parse(value || '');
     return Number.isFinite(timestamp) ? timestamp : 0;
 };
+const isOverdue = (value) => {
+    if (!value) return false;
+    const dueDate = new Date(`${String(value).slice(0, 10)}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Number.isFinite(dueDate.getTime()) && dueDate < today;
+};
 
-const ReturnsConditionCheck = ({ equipment, requests, token, onReturnConfirmed, onRefreshRequests }) => {
+const ReturnsConditionCheck = ({ equipment, requests, token, loading = false, loadError = '', onReturnConfirmed, onRefreshRequests }) => {
     const returnRequests = useMemo(() => [...requests]
         .filter((request) => request.status === 'Return Requested')
         .sort((left, right) => readTimestamp(right.returnRequestedAt) - readTimestamp(left.returnRequestedAt)),
@@ -21,8 +28,20 @@ const ReturnsConditionCheck = ({ equipment, requests, token, onReturnConfirmed, 
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
 
-    const selected = returnRequests.find((request) => request.requestId === selectedId);
+    const resolvedSelectedId = returnRequests.some((request) => request.requestId === selectedId)
+        ? selectedId
+        : returnRequests[0]?.requestId || '';
+    const selected = returnRequests.find((request) => request.requestId === resolvedSelectedId);
     const item = selected ? getRequestEquipment(selected, equipment) : null;
+
+    useEffect(() => {
+        if (resolvedSelectedId === selectedId) return;
+        setSelectedId(resolvedSelectedId);
+        setCondition('');
+        setInspectionNotes('');
+        setError('');
+        setNotice('');
+    }, [resolvedSelectedId, selectedId]);
 
     const selectRequest = (request) => {
         setSelectedId(request.requestId);
@@ -112,7 +131,7 @@ const ReturnsConditionCheck = ({ equipment, requests, token, onReturnConfirmed, 
                 <div className="return-request-list">
                     {returnRequests.map((request) => (
                         <button
-                            className={`return-request-card${selectedId === request.requestId ? ' is-selected' : ''}`}
+                            className={`return-request-card${resolvedSelectedId === request.requestId ? ' is-selected' : ''}`}
                             key={request.requestId}
                             onClick={() => selectRequest(request)}
                             type="button"
@@ -121,12 +140,25 @@ const ReturnsConditionCheck = ({ equipment, requests, token, onReturnConfirmed, 
                             <div>
                                 <strong>{request.requestId} · {getRequestStudentName(request)}</strong>
                                 <p>{getRequestEquipment(request, equipment)?.name || request.equipmentId} · Qty {request.quantity || 1} · Due {formatRequestDate(request.expectedReturnDate, true)}</p>
+                                <p>Released {formatRequestDate(request.releasedAt, true)} &middot; Return requested {formatRequestDateTime(request.returnRequestedAt)}</p>
                             </div>
-                            <span className="admin-status return-requested">Return Requested</span>
+                            <span className="return-request-statuses">
+                                <span className="admin-status return-requested">Awaiting Physical Return</span>
+                                {isOverdue(request.expectedReturnDate) && <span className="admin-status overdue">Overdue</span>}
+                            </span>
                             <span className="return-request-view">View</span>
                         </button>
                     ))}
-                    {returnRequests.length === 0 && (
+                    {returnRequests.length === 0 && loading && (
+                        <div className="request-empty-row" role="status">Loading return requests…</div>
+                    )}
+                    {returnRequests.length === 0 && !loading && loadError && (
+                        <div className="request-empty-row" role="alert">
+                            <strong>Return requests could not be loaded</strong>
+                            <span>Check the admin data loading message and retry before treating the queue as empty.</span>
+                        </div>
+                    )}
+                    {returnRequests.length === 0 && !loading && !loadError && (
                         <div className="request-empty-row">
                             <strong>No returns awaiting confirmation</strong>
                             <span>Returned requests are removed from this queue after successful confirmation.</span>
@@ -146,10 +178,13 @@ const ReturnsConditionCheck = ({ equipment, requests, token, onReturnConfirmed, 
                     </div>
 
                     <div className="selected-return-table">
-                        <div><span>Borrower</span><strong>{getRequestStudentName(selected)}</strong></div>
-                        <div><span>Equipment</span><strong>{item?.name || selected.equipmentId}</strong></div>
+                        <div><span>Borrower</span><strong>{getRequestStudentName(selected)}</strong>{selected.studentId && <small>Student ID: {selected.studentId}</small>}</div>
+                        <div><span>Equipment</span><strong>{item?.name || selected.equipmentId}</strong><small>Equipment ID: {selected.equipmentId}</small></div>
                         <div><span>Quantity</span><strong>{selected.quantity || 1}</strong></div>
+                        <div><span>Released</span><strong>{formatRequestDateTime(selected.releasedAt)}</strong></div>
                         <div><span>Due</span><strong>{formatRequestDate(selected.expectedReturnDate, true)}</strong></div>
+                        <div><span>Return requested</span><strong>{formatRequestDateTime(selected.returnRequestedAt)}</strong></div>
+                        <div><span>Actual return</span><strong>{selected.returnedAt ? formatRequestDateTime(selected.returnedAt) : selected.actualReturnDate ? formatRequestDate(selected.actualReturnDate, true) : 'Awaiting confirmation'}</strong></div>
                     </div>
 
                     <div className="condition-grid">

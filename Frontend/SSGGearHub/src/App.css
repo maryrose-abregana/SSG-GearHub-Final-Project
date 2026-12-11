@@ -264,19 +264,6 @@ input {
     cursor: pointer;
 }
 
-.forgot-password {
-    text-align: right;
-    font-size: 11px;
-    cursor: pointer;
-    margin-top: -3px;
-    margin-bottom: 18px;
-    align-self: flex-end;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-}
-
 .back-button {
     display: block;
     margin: 20px auto 0;
@@ -2507,9 +2494,16 @@ BROWSE PAGE STYLES
 
 .App:has(.admin-login-screen),
 .App:has(.admin-dashboard) {
-    background: #202020;
     display: block;
     padding: 0;
+}
+
+.App:has(.admin-login-screen) {
+    background: #f8f9fb;
+}
+
+.App:has(.admin-dashboard) {
+    background: #202020;
 }
 
 button {
@@ -2520,17 +2514,31 @@ button {
     min-height: 100vh;
 }
 
+.session-restore-state {
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: #f8f9fb;
+    color: #303743;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+}
+
 .admin-login-screen {
     min-height: 100vh;
     display: grid;
     place-items: center;
     padding: 32px 18px;
-    background: #202020;
+    background: #f8f9fb;
 }
 
 .admin-login-panel {
     width: min(100%, 650px);
-    border-top: 5px solid #087c78;
+    border-top: 5px solid #b91c1c;
     border-radius: 5px;
     background: #fff;
     padding: 34px clamp(22px, 6vw, 58px) 30px;
@@ -2691,7 +2699,6 @@ button {
 }
 
 .admin-password-toggle:focus-visible,
-.admin-forgot-button:focus-visible,
 .admin-submit-button:focus-visible {
     outline: 3px solid #087c78;
     outline-offset: 2px;
@@ -2706,7 +2713,7 @@ button {
 .admin-login-options {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 16px;
     margin-top: 1px;
 }
@@ -2723,17 +2730,6 @@ button {
     width: 16px;
     height: 16px;
     accent-color: #a51f28;
-}
-
-.admin-forgot-button {
-    border: 0;
-    background: transparent;
-    padding: 4px 0;
-    color: #9e1d26;
-    font-size: 14px;
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 2px;
 }
 
 .admin-submit-button {
@@ -2894,7 +2890,7 @@ button {
 }
 
 .admin-topbar-right {
-    gap: 21px;
+    justify-content: flex-end;
 }
 
 .admin-breadcrumb {
@@ -2915,34 +2911,6 @@ button {
     border-radius: 5px;
     background: #fff;
     color: #3a4552;
-}
-
-.admin-notification-button {
-    position: relative;
-    display: grid;
-    width: 38px;
-    height: 38px;
-    place-items: center;
-    border: 1px solid #e1e5ea;
-    border-radius: 50%;
-    background: #fff;
-    color: #4e5967;
-}
-
-.admin-notification-count {
-    position: absolute;
-    top: -4px;
-    right: -3px;
-    display: grid;
-    min-width: 17px;
-    height: 17px;
-    place-items: center;
-    border: 2px solid #fff;
-    border-radius: 10px;
-    background: #a51f28;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
 }
 
 .admin-profile {
@@ -4279,10 +4247,6 @@ button {
         gap: 8px;
     }
 
-    .admin-topbar-right {
-        gap: 10px;
-    }
-
     .admin-profile-copy {
         display: none;
     }
@@ -5330,10 +5294,6 @@ button {
         gap: 8px;
     }
 
-    .admin-topbar-right {
-        gap: 10px;
-    }
-
     .admin-profile-copy {
         display: none;
     }
@@ -5601,11 +5561,34 @@ button {
 }
 
 .admin-dashboard .feedback-table {
-    min-width: 770px;
+    width: 100%;
+    min-width: 1000px;
+    table-layout: fixed;
 }
+
+.admin-dashboard .feedback-table th,
+.admin-dashboard .feedback-table td {
+    box-sizing: border-box;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.admin-dashboard .feedback-table th:nth-child(1),
+.admin-dashboard .feedback-table td:nth-child(1) { width: 15%; }
+.admin-dashboard .feedback-table th:nth-child(2),
+.admin-dashboard .feedback-table td:nth-child(2) { width: 17%; }
+.admin-dashboard .feedback-table th:nth-child(3),
+.admin-dashboard .feedback-table td:nth-child(3) { width: 20%; }
+.admin-dashboard .feedback-table th:nth-child(4),
+.admin-dashboard .feedback-table td:nth-child(4) { width: 22%; }
+.admin-dashboard .feedback-table th:nth-child(5),
+.admin-dashboard .feedback-table td:nth-child(5) { width: 12%; }
+.admin-dashboard .feedback-table th:nth-child(6),
+.admin-dashboard .feedback-table td:nth-child(6) { width: 14%; }
 
 .admin-dashboard .feedback-table th {
     font-size: 11px;
+    white-space: nowrap;
 }
 
 .admin-dashboard .feedback-table td {
@@ -5841,44 +5824,13 @@ button {
     line-height: 1.5;
 }
 
-.admin-dashboard .feedback-notes-field {
-    display: grid;
-    gap: 5px;
-    color: #303b48;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.admin-dashboard .feedback-notes-field textarea {
-    width: 100%;
-    min-height: 74px;
-    resize: vertical;
-    border: 1px solid #dfe4ea;
-    border-radius: 5px;
-    background: #fff;
-    padding: 9px;
-    color: #303b48;
-    font: inherit;
-    font-weight: 400;
-}
-
-.admin-dashboard .feedback-notes-field textarea:focus {
-    border-color: #087c78;
-    outline: 2px solid rgb(8 124 120 / 15%);
-}
-
-.admin-dashboard .feedback-notes-field textarea[readonly] {
-    background: #f8f9fa;
-}
-
 .admin-dashboard .feedback-detail-actions {
     display: flex;
     gap: 8px;
     margin-top: 10px;
 }
 
-.admin-dashboard .feedback-review-button,
-.admin-dashboard .feedback-save-button {
+.admin-dashboard .feedback-review-button {
     min-height: 36px;
     border: 1px solid #a51f28;
     border-radius: 6px;
@@ -5893,14 +5845,7 @@ button {
     color: #8b2028;
 }
 
-.admin-dashboard .feedback-save-button {
-    min-width: 75px;
-    background: #85001f;
-    color: #fff;
-}
-
-.admin-dashboard .feedback-review-button:disabled,
-.admin-dashboard .feedback-save-button:disabled {
+.admin-dashboard .feedback-review-button:disabled {
     cursor: not-allowed;
     opacity: 0.55;
 }
@@ -6417,6 +6362,697 @@ button {
     }
 }
 
+/* Shared Student bottom navigation */
+.App.student-app .student-bottom-nav {
+    position: static;
+    inset: auto;
+    z-index: 5;
+    display: flex;
+    width: calc(100% - 24px);
+    max-width: none;
+    min-width: 0;
+    min-height: 66px;
+    flex: 0 0 auto;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 4px;
+    margin: 8px 12px max(8px, env(safe-area-inset-bottom));
+    padding: 6px 8px;
+    box-sizing: border-box;
+    transform: none;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(17, 24, 39, 0.06);
+}
+
+.App.student-app .student-bottom-nav-item {
+    display: flex;
+    min-width: 0;
+    min-height: 50px;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 1px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    background: #f3f4f6;
+    color: #6b7280;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.App.student-app .student-bottom-nav-item svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.App.student-app .student-bottom-nav-item span {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: inherit;
+    line-height: inherit;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+
+.App.student-app .student-bottom-nav-item.is-active {
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: 650;
+}
+
+.App.student-app .student-bottom-nav-item:hover:not(.is-active) {
+    background: #e9eaec;
+}
+
+.App.student-app .student-bottom-nav-item.is-active:hover {
+    background: #fee2e2;
+}
+
+.App.student-app .student-bottom-nav-item:focus-visible {
+    outline: 2px solid #b91c1c;
+    outline-offset: 1px;
+}
+
+@media (max-width: 360px) {
+    .App.student-app .student-bottom-nav {
+        gap: 2px;
+        padding-right: 5px;
+        padding-left: 5px;
+    }
+
+    .App.student-app .student-bottom-nav-item {
+        font-size: 9px;
+    }
+
+    .App.student-app .student-bottom-nav-item svg {
+        width: 17px;
+        height: 17px;
+        flex-basis: 17px;
+    }
+}
+
+@media (max-width: 320px) {
+    .App.student-app .student-bottom-nav {
+        width: calc(100% - 16px);
+        margin-right: 8px;
+        margin-left: 8px;
+    }
+
+    .App.student-app .student-bottom-nav-item {
+        font-size: 8px;
+    }
+
+    .App.student-app .student-bottom-nav-item svg {
+        width: 16px;
+        height: 16px;
+        flex-basis: 16px;
+    }
+}
+
+.admin-dashboard .admin-topbar {
+    position: relative;
+    z-index: 30;
+    overflow: visible;
+}
+
+.admin-dashboard .admin-account {
+    position: relative;
+    min-width: 0;
+}
+
+.admin-dashboard .admin-profile-trigger {
+    min-width: 0;
+    min-height: 46px;
+    gap: 8px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 15px;
+    background: #f6f7f9;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-dashboard .admin-profile-trigger:hover,
+.admin-dashboard .admin-profile-trigger[aria-expanded="true"] {
+    background: #f0f1f4;
+}
+
+.admin-dashboard .admin-profile-trigger:focus-visible {
+    outline: 2px solid var(--gh-color-brand-primary, #b51e23);
+    outline-offset: 2px;
+}
+
+.admin-dashboard .admin-profile-trigger .admin-avatar {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    background: var(--gh-color-brand-primary, #b51e23);
+    color: #fff;
+}
+
+.admin-dashboard .admin-profile-trigger .admin-profile-copy {
+    min-width: 0;
+}
+
+.admin-dashboard .admin-profile-trigger > svg {
+    flex: 0 0 auto;
+    margin-left: 2px;
+    color: #8490a1;
+}
+
+.admin-dashboard .admin-account-dropdown {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    width: min(220px, calc(100vw - 24px));
+    padding: 6px;
+    border: 1px solid #e6e9ee;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 12px 28px rgba(31, 42, 59, 0.16);
+}
+
+.admin-dashboard .admin-account-dropdown button {
+    display: flex;
+    min-width: 0;
+    min-height: 40px;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #303b48;
+    font: inherit;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-dashboard .admin-account-dropdown button:hover,
+.admin-dashboard .admin-account-dropdown button:focus-visible {
+    outline: none;
+    background: #fff3f3;
+    color: #922127;
+}
+
+.admin-dashboard .admin-account-dropdown button:last-child {
+    color: #8c252a;
+}
+
+.admin-dashboard .admin-account-dropdown button svg {
+    flex: 0 0 auto;
+}
+
+/* Keep the rejection form stacked beneath its description at every viewport. */
+.admin-dashboard .request-action-card.reject {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+.admin-dashboard .request-action-card.reject .request-rejection-heading {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.admin-dashboard .request-action-card.reject .request-rejection-heading .request-action-icon {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    place-items: center;
+    border-radius: 0;
+    background: transparent;
+    color: #b3262e;
+}
+
+.admin-dashboard .request-action-card.reject .request-rejection-heading strong {
+    min-width: 0;
+    color: #303a47;
+    font-size: 13px;
+}
+
+.admin-dashboard .request-action-card.reject .request-rejection-description {
+    margin: 0;
+    color: #64707d;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.admin-dashboard .request-action-card.reject .request-rejection-field {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    gap: 7px;
+}
+
+.admin-dashboard .request-action-card.reject .request-rejection-field textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 11px;
+    border-radius: 6px;
+    background: #f5f5f5;
+    line-height: 1.45;
+}
+
+.admin-dashboard .request-action-card.reject > .reject-button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: auto;
+    min-width: 122px;
+    min-height: 42px;
+    padding: 9px 16px;
+    border: 1px solid #a51f28;
+    border-radius: 7px;
+    background-color: #a51f28;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.admin-dashboard .request-action-card.reject > .reject-button:hover:not(:disabled) {
+    border-color: #861820;
+    background-color: #861820;
+}
+
+.admin-dashboard .request-action-card.reject > .reject-button:active:not(:disabled) {
+    background-color: #72151c;
+}
+
+.admin-dashboard .request-action-card.reject > .reject-button:focus-visible {
+    outline: 2px solid #861820;
+    outline-offset: 2px;
+}
+
+.admin-dashboard .request-action-card.reject > .reject-button:disabled {
+    cursor: not-allowed;
+}
+
+.App.student-app .equipment-details-page .equipment-details-meta {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 12px;
+}
+
+.App.student-app .equipment-details-page .equipment-details-meta .item-category {
+    display: inline;
+    margin: 0;
+}
+
+.App.student-app .equipment-details-page .equipment-details-meta .status-badge {
+    position: static;
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.App.student-app .equipment-details-page .equipment-details-meta .status-badge.available {
+    background-color: #d1fae5;
+    color: #059669;
+}
+
+.App.student-app .equipment-details-page .equipment-details-meta .status-badge.unavailable {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.App.student-app .equipment-details-page .equipment-details-copy .equipment-details-description {
+    margin: 0 0 14px;
+}
+
+.App.student-app .equipment-details-page .equipment-details-facts {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.App.student-app .equipment-details-page .equipment-details-facts > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.2fr);
+    gap: 8px;
+    align-items: baseline;
+}
+
+.App.student-app .equipment-details-page .equipment-details-facts dt {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.App.student-app .equipment-details-page .equipment-details-facts dd {
+    min-width: 0;
+    margin: 0;
+    color: #1f2937;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .equipment-details-page .equipment-borrowing-form .borrowing-actions {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.App.student-app .equipment-details-page .equipment-borrowing-form .borrowing-actions > button {
+    width: 100%;
+}
+
+@media (max-width: 380px) {
+    .App.student-app .equipment-details-page .equipment-details-facts > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+}
+
+
+/* Active Borrowings cards: separate request facts and distinguish their actions. */
+.App.student-app .my-request-page .active-borrowing-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 9px;
+    padding-bottom: 18px;
+}
+
+.App.student-app .my-request-page .active-borrowing-card > .card-header {
+    margin-bottom: 0;
+}
+
+.App.student-app .my-request-page .active-borrowing-card > .card-details {
+    min-width: 0;
+    gap: 9px;
+    margin-bottom: 0;
+}
+
+.App.student-app .my-request-page .active-borrowing-card > .view-details-btn {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid #bd1e1e;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #9f1d1d;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: normal;
+}
+
+.App.student-app .my-request-page .active-borrowing-card > .view-details-btn:hover {
+    background: #fff5f5;
+}
+
+.App.student-app .my-request-page .active-borrowing-card > .active-return-button {
+    border-color: #bd1e1e;
+    background: #bd1e1e;
+    color: #ffffff;
+}
+
+.App.student-app .my-request-page .active-borrowing-card > .active-return-button:hover {
+    background: #a71919;
+}
+
+.App.student-app .my-request-page .active-borrowing-card > .view-details-btn:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+}
+
+/* Student Home content shares the dashboard's existing 16px side gutter. */
+.App.student-app > .dashboard {
+    padding-right: 16px;
+    padding-left: 16px;
+}
+
+.App.student-app .dashboard__header {
+    min-width: 0;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.App.student-app .dashboard__content {
+    box-sizing: border-box;
+    min-width: 0;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.App.student-app .dashboard__summary {
+    grid-auto-rows: minmax(104px, auto);
+    align-items: stretch;
+}
+
+.App.student-app .dashboard__summary-card {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 104px;
+    height: 100%;
+    padding: 12px;
+    border-radius: var(--gh-radius-card, 12px);
+}
+
+.App.student-app .dashboard__card-heading {
+    min-height: 34px;
+    gap: 9px;
+}
+
+.App.student-app .dashboard__card-heading h2 {
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+
+.App.student-app .dashboard__summary-detail {
+    min-width: 0;
+    line-height: 1.35;
+}
+
+.App.student-app .dashboard__request-card {
+    gap: 9px;
+    padding: 14px;
+    border-radius: var(--gh-radius-card, 12px);
+}
+
+.App.student-app .dashboard__request-equipment,
+.App.student-app .dashboard__request-facts,
+.App.student-app .dashboard__notification-copy {
+    min-width: 0;
+}
+
+.App.student-app .dashboard__request-facts {
+    gap: 6px;
+}
+
+.App.student-app .dashboard__details-action {
+    align-self: flex-start;
+    margin: 0;
+}
+
+.App.student-app .dashboard__notification-card {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    padding: 14px;
+    border-radius: var(--gh-radius-card, 12px);
+}
+
+.App.student-app .dashboard__notification-copy h3,
+.App.student-app .dashboard__notification-copy p {
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .dashboard__notification-copy p {
+    max-width: none;
+}
+
+.App.student-app .profile-subpage-header {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 10px;
+    margin: 2px 0 12px;
+}
+
+.App.student-app .profile-subpage-header h2 {
+    min-width: 0;
+    margin: 0;
+    color: #1f2937;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.App.student-app .profile-personal-form {
+    display: grid;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 16px;
+    border: 1px solid var(--gh-color-border, #e5e7eb);
+    border-radius: var(--gh-radius-card, 12px);
+    background: #ffffff;
+}
+
+.App.student-app .profile-personal-field {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.App.student-app .profile-required-mark {
+    color: #bd1e1e;
+}
+
+.App.student-app .profile-personal-field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1f2937;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.App.student-app .profile-personal-field input:focus-visible {
+    border-color: #bd1e1e;
+    outline: 2px solid rgb(189 30 30 / 16%);
+    outline-offset: 1px;
+}
+
+.App.student-app .profile-personal-field input[aria-invalid="true"] {
+    border-color: #b42318;
+}
+
+.App.student-app .profile-field-error {
+    color: #b42318;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.App.student-app .profile-form-feedback {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.App.student-app .profile-form-feedback.is-loading {
+    background: #f2f4f7;
+    color: #475467;
+}
+
+.App.student-app .profile-form-feedback.is-success {
+    background: #ecfdf3;
+    color: #067647;
+}
+
+.App.student-app .profile-form-feedback.is-error {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+.App.student-app .profile-personal-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.App.student-app .profile-personal-actions button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #bd1e1e;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.App.student-app .profile-personal-cancel {
+    background: #ffffff;
+    color: #9f1d1d;
+}
+
+.App.student-app .profile-personal-save {
+    background: #bd1e1e;
+    color: #ffffff;
+}
+
+.App.student-app .profile-personal-actions button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+.App.student-app .profile-personal-actions button:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+}
+
+@media (max-width: 400px) {
+    .App.student-app .dashboard__summary {
+        column-gap: 8px;
+    }
+
+    .App.student-app .dashboard__summary-card {
+        padding: 10px;
+    }
+}
+
 /* Student portal visual refinement: scoped overrides preserve existing page behavior. */
 .App.student-app {
     min-height: 100vh;
@@ -6664,6 +7300,129 @@ button {
 
 .profile-page .content-area {
     padding: 8px 16px 20px;
+}
+
+/* Static Profile subviews adapted from Isaiah's component design. */
+.profile-page .help-support-container,
+.profile-page .about-ssg-container {
+    width: 100%;
+    min-width: 0;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    color: #1f2937;
+}
+.profile-page .help-support-header,
+.profile-page .about-ssg-header {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 -2px 8px;
+    padding: 4px 0;
+}
+.profile-page .help-support-back-button,
+.profile-page .about-ssg-back-button {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #1f2937;
+    cursor: pointer;
+}
+.profile-page .help-support-back-button:hover,
+.profile-page .about-ssg-back-button:hover { background: #f1f5f9; }
+.profile-page .help-support-back-button:focus-visible,
+.profile-page .help-support-back-profile-button:focus-visible,
+.profile-page .about-ssg-back-button:focus-visible {
+    outline: 2px solid #b91c1c;
+    outline-offset: 2px;
+}
+.profile-page .help-support-back-button svg,
+.profile-page .about-ssg-back-button svg { width: 20px; height: 20px; }
+.profile-page .help-support-title,
+.profile-page .about-ssg-header-title {
+    margin: 0;
+    color: #1f2937;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+.profile-page .help-support-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 16px;
+    padding: 2px 0 8px;
+}
+.profile-page .help-support-portal-subtitle { margin: 0; color: #64748b; font-size: 13px; }
+.profile-page .help-support-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 15px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .03);
+}
+.profile-page .help-support-office-header { display: flex; align-items: center; gap: 11px; }
+.profile-page .help-support-pin-icon { width: 20px; height: 20px; display: inline-flex; flex: 0 0 20px; color: #b91c1c; }
+.profile-page .help-support-pin-icon svg { width: 100%; height: 100%; }
+.profile-page .help-support-office-title-group { display: flex; flex-direction: column; gap: 2px; }
+.profile-page .help-support-office-title-group h2,
+.profile-page .help-support-faq-section > h2 { margin: 0; color: #1f2937; font-size: 16px; font-weight: 700; }
+.profile-page .help-support-office-title-group p,
+.profile-page .help-support-card-description,
+.profile-page .help-support-faq-card p { margin: 0; color: #64748b; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.profile-page .help-support-faq-section { display: flex; flex-direction: column; gap: 11px; }
+.profile-page .help-support-faq-list { display: flex; flex-direction: column; gap: 10px; }
+.profile-page .help-support-faq-card h3 { margin: 0; color: #1f2937; font-size: 14px; font-weight: 700; }
+.profile-page .help-support-actions-section { margin-top: auto; padding-top: 4px; }
+.profile-page .help-support-back-profile-button {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #1f2937;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.profile-page .help-support-back-profile-button:hover { border-color: #cbd5e1; background: #f8fafc; }
+.profile-page .about-ssg-main { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 12px; }
+.profile-page .about-ssg-hero { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 8px 0 12px; }
+.profile-page .about-ssg-logo-wrap { width: 112px; display: flex; flex: 0 0 112px; align-items: center; justify-content: center; }
+.profile-page .about-ssg-logo-svg { display: block; width: 100%; height: auto; }
+.profile-page .about-ssg-brand-text { min-width: 0; display: flex; flex-direction: column; }
+.profile-page .about-ssg-brand-title { display: flex; flex-direction: column; line-height: .98; }
+.profile-page .brand-ssg,
+.profile-page .brand-gearhub { font-size: 30px; font-weight: 800; }
+.profile-page .brand-ssg { color: #a31616; letter-spacing: -.02em; }
+.profile-page .brand-gearhub { color: #2d3748; letter-spacing: -.03em; }
+.profile-page .about-ssg-tagline { margin: 6px 0 12px; color: #475569; font-size: 10.5px; }
+.profile-page .about-ssg-subtitle { margin: 0; color: #475569; font-size: 11px; line-height: 1.4; }
+.profile-page .about-ssg-card { padding: 16px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; }
+.profile-page .about-ssg-card-title { margin: 0 0 9px; color: #1f2937; font-size: 16px; font-weight: 600; }
+.profile-page .about-ssg-card-body { margin: 0; color: #64748b; font-size: 13px; line-height: 1.55; }
+.profile-page .about-ssg-location { display: flex; align-items: flex-start; gap: 9px; margin-top: 4px; padding: 0 8px; }
+.profile-page .about-ssg-pin { display: inline-flex; flex: 0 0 auto; margin-top: 1px; }
+.profile-page .about-ssg-location-text { display: flex; flex-direction: column; }
+.profile-page .about-ssg-location-title { margin: 0 0 2px; color: #1f2937; font-size: 14px; font-weight: 600; }
+.profile-page .about-ssg-location-detail { margin: 0; color: #64748b; font-size: 13px; line-height: 1.4; }
+@media (max-width: 380px) {
+    .profile-page .about-ssg-hero { gap: 8px; }
+    .profile-page .about-ssg-logo-wrap { width: 96px; flex-basis: 96px; }
+    .profile-page .brand-ssg,
+    .profile-page .brand-gearhub { font-size: 26px; }
 }
 
 .profile-page .profile-card {
@@ -7384,6 +8143,152 @@ button {
     min-height: 36px;
     max-height: none;
     flex: 0 0 auto;
+}
+
+/* Shared simulated device status bar for Student and public phone mockups. */
+.student-status-bar {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    height: 42px;
+    min-height: 42px;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0 17px;
+    border: 0;
+    border-radius: 0;
+    background: #ffffff;
+    color: #111827;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.student-status-time {
+    display: block;
+    font: inherit;
+    line-height: 1;
+}
+
+.student-status-icons {
+    display: flex;
+    height: 16px;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    color: #111827;
+}
+
+.student-status-icons svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.student-status-icons .student-status-battery {
+    width: 20px;
+    height: 16px;
+}
+
+.student-status-icons .student-status-battery-level {
+    fill: currentColor;
+    stroke: none;
+}
+
+.phone-screen > .auth-status-bar {
+    width: calc(100% + var(--auth-status-width-extension, 30px));
+    margin: var(--auth-status-top-offset, -15px) var(--auth-status-side-offset, -15px) 30px;
+}
+
+.phone-screen {
+    --auth-status-width-extension: 30px;
+    --auth-status-side-offset: -15px;
+    --auth-status-top-offset: -15px;
+}
+
+.signup-screen {
+    --auth-status-width-extension: 48px;
+    --auth-status-side-offset: -24px;
+    --auth-status-top-offset: -18px;
+}
+
+.signup-screen > .auth-status-bar {
+    margin-bottom: 12px;
+}
+
+@media (max-width: 480px) {
+    .phone-screen {
+        --auth-status-width-extension: 40px;
+        --auth-status-side-offset: -20px;
+        --auth-status-top-offset: -20px;
+    }
+
+    .signup-screen {
+        --auth-status-top-offset: -12px;
+    }
+}
+
+/* Browse filters are grouped by purpose and remain usable on narrow phones. */
+.App.student-app .browse-page .browse-filter-section {
+    min-width: 0;
+    margin: 14px 0 16px;
+}
+
+.App.student-app .browse-page .browse-filter-label {
+    margin: 0 0 7px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.App.student-app .browse-page .browse-filter-section .filter-chips {
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    margin: 0;
+    padding: 1px 0 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.App.student-app .browse-page .browse-availability-filters .chip-button {
+    min-width: 0;
+    flex: 1 0 auto;
+    padding-right: 14px;
+    padding-left: 14px;
+}
+
+.App.student-app .browse-page .browse-category-filters .chip-button {
+    min-width: max-content;
+}
+
+.App.student-app .browse-page .item-name {
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: auto;
+}
+
+.App.student-app .my-request-page .top-header:not(.top-header--nested) {
+    gap: 0;
+}
+
+.App.student-app .my-request-page .student-agreement-status-bar {
+    width: calc(100% + 32px);
+    margin: -14px -16px -10px;
+    padding-right: 17px;
+    padding-left: 17px;
 }
 
 /* Authenticated Student phone frame and internal scrolling. */
@@ -8217,6 +9122,75 @@ button {
     color: var(--gh-color-error);
 }
 
+/* Student agreement and in-person QR handover flow */
+.student-agreement-overlay {
+    position: fixed;
+    z-index: 1200;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 16px;
+    background: var(--gh-color-page, #f8fafc);
+}
+.student-agreement-sheet {
+    display: flex;
+    width: min(390px, 100%);
+    max-width: 390px;
+    height: min(880px, calc(100dvh - 32px));
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 14px 16px 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: var(--gh-radius-frame, 18px);
+    background: var(--gh-color-page, #f8fafc);
+    box-shadow: var(--gh-shadow-frame, 0 10px 25px rgba(0, 0, 0, .08));
+}
+.my-request-page .student-agreement-status-bar { width: calc(100% + 32px); flex: 0 0 42px; margin: -14px -16px -10px; padding: 0 17px; box-sizing: border-box; background: var(--gh-color-surface, #fff); }
+.student-agreement-header { display: flex; min-height: 44px; flex: 0 0 44px; align-items: center; gap: 12px; margin: 0 -16px; padding: 0 16px; border-bottom: 1px solid #e5e7eb; background: var(--gh-color-surface, #fff); }
+.my-request-page .student-agreement-header h2 { min-width: 0; margin: 0; color: #111827; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.2; }
+.student-agreement-card { width: 100%; box-sizing: border-box; margin: 0; padding: 14px; border: 1px solid var(--gh-color-border, #e5e7eb); border-radius: var(--gh-radius-card, 12px); background: var(--gh-color-surface, #fff); }
+.my-request-page .student-agreement-card h3 { margin: 0 0 9px; color: #1f2937; font-size: 15.5px; font-weight: var(--gh-font-weight-semibold, 600); }
+.my-request-page .student-agreement-card p,
+.my-request-page .student-agreement-card li { color: #596273; font-size: 13px; line-height: 1.5; }
+.student-agreement-card ul { display: grid; gap: 7px; margin: 8px 0 0; padding-left: 19px; }
+.my-request-page label.student-agreement-acknowledgment { display: flex; align-items: flex-start; gap: 9px; color: #596273; font-size: 13px; line-height: 1.45; }
+.student-agreement-acknowledgment input { margin-top: 2px; accent-color: #bd1e1e; }
+.student-request-summary > div:first-child { display: grid; gap: 4px; }
+.student-request-summary > div:first-child span { color: #667085; font-size: 12px; }
+.student-request-summary dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 16px 0 0; }
+.student-request-summary dl div { min-width: 0; }
+.student-request-summary dt { color: #7b8493; font-size: 11px; }
+.student-request-summary dd { margin: 3px 0 0; color: #252b36; font-size: 12px; overflow-wrap: anywhere; }
+.student-penalty-card h3::before { content: '⚠ '; color: #dc2626; }
+.student-collection-card { background: var(--gh-color-surface, #fff); }
+.student-collection-handover { margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf0f3; }
+.student-collection-handover h3 { margin-bottom: 6px; }
+.student-handover-action-area { width: 100%; min-width: 0; }
+.student-collection-handover .student-handover-action-area > .student-primary-action { margin-top: 16px; }
+.student-handover-qr { display: grid; justify-items: center; gap: 8px; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 12px; border-radius: var(--gh-radius-card, 12px); background: #f7f8fa; text-align: center; }
+.student-handover-qr img { display: block; box-sizing: border-box; width: min(220px, 100%); max-width: 100%; height: auto; padding: 8px; border-radius: 8px; background: #fff; }
+.student-handover-qr p { margin: 0; font-weight: 600; }
+.my-request-page .student-primary-action { width: 100%; min-height: 42px; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: var(--gh-color-brand-primary, #bd1e1e); color: #fff; font-size: var(--gh-font-size-button, 14px); font-weight: var(--gh-font-weight-semibold, 600); cursor: pointer; }
+.my-request-page .student-primary-action:disabled { opacity: .6; cursor: wait; }
+.agreement-open-button { width: 100%; margin-top: 10px; }
+.student-qr-error { margin: 10px 0 0; color: #a61b1b !important; }
+.student-agreement-back-action { flex: 0 0 auto; }
+@media (max-width: 480px) {
+    .student-handover-qr { padding: 10px; }
+    .student-handover-qr img { width: min(200px, 100%); }
+    .student-agreement-overlay { padding: 0; background: var(--gh-color-page, #f8fafc); }
+    .student-agreement-sheet { width: 100%; max-width: none; height: 100%; max-height: none; padding: 14px 16px 20px; border: 0; border-radius: 0; box-shadow: none; }
+}
+
 .admin-dashboard .borrowing-release-panel > .admin-panel-header .borrowing-record-badge {
     max-width: min(48%, 360px);
     border-radius: var(--gh-radius-control);
@@ -8796,6 +9770,14 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
     text-align: center;
 }
 
+.admin-dashboard .returns-page .return-request-card .return-request-statuses {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--gh-space-1);
+}
+
 .admin-dashboard .returns-page .return-request-view {
     color: var(--gh-color-brand-primary);
     font-size: var(--gh-font-size-label);
@@ -9195,7 +10177,6 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
 .admin-dashboard .feedback-metric-grid .admin-metric-label,
 .admin-dashboard .feedback-detail-list dt,
 .admin-dashboard .feedback-comment p,
-.admin-dashboard .feedback-notes-field,
 .admin-dashboard .feedback-table td,
 .admin-dashboard .feedback-pagination {
     font-size: var(--gh-font-size-body);
@@ -9216,6 +10197,12 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
     gap: var(--gh-space-4);
 }
 
+.admin-dashboard .feedback-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+}
+
 .admin-dashboard .feedback-filter-toolbar,
 .admin-dashboard .feedback-pagination,
 .admin-dashboard .feedback-details-header {
@@ -9229,8 +10216,7 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
 
 .admin-dashboard .feedback-search input,
 .admin-dashboard .feedback-select-filter select,
-.admin-dashboard .feedback-date-filters input,
-.admin-dashboard .feedback-notes-field textarea {
+.admin-dashboard .feedback-date-filters input {
     border-color: var(--gh-color-border);
     border-radius: var(--gh-radius-control);
     background: var(--gh-color-surface);
@@ -9244,8 +10230,7 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
 }
 
 .admin-dashboard .feedback-date-filters input:focus,
-.admin-dashboard .feedback-select-filter select:focus,
-.admin-dashboard .feedback-notes-field textarea:focus {
+.admin-dashboard .feedback-select-filter select:focus {
     border-color: var(--gh-color-brand-primary);
     outline: 2px solid var(--gh-color-brand-soft);
 }
@@ -9259,6 +10244,16 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
 
 .admin-dashboard .feedback-table td {
     color: var(--gh-color-text);
+}
+
+.admin-dashboard .feedback-table td.feedback-borrowing-id {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-dashboard .feedback-table td:nth-child(6) {
+    white-space: nowrap;
 }
 
 .admin-dashboard .feedback-table td strong,
@@ -9291,15 +10286,35 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
     color: var(--gh-color-text);
 }
 
-.admin-dashboard .feedback-pagination button.is-current,
-.admin-dashboard .feedback-save-button {
+.admin-dashboard .feedback-pagination button.is-current {
     border-color: var(--gh-color-brand-primary);
     background: var(--gh-color-brand-primary);
     color: var(--gh-color-surface);
 }
 
 .admin-dashboard .feedback-details-panel {
+    display: flex;
+    flex-direction: column;
+    align-content: start;
+    gap: var(--gh-space-3);
     padding: 0 var(--gh-space-4) var(--gh-space-4);
+}
+
+.admin-dashboard .feedback-details-header {
+    min-height: 44px;
+}
+
+.admin-dashboard .feedback-student {
+    padding: 2px 0 0;
+}
+
+.admin-dashboard .feedback-detail-rating {
+    padding: 0;
+}
+
+.admin-dashboard .feedback-detail-list {
+    gap: var(--gh-space-2);
+    padding: 0;
 }
 
 .admin-dashboard .feedback-close-button {
@@ -9322,25 +10337,18 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
 }
 
 .admin-dashboard .feedback-comment {
+    margin: 0;
     border: 1px solid var(--gh-color-border-subtle);
     border-radius: var(--gh-radius-control);
     background: var(--gh-color-page);
+    padding: var(--gh-space-3);
 }
 
 .admin-dashboard .feedback-comment p {
     white-space: pre-wrap;
 }
 
-.admin-dashboard .feedback-notes-field {
-    color: var(--gh-color-text);
-}
-
-.admin-dashboard .feedback-notes-field textarea[readonly] {
-    background: var(--gh-color-page);
-}
-
-.admin-dashboard .feedback-review-button,
-.admin-dashboard .feedback-save-button {
+.admin-dashboard .feedback-review-button {
     border-color: var(--gh-color-brand-primary);
     border-radius: var(--gh-radius-control);
     font-size: var(--gh-font-size-button);
@@ -9348,12 +10356,365 @@ body:has(.admin-dashboard)::-webkit-scrollbar,
 }
 
 .admin-dashboard .feedback-review-button {
+    width: 100%;
+    min-height: 40px;
     background: var(--gh-color-surface);
     color: var(--gh-color-brand-primary);
 }
 
+.admin-dashboard .feedback-detail-actions {
+    margin-top: 0;
+}
+
 .admin-dashboard .feedback-review-button:hover:not(:disabled) {
     background: var(--gh-color-brand-soft);
+}
+
+/* Keep the Home status bar aligned with the shared full-width Student header. */
+.App.student-app > .dashboard > .student-status-bar {
+    width: calc(100% + 32px);
+    margin-right: -16px;
+    margin-left: -16px;
+}
+
+/* Normalize Browse cards and keep every card control inside the mobile frame. */
+.App.student-app .browse-page .equipment-list {
+    min-width: 0;
+    gap: 12px;
+}
+
+.App.student-app .browse-page .equipment-card {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 166px;
+    padding: 14px;
+    border-radius: var(--gh-radius-card, 12px);
+}
+
+.App.student-app .browse-page .card-top {
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+
+.App.student-app .browse-page .card-info {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.App.student-app .browse-page .item-name {
+    display: -webkit-box;
+    min-height: 2.3em;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.15;
+}
+
+.App.student-app .browse-page .item-category {
+    min-height: 1.25em;
+    margin-top: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.25;
+}
+
+.App.student-app .browse-page .badge-row {
+    margin-top: 8px;
+}
+
+.App.student-app .browse-page .browse-details-button {
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: var(--gh-radius-control, 8px);
+}
+
+/* Keep Home's header and sections on one gutter inside the scrolling content. */
+.App.student-app .dashboard__content {
+    gap: 12px;
+    padding: 0 0 var(--gh-space-4);
+}
+
+.App.student-app .dashboard__header {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding-top: 5px;
+}
+
+.App.student-app .dashboard__section--notifications {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.App.student-app .dashboard__section--notifications .dashboard__section-heading {
+    margin-bottom: 0;
+}
+
+/* Student My Requests: present linked equipment data and focused request details. */
+.App.student-app .my-request-page .pending-request-card-header {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 12px;
+}
+
+.App.student-app .my-request-page .pending-request-equipment-image {
+    display: block;
+    width: 68px;
+    height: 64px;
+    flex: 0 0 68px;
+    border: 1px solid #eef0f3;
+    border-radius: 9px;
+    background: #f8fafc;
+    object-fit: contain;
+}
+
+.App.student-app .my-request-page .pending-request-equipment-image-fallback,
+.App.student-app .my-request-page .request-detail-equipment-image-fallback {
+    display: grid;
+    place-items: center;
+    padding: 4px;
+    color: #64748b;
+    font-size: 9px;
+    text-align: center;
+}
+
+.App.student-app .my-request-page .pending-request-card-copy,
+.App.student-app .my-request-page .pending-request-title-group {
+    min-width: 0;
+}
+
+.App.student-app .my-request-page .pending-request-card-copy {
+    flex: 1;
+}
+
+.App.student-app .my-request-page .pending-request-heading-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.App.student-app .my-request-page .pending-request-heading-row .request-title {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .my-request-page .pending-request-id {
+    display: block;
+    margin-top: 3px;
+    color: #64748b;
+    font-size: 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .my-request-page .pending-request-heading-row > .status-badge {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 4px 9px;
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: center;
+}
+
+.App.student-app .my-request-page .pending-request-quantity {
+    margin: 6px 0 0;
+    color: #4b5563;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .my-request-page .pending-request-dates {
+    display: grid;
+    gap: 5px;
+    margin: 0 0 12px;
+}
+
+.App.student-app .my-request-page .pending-request-dates .detail-secondary {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.App.student-app .my-request-page .request-detail-view {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 8px;
+}
+
+.App.student-app .my-request-page .request-detail-status {
+    display: grid;
+    gap: 6px;
+}
+
+.App.student-app .my-request-page .request-detail-status .status-badge {
+    width: fit-content;
+    min-height: 24px;
+    margin: 0;
+    padding: 4px 11px;
+}
+
+.App.student-app .my-request-page .request-detail-status p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .my-request-page .request-detail-equipment,
+.App.student-app .my-request-page .request-detail-summary {
+    min-width: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.App.student-app .my-request-page .request-detail-equipment {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+}
+
+.App.student-app .my-request-page .request-detail-equipment-image {
+    display: block;
+    width: 76px;
+    height: 68px;
+    flex: 0 0 76px;
+    border-radius: 8px;
+    background: #f8fafc;
+    object-fit: contain;
+}
+
+.App.student-app .my-request-page .request-detail-equipment-copy {
+    min-width: 0;
+}
+
+.App.student-app .my-request-page .request-detail-equipment-copy h3 {
+    margin: 0 0 4px;
+    color: #1f2937;
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .my-request-page .request-detail-equipment-copy p,
+.App.student-app .my-request-page .request-detail-equipment-copy strong {
+    display: block;
+    margin: 3px 0 0;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .my-request-page .request-detail-equipment-copy strong {
+    color: #4b5563;
+    font-weight: 600;
+}
+
+.App.student-app .my-request-page .request-detail-summary {
+    padding: 13px;
+}
+
+.App.student-app .my-request-page .request-detail-summary h3 {
+    margin: 0 0 8px;
+    color: #1f2937;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.App.student-app .my-request-page .request-detail-summary dl {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.App.student-app .my-request-page .request-detail-summary dl > div {
+    min-width: 0;
+}
+
+.App.student-app .my-request-page .request-detail-summary dt {
+    color: #6b7280;
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.App.student-app .my-request-page .request-detail-summary dd {
+    margin: 2px 0 0;
+    color: #1f2937;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .my-request-page .request-detail-next {
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: #f3f4f6;
+}
+
+.App.student-app .my-request-page .request-detail-next strong {
+    display: block;
+    color: #1f2937;
+    font-size: 12px;
+}
+
+.App.student-app .my-request-page .request-detail-next p {
+    margin: 4px 0 0;
+    color: #6b7280;
+    font-size: 11px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.App.student-app .my-request-page .request-detail-back-action {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    color: #1f2937;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+@media (max-width: 360px) {
+    .App.student-app .my-request-page .pending-request-heading-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .App.student-app .my-request-page .request-detail-equipment {
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .App.student-app .my-request-page .request-detail-equipment-image {
+        width: 62px;
+        flex-basis: 62px;
+    }
 }
 
 @media (max-width: 1100px) {

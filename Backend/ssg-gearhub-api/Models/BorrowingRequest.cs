@@ -51,6 +51,8 @@ namespace ssg_gearhub_api.Models
 
         public DateTime? ReleasedAt { get; set; }
 
+        public string? ReleaseMethod { get; set; }
+
         public Guid? ReviewedByAdminId { get; set; }
 
         public DateTime? ReviewedAt { get; set; }
@@ -73,5 +75,8 @@ namespace ssg_gearhub_api.Models
 
         [Required]
         public DateTime UpdatedAt { get; set; }
+
+        [Timestamp]
+        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
     }
 }

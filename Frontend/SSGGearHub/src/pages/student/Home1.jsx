@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiRequest, getApiErrorMessage } from '../../api';
+import StudentStatusBar from './StudentStatusBar';
+import StudentBottomNav from './StudentBottomNav';
 
 const SAMPLE_DASHBOARD_DATA = {
     summary: {
@@ -72,24 +74,8 @@ const ICONS = {
             <circle cx="12" cy="8" r="3.5" />
             <path d="M5 20a7 7 0 0 1 14 0" />
         </>
-    ),
-    signal: <path d="M4 19v-3m5 3v-6m5 6V9m5 10V5" />,
-    wifi: <path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0m-9 3a4 4 0 0 1 6 0m-3 3h.01" />,
-    battery: (
-        <>
-            <rect x="3" y="6" width="17" height="12" rx="2" />
-            <path d="M22 10v4M6 9h10v6H6z" />
-        </>
     )
 };
-
-const NAV_ITEMS = [
-    { label: 'Home', icon: 'home', target: 'top' },
-    { label: 'Browse', icon: 'search', target: 'search' },
-    { label: 'My Requests', icon: 'requests', target: 'requests' },
-    { label: 'Notifications', icon: 'notifications', target: 'notifications' },
-    { label: 'Profile', icon: 'profile', target: 'profile' }
-];
 
 function Icon({ name, className = '' }) {
     return (
@@ -144,7 +130,6 @@ function formatIntendedDates(request) {
 }
 
 const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
-    const [activeTab, setActiveTab] = useState('Home');
     const [expandedRequest, setExpandedRequest] = useState('');
     const [showAllRequests, setShowAllRequests] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
@@ -152,11 +137,15 @@ const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
     const requestsRef = useRef(null);
     const notificationsRef = useRef(null);
     const fetchRequestsRef = useRef(null);
+    const fetchNotificationsRef = useRef(null);
 
     // API-driven state
     const [requests, setRequests] = useState([]);
     const [loadState, setLoadState] = useState('loading'); // 'loading' | 'success' | 'error'
     const [errorMessage, setErrorMessage] = useState('');
+    const [notifications, setNotifications] = useState([]);
+    const [notificationLoadState, setNotificationLoadState] = useState('loading');
+    const [notificationErrorMessage, setNotificationErrorMessage] = useState('');
 
     useEffect(() => {
         if (!token) {
@@ -192,6 +181,40 @@ const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
         };
     }, [token]);
 
+    useEffect(() => {
+        let cancelled = false;
+
+        async function fetchNotifications() {
+            if (!token) {
+                setNotificationLoadState('error');
+                setNotificationErrorMessage('You are not signed in. Please log in to view your notifications.');
+                return;
+            }
+
+            setNotificationLoadState('loading');
+            setNotificationErrorMessage('');
+            try {
+                const data = await apiRequest('/notifications/my', { token });
+                if (!cancelled) {
+                    setNotifications(Array.isArray(data) ? data : []);
+                    setNotificationLoadState('success');
+                }
+            } catch (err) {
+                if (!cancelled) {
+                    setNotificationErrorMessage(getApiErrorMessage(err));
+                    setNotificationLoadState('error');
+                }
+            }
+        }
+
+        fetchNotificationsRef.current = fetchNotifications;
+        fetchNotifications();
+        return () => {
+            cancelled = true;
+            fetchNotificationsRef.current = null;
+        };
+    }, [token]);
+
     // Counts derived from live API data
     const pendingCount = requests.filter(
         (r) => r.status === 'Pending' || r.status === 'Approved'
@@ -212,6 +235,10 @@ const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
 
     // Recent requests for the dashboard section (most recent 1 or all)
     const visibleRequests = showAllRequests ? requests : requests.slice(0, 1);
+    const recentNotifications = notifications
+        .slice()
+        .sort((first, second) => new Date(second.createdAt) - new Date(first.createdAt))
+        .slice(0, 3);
     const fullName = user?.fullName?.trim() || 'Student';
     const studentInformation = user?.studentId
         ? `Student ID ${user.studentId}`
@@ -222,45 +249,6 @@ const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
         .map((part) => part[0])
         .join('')
         .toUpperCase();
-    const focusTarget = (item) => {
-        // Navigate to Browse Equipment
-        if (item.target === 'search') {
-            onNavigate?.('browse');
-            return;
-        }
-
-        // Navigate to the actual My Requests page
-        if (item.target === 'requests') {
-            onNavigate?.('requests');
-            return;
-        }
-
-        // Navigate to Notifications page when available
-        if (item.target === 'notifications') {
-            setActiveTab(item.label);
-
-            notificationsRef.current?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-            return;
-        }
-
-        // Navigate to the Profile page
-        if (item.target === 'profile') {
-            onNavigate?.('profile');
-            return;
-        }
-
-        // Return to the top of Home1
-        setActiveTab(item.label);
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
-    };
-
-
     const openRequestDetails = (requestId) => {
         setExpandedRequest((current) => current === requestId ? '' : requestId);
         requestsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -280,50 +268,43 @@ const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
 
     return (
         <div className="dashboard">
-            <div className="dashboard__status-bar" aria-hidden="true">
-                <span>8:00</span>
-                <div className="dashboard__status-icons">
-                    <Icon name="signal" />
-                    <Icon name="wifi" />
-                    <Icon name="battery" />
-                </div>
-            </div>
-
-            <header className="dashboard__header" ref={headerRef}>
-                <div className="dashboard__greeting">
-                    <div className="dashboard__greeting-copy">
-                        <h1>Hello, {fullName}!</h1>
-                        <p>{studentInformation}</p>
-                    </div>
-                    <button
-                        type="button"
-                        className="dashboard__avatar"
-                        aria-label="Log out"
-                        title="Log out"
-                        onClick={() => onLogout?.()}
-                    >
-                        {initials}
-                    </button>
-                </div>
-                <form className="dashboard__search" role="search" onSubmit={submitEquipmentSearch}>
-                    <button
-                        type="submit"
-                        className="dashboard__search-submit"
-                        aria-label="Search equipment"
-                    >
-                        <Icon name="search" />
-                    </button>
-                    <input
-                        type="search"
-                        aria-label="Browse equipment"
-                        placeholder="Browse equipment..."
-                        value={searchQuery}
-                        onChange={(event) => setSearchQuery(event.target.value)}
-                    />
-                </form>
-            </header>
+            <StudentStatusBar />
 
             <main className="dashboard__content">
+                <header className="dashboard__header" ref={headerRef}>
+                    <div className="dashboard__greeting">
+                        <div className="dashboard__greeting-copy">
+                            <h1>Hello, {fullName}!</h1>
+                            <p>{studentInformation}</p>
+                        </div>
+                        <button
+                            type="button"
+                            className="dashboard__avatar"
+                            aria-label="Open profile"
+                            title="View profile"
+                            onClick={() => onNavigate?.('profile')}
+                        >
+                            {initials}
+                        </button>
+                    </div>
+                    <form className="dashboard__search" role="search" onSubmit={submitEquipmentSearch}>
+                        <button
+                            type="submit"
+                            className="dashboard__search-submit"
+                            aria-label="Search equipment"
+                        >
+                            <Icon name="search" />
+                        </button>
+                        <input
+                            type="search"
+                            aria-label="Browse equipment"
+                            placeholder="Browse equipment..."
+                            value={searchQuery}
+                            onChange={(event) => setSearchQuery(event.target.value)}
+                        />
+                    </form>
+                </header>
+
                 <section className="dashboard__summary" aria-label="Borrowing summary">
                     <article className="dashboard__summary-card">
                         <div className="dashboard__card-heading">
@@ -381,7 +362,7 @@ const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
                             className="dashboard__text-action"
                             onClick={() => {
                                 setShowAllRequests((shown) => !shown);
-                                focusTarget(NAV_ITEMS[2]);
+                                onNavigate?.('requests');
                             }}
                         >
                             {showAllRequests ? 'Show latest' : 'View all'}
@@ -480,26 +461,51 @@ const Home1 = ({ user, onLogout, onNavigate, onSearchSubmit, token }) => {
                         </button>
                     </div>
 
-                    <p className="dashboard__empty-state">No recent notifications.</p>
+                    {notificationLoadState === 'loading' && (
+                        <p className="dashboard__empty-state" role="status">Loading notifications…</p>
+                    )}
+
+                    {notificationLoadState === 'error' && (
+                        <div className="dashboard__empty-state" role="alert">
+                            <p>{notificationErrorMessage}</p>
+                            {token && (
+                                <button
+                                    type="button"
+                                    className="dashboard__text-action"
+                                    onClick={() => fetchNotificationsRef.current?.()}
+                                >
+                                    Retry
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {notificationLoadState === 'success' && recentNotifications.length === 0 && (
+                        <p className="dashboard__empty-state">No recent notifications.</p>
+                    )}
+
+                    {notificationLoadState === 'success' && recentNotifications.map((notification) => (
+                        <article className="dashboard__notification-card" key={String(notification.notificationId)}>
+                            <div className="dashboard__notification-main">
+                                <div className="dashboard__notification-copy">
+                                    <h3>{notification.title}</h3>
+                                    <p>{notification.message}</p>
+                                </div>
+                                <span className="dashboard__badge">
+                                    {notification.isRead ? 'Read' : 'Unread'}
+                                </span>
+                            </div>
+                            <div className="dashboard__notification-footer">
+                                <time dateTime={notification.createdAt}>
+                                    {formatDateTime(notification.createdAt)}
+                                </time>
+                            </div>
+                        </article>
+                    ))}
                 </section>
             </main>
 
-            <nav className="dashboard__bottom-nav" aria-label="Dashboard navigation">
-                {NAV_ITEMS.map((item) => (
-                    <button
-                        type="button"
-                        key={item.label}
-                        className={`dashboard__nav-item${activeTab === item.label ? ' is-active' : ''}`}
-                        aria-current={activeTab === item.label ? 'page' : undefined}
-                        onClick={() => item.target === 'notifications'
-                            ? onNavigate?.('notifications')
-                            : focusTarget(item)}
-                    >
-                        <Icon name={item.icon} />
-                        <span>{item.label}</span>
-                    </button>
-                ))}
-            </nav>
+            <StudentBottomNav currentPage="home" onNavigate={onNavigate} className="dashboard__bottom-nav" />
         </div>
     );
 };

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import logo from '../../assets/logo.png';
 import Icon from '../../components/Icon';
 import { apiRequest, getApiErrorMessage, isPreviewMode } from '../../api';
@@ -10,6 +10,8 @@ import EquipmentManagement from './EquipmentManagement';
 import FeedbackManagement from './FeedbackManagement';
 import ReturnsConditionCheck from './ReturnsConditionCheck';
 import PenaltyManagement from './PenaltyManagement';
+import Reports from './Reports';
+import StaffAccountCreation from './StaffAccountCreation';
 import { getRequestStudentName, statusClassName } from '../../requestHelpers';
 
 const navigationItems = [
@@ -20,9 +22,8 @@ const navigationItems = [
     { label: 'Returns & Condition Check', icon: 'return', page: 'returns' },
     { label: 'Penalty Management', icon: 'penalty', page: 'penalties' },
     { label: 'Feedback', icon: 'feedback', page: 'feedback' },
-    { label: 'User Management', icon: 'users' },
-    { label: 'Reports', icon: 'reports' },
-    { label: 'Settings', icon: 'settings' },
+    { label: 'Create Staff Account', icon: 'users', page: 'staff-create' },
+    { label: 'Reports', icon: 'reports', page: 'reports' },
 ];
 const emptyList = [];
 
@@ -41,6 +42,28 @@ const AdminDashboard = ({ session, onLogout }) => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [currentPage, setCurrentPage] = useState('dashboard');
     const [selectedRequestId, setSelectedRequestId] = useState('');
+    const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+    const accountMenuRef = useRef(null);
+    const accountName = session.user?.fullName?.trim() || 'GearHub Admin';
+    const accountInitial = accountName.charAt(0).toUpperCase();
+
+    useEffect(() => {
+        if (!isAccountMenuOpen) return undefined;
+
+        const closeOnOutsideClick = (event) => {
+            if (!accountMenuRef.current?.contains(event.target)) setIsAccountMenuOpen(false);
+        };
+        const closeOnEscape = (event) => {
+            if (event.key === 'Escape') setIsAccountMenuOpen(false);
+        };
+
+        document.addEventListener('pointerdown', closeOnOutsideClick);
+        document.addEventListener('keydown', closeOnEscape);
+        return () => {
+            document.removeEventListener('pointerdown', closeOnOutsideClick);
+            document.removeEventListener('keydown', closeOnEscape);
+        };
+    }, [isAccountMenuOpen]);
 
     useEffect(() => {
         if (isPreviewMode) return undefined;
@@ -165,6 +188,8 @@ const AdminDashboard = ({ session, onLogout }) => {
         returns: 'Returns & Condition Check',
         penalties: 'Penalty Management',
         feedback: 'Feedback Management',
+        reports: 'Reports',
+        'staff-create': 'Create Staff Account',
     };
     const breadcrumb = breadcrumbByPage[currentPage] || 'Request Management';
 
@@ -280,12 +305,6 @@ const AdminDashboard = ({ session, onLogout }) => {
                         );
                     })}
                 </nav>
-                <div className="admin-sidebar-bottom">
-                    <button className="admin-nav-item" type="button" onClick={onLogout}>
-                        <Icon name="logout" size={18} />
-                        <span>Sign out</span>
-                    </button>
-                </div>
             </aside>
 
             <div className="admin-main">
@@ -303,18 +322,42 @@ const AdminDashboard = ({ session, onLogout }) => {
                         <div className="admin-breadcrumb">Admin <span aria-hidden="true">/</span> <strong>{breadcrumb}</strong></div>
                     </div>
                     <div className="admin-topbar-right">
-                        <button className="admin-notification-button" type="button" aria-label={`${pendingActions.length} pending notifications`}>
-                            <Icon name="bell" size={19} />
-                            {pendingActions.length > 0 && (
-                                <span className="admin-notification-count">{pendingActions.length}</span>
+                        <div className="admin-account" ref={accountMenuRef}>
+                            <button
+                                type="button"
+                                className="admin-profile admin-profile-trigger"
+                                aria-haspopup="menu"
+                                aria-expanded={isAccountMenuOpen}
+                                aria-label="Admin account menu"
+                                onClick={() => setIsAccountMenuOpen((isOpen) => !isOpen)}
+                            >
+                                <span className="admin-avatar" aria-hidden="true">{accountInitial}</span>
+                                <span className="admin-profile-copy">
+                                    <strong>{accountName}</strong>
+                                    <span>System administrator</span>
+                                </span>
+                                <Icon name="chevronDown" size={12} />
+                            </button>
+                            {isAccountMenuOpen && (
+                                <div className="admin-account-dropdown" role="menu" aria-label="Admin account options">
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => { setIsAccountMenuOpen(false); onLogout?.(); }}
+                                    >
+                                        <Icon name="switchAccount" size={14} />
+                                        <span>Switch Account</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => { setIsAccountMenuOpen(false); onLogout?.(); }}
+                                    >
+                                        <Icon name="logout" size={14} />
+                                        <span>Log Out</span>
+                                    </button>
+                                </div>
                             )}
-                        </button>
-                        <div className="admin-profile">
-                            <div className="admin-avatar" aria-hidden="true">A</div>
-                            <div className="admin-profile-copy">
-                                <strong>{session.user?.fullName || 'Administrator'}</strong>
-                                <span>System administrator</span>
-                            </div>
                         </div>
                     </div>
                 </header>
@@ -530,6 +573,8 @@ const AdminDashboard = ({ session, onLogout }) => {
                     ) : currentPage === 'returns' ? (
                         <ReturnsConditionCheck
                             equipment={equipment}
+                            loading={loading}
+                            loadError={error}
                             onReturnConfirmed={updateConfirmedReturn}
                             onRefreshRequests={reloadDashboardData}
                             requests={requests}
@@ -551,6 +596,20 @@ const AdminDashboard = ({ session, onLogout }) => {
                             requests={requests}
                             token={session.token}
                         />
+                    ) : currentPage === 'reports' ? (
+                        <Reports
+                            equipment={equipment}
+                            hasRequiredDatasets={[
+                                dashboardData?.requests,
+                                dashboardData?.equipment,
+                                dashboardData?.penalties,
+                            ].every(Array.isArray)}
+                            isLiveData={!isPreviewMode}
+                            penalties={penalties}
+                            requests={requests}
+                        />
+                    ) : currentPage === 'staff-create' ? (
+                        <StaffAccountCreation token={session.token} />
                     ) : (
                         <RequestDetails
                             equipment={equipment}

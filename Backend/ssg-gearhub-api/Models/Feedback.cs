@@ -23,7 +23,7 @@ namespace ssg_gearhub_api.Models
         [Range(1, 5)]
         public int EquipmentRating { get; set; }
 
-        [Column(TypeName = "text")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? Comments { get; set; }
 
         [Required]

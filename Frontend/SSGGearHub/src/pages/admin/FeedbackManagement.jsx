@@ -84,7 +84,6 @@ const FeedbackManagement = ({
     const [dateFrom, setDateFrom] = useState('');
     const [dateTo, setDateTo] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
-    const [adminNotes, setAdminNotes] = useState(firstFeedback?.adminNotes || '');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
@@ -132,16 +131,8 @@ const FeedbackManagement = ({
 
     const selectFeedback = (entry) => {
         setSelectedFeedbackId(entry.feedbackId);
-        setAdminNotes(entry.adminNotes || '');
         setError('');
         setNotice('');
-    };
-
-    const handleSaveNotes = () => {
-        if (!selectedFeedback) return;
-        onFeedbackUpdated({ ...selectedFeedback, adminNotes });
-        setNotice('Admin notes saved in this preview session.');
-        setError('');
     };
 
     const handleMarkReviewed = async () => {
@@ -164,7 +155,6 @@ const FeedbackManagement = ({
             const updatedFeedback = {
                 ...selectedFeedback,
                 ...reviewResult,
-                adminNotes: selectedFeedback.adminNotes || '',
             };
 
             onFeedbackUpdated(updatedFeedback);
@@ -302,7 +292,9 @@ const FeedbackManagement = ({
                                             <small>{entry.studentId}</small>
                                         </td>
                                         <td>{entry.equipmentName}</td>
-                                        <td>{entry.requestId || 'Not provided'}</td>
+                                        <td className="feedback-borrowing-id" title={entry.requestId || undefined}>
+                                            {entry.requestId || 'Not provided'}
+                                        </td>
                                         <td>
                                             <div className="feedback-rating-cell">
                                                 <StarRating value={entry.averageRating} />
@@ -406,16 +398,6 @@ const FeedbackManagement = ({
                                 <h3>Student comment</h3>
                                 <p>{selectedFeedback.comments || 'No comment was provided.'}</p>
                             </section>
-                            <label className="feedback-notes-field">
-                                <span>Admin notes</span>
-                                <textarea
-                                    onChange={(event) => setAdminNotes(event.target.value)}
-                                    placeholder={isPreviewMode ? 'Add notes...' : 'Admin notes are not supported by the API'}
-                                    readOnly={!isPreviewMode}
-                                    rows="3"
-                                    value={adminNotes}
-                                />
-                            </label>
                             <div className="feedback-detail-actions">
                                 <button
                                     className="feedback-review-button"
@@ -424,14 +406,6 @@ const FeedbackManagement = ({
                                     type="button"
                                 >
                                     {saving ? 'Saving…' : 'Mark as Reviewed'}
-                                </button>
-                                <button
-                                    className="feedback-save-button"
-                                    disabled={!isPreviewMode}
-                                    onClick={handleSaveNotes}
-                                    type="button"
-                                >
-                                    Save
                                 </button>
                             </div>
                         </>

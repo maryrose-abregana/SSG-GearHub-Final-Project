@@ -1,0 +1,39 @@
+.equipment-page .equipment-image-upload {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+}
+
+.equipment-page .equipment-image-upload .equipment-field input[type='file'] {
+    min-height: 42px;
+    padding: 7px;
+    cursor: pointer;
+}
+
+.equipment-page .equipment-image-preview {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px dashed #d7dde5;
+    border-radius: 7px;
+    background: #f8fafc;
+    color: #687381;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.equipment-page .equipment-image-preview img {
+    display: block;
+    width: min(100%, 220px);
+    height: 150px;
+    object-fit: contain;
+    border-radius: 5px;
+    background: #fff;
+}
+
+.equipment-page .equipment-image-upload :where(input, button):focus-visible {
+    outline: 2px solid #bd1e1e;
+    outline-offset: 2px;
+}

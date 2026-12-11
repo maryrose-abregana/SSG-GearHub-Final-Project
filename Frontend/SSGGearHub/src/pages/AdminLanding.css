@@ -1,0 +1,308 @@
+.admin-portal-landing {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #f8f9fb;
+  color: #252c37;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+}
+
+.admin-portal-header,
+.admin-portal-footer {
+  display: flex;
+  width: min(1240px, calc(100% - 64px));
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 auto;
+}
+
+.admin-portal-header {
+  min-height: 82px;
+  border-bottom: 1px solid #e6e8ec;
+}
+
+.admin-portal-wordmark {
+  color: #303743;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.admin-portal-wordmark span {
+  color: #b91c1c;
+  letter-spacing: 0.01em;
+}
+
+.admin-portal-main {
+  display: grid;
+  width: min(1160px, calc(100% - 64px));
+  flex: 1;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(38px, 7vw, 96px);
+  margin: 0 auto;
+  padding: 52px 0 58px;
+}
+
+.admin-portal-copy {
+  min-width: 0;
+}
+
+.admin-portal-eyebrow {
+  margin: 0 0 17px;
+  color: #a51d24;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.admin-portal-copy h1 {
+  max-width: 600px;
+  margin: 0;
+  color: #222a35;
+  font-size: clamp(42px, 5vw, 64px);
+  font-weight: 760;
+  letter-spacing: -0.06em;
+  line-height: 1.06;
+}
+
+.admin-portal-copy h1 span {
+  display: block;
+  color: #454d59;
+}
+
+.admin-portal-lead {
+  max-width: 550px;
+  margin: 22px 0 0;
+  color: #394456;
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+.admin-portal-description {
+  max-width: 510px;
+  margin: 12px 0 0;
+  color: #697486;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.admin-portal-login-button {
+  display: inline-flex;
+  min-width: 190px;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 28px;
+  padding: 0 20px;
+  border: 1px solid #b91c1c;
+  border-radius: 8px;
+  background: #b91c1c;
+  box-shadow: 0 8px 18px rgba(185, 28, 28, 0.15);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.admin-portal-login-button span {
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.admin-portal-login-button:hover {
+  transform: translateY(-1px);
+  background: #991b1b;
+}
+
+.admin-portal-login-button:focus-visible {
+  outline: 3px solid #e8a2a5;
+  outline-offset: 3px;
+}
+
+.admin-portal-access-note {
+  max-width: 470px;
+  margin: 13px 0 0;
+  color: #7a8492;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.admin-portal-visual {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+}
+
+.admin-portal-visual::before {
+  position: absolute;
+  z-index: -1;
+  width: min(90%, 550px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(185, 28, 28, 0.075), rgba(185, 28, 28, 0.02) 56%, transparent 73%);
+  content: "";
+}
+
+.admin-portal-logo-card {
+  width: 100%;
+  max-width: 570px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(35, 42, 54, 0.09);
+}
+
+.admin-portal-logo-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.admin-portal-caption {
+  display: flex;
+  width: min(100%, 570px);
+  align-items: center;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid #e6e8ec;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.admin-portal-caption-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border-radius: 8px;
+  background: #f9e6e7;
+  color: #a7191f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.admin-portal-caption div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-portal-caption strong {
+  color: #303a49;
+  font-size: 12px;
+}
+
+.admin-portal-caption div span {
+  color: #788292;
+  font-size: 11px;
+}
+
+.admin-portal-footer {
+  min-height: 52px;
+  border-top: 1px solid #e6e8ec;
+  color: #818a98;
+  font-size: 11px;
+}
+
+.admin-portal-footer span:first-child {
+  color: #5d6674;
+  font-weight: 700;
+}
+
+@media (max-width: 850px) {
+  .admin-portal-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: 30px;
+  }
+
+  .admin-portal-copy h1 {
+    font-size: clamp(40px, 6vw, 54px);
+  }
+
+  .admin-portal-visual {
+    padding: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-portal-header,
+  .admin-portal-footer,
+  .admin-portal-main {
+    width: calc(100% - 36px);
+  }
+
+  .admin-portal-header {
+    min-height: 68px;
+  }
+
+  .admin-portal-wordmark {
+    font-size: 17px;
+  }
+
+  .admin-portal-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    padding: 40px 0 34px;
+  }
+
+  .admin-portal-copy h1 {
+    font-size: clamp(40px, 10vw, 54px);
+  }
+
+  .admin-portal-lead {
+    margin-top: 17px;
+    font-size: 18px;
+  }
+
+  .admin-portal-description {
+    font-size: 14px;
+  }
+
+  .admin-portal-login-button {
+    width: 100%;
+    margin-top: 23px;
+  }
+
+  .admin-portal-visual {
+    padding: 0;
+  }
+
+  .admin-portal-logo-card {
+    border-radius: 13px;
+  }
+
+  .admin-portal-footer {
+    min-height: 48px;
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-portal-login-button {
+    transition: none;
+  }
+}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiRequest, isPreviewMode } from './api';
 
 import Landing from './pages/Landing';
+import AdminLanding from './pages/AdminLanding';
 import Login from './pages/student/Login';
 import Signup from './pages/student/Signup';
 import Home1 from './pages/student/Home1';
@@ -22,6 +23,24 @@ const studentTokenKey = 'gearhub_token';
 const studentUserKey = 'gearhub_user';
 const adminTokenKey = 'gearhub_admin_token';
 const adminUserKey = 'gearhub_admin_user';
+const publicPagePaths = {
+    landing: '/',
+    login: '/login',
+    signup: '/signup',
+    home: '/home',
+    browse: '/browse',
+    requests: '/my-requests',
+    notifications: '/notifications',
+    profile: '/profile',
+    'notification-preferences': '/notification-preferences',
+    'admin-portal': '/admin-portal',
+    'admin-login': '/admin-login',
+};
+
+const getPageFromPath = () => {
+    const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
+    return Object.entries(publicPagePaths).find(([, path]) => path === pathname)?.[0] || 'landing';
+};
 
 const clearStoredSession = (tokenKey, userKey) => {
     window.sessionStorage.removeItem(tokenKey);
@@ -34,7 +53,7 @@ const saveStoredSession = (tokenKey, userKey, session) => {
 };
 
 function App() {
-    const [currentPage, setCurrentPage] = useState('landing');
+    const [currentPage, setCurrentPage] = useState(getPageFromPath);
     const [navigationHistory, setNavigationHistory] = useState([]);
     const [selectedEquipment, setSelectedEquipment] = useState(null);
     const [browseInitialSearchQuery, setBrowseInitialSearchQuery] = useState('');
@@ -47,6 +66,16 @@ function App() {
 
     const [notice, setNotice] = useState('');
     const [isRestoringSession, setIsRestoringSession] = useState(true);
+
+    useEffect(() => {
+        const syncPageWithPath = () => {
+            const page = getPageFromPath();
+            setCurrentPage(page === 'landing' && session ? 'home' : page);
+            setNavigationHistory([]);
+        };
+        window.addEventListener('popstate', syncPageWithPath);
+        return () => window.removeEventListener('popstate', syncPageWithPath);
+    }, [session]);
 
     useEffect(() => {
         let isCurrent = true;
@@ -74,8 +103,39 @@ function App() {
             }
         };
 
+        const restoreAdminSession = async () => {
+            const adminResult = await restoreSession(
+                adminTokenKey,
+                adminUserKey,
+                ['Admin', 'SSGStaff'],
+                'admin',
+            );
+            if (!isCurrent) return true;
+
+            if (adminResult?.session) {
+                setAdminSession(adminResult.session);
+                setCurrentPage(adminResult.session.user.role === 'Admin' ? 'admin' : 'staff');
+                return true;
+            }
+            if (adminResult?.error || adminResult?.invalidRole) {
+                setCurrentPage('admin-login');
+                setNotice(adminResult.invalidRole
+                    ? 'The saved session does not have Admin or SSG Staff access. Please sign in again.'
+                    : adminResult.error?.status === 401
+                        ? 'Your saved session expired. Please sign in again.'
+                        : 'Your saved session could not be verified. Check your connection and sign in again.');
+                return true;
+            }
+            return false;
+        };
+
         const restore = async () => {
             try {
+                if (['admin-portal', 'admin-login'].includes(currentPage)) {
+                    await restoreAdminSession();
+                    return;
+                }
+
                 const studentResult = await restoreSession(
                     studentTokenKey,
                     studentUserKey,
@@ -86,7 +146,7 @@ function App() {
 
                 if (studentResult?.session) {
                     setSession(studentResult.session);
-                    setCurrentPage('home');
+                    if (currentPage === 'landing') setCurrentPage('home');
                     return;
                 }
                 if (studentResult?.error || studentResult?.invalidRole) {
@@ -99,25 +159,7 @@ function App() {
                     return;
                 }
 
-                const adminResult = await restoreSession(
-                    adminTokenKey,
-                    adminUserKey,
-                    ['Admin', 'SSGStaff'],
-                    'admin',
-                );
-                if (!isCurrent) return;
-
-                if (adminResult?.session) {
-                    setAdminSession(adminResult.session);
-                    setCurrentPage(adminResult.session.user.role === 'Admin' ? 'admin' : 'staff');
-                } else if (adminResult?.error || adminResult?.invalidRole) {
-                    setCurrentPage('admin-login');
-                    setNotice(adminResult.invalidRole
-                        ? 'The saved session does not have Admin or SSG Staff access. Please sign in again.'
-                        : adminResult.error?.status === 401
-                            ? 'Your saved session expired. Please sign in again.'
-                            : 'Your saved session could not be verified. Check your connection and sign in again.');
-                }
+                await restoreAdminSession();
             } finally {
                 if (isCurrent) setIsRestoringSession(false);
             }
@@ -159,6 +201,10 @@ function App() {
 
             setNavigationHistory((history) => history.slice(0, -1));
             setCurrentPage(previousPage);
+            const previousPath = publicPagePaths[previousPage];
+            if (previousPath && window.location.pathname !== previousPath) {
+                window.history.pushState({ page: previousPage }, '', previousPath);
+            }
             setNotice(message);
 
             window.scrollTo(0, 0);
@@ -167,6 +213,10 @@ function App() {
 
         setNavigationHistory((history) => [...history, currentPage]);
         setCurrentPage(page);
+        const targetPath = publicPagePaths[page];
+        if (targetPath && window.location.pathname !== targetPath) {
+            window.history.pushState({ page }, '', targetPath);
+        }
         setNotice(message);
 
         window.scrollTo(0, 0);
@@ -179,6 +229,7 @@ function App() {
         setBrowseInitialSearchQuery(normalizedQuery);
         setNavigationHistory((history) => [...history, currentPage]);
         setCurrentPage('browse');
+        window.history.pushState({ page: 'browse' }, '', publicPagePaths.browse);
         setNotice('');
         window.scrollTo(0, 0);
     };
@@ -200,6 +251,7 @@ function App() {
         if (!loginResponse?.token || loginResponse?.user?.role !== 'Student') {
             setSession(null);
             setCurrentPage('login');
+            window.history.pushState({ page: 'login' }, '', publicPagePaths.login);
             return;
         }
 
@@ -210,6 +262,7 @@ function App() {
         setNotice('');
         setNavigationHistory([]);
         setCurrentPage('home');
+        window.history.pushState({ page: 'home' }, '', publicPagePaths.home);
 
         window.scrollTo(0, 0);
     };
@@ -220,8 +273,15 @@ function App() {
         setNavigationHistory([]);
         setNotice('');
         setCurrentPage('login');
+        window.history.pushState({ page: 'login' }, '', publicPagePaths.login);
 
         window.scrollTo(0, 0);
+    };
+
+    const handleStudentProfileUpdated = (updatedUser) => {
+        if (!updatedUser) return;
+        setSession((current) => current ? { ...current, user: updatedUser } : current);
+        window.sessionStorage.setItem(studentUserKey, JSON.stringify(updatedUser));
     };
 
     const handleAdminLogin = (loginResponse) => {
@@ -253,12 +313,13 @@ function App() {
         setAdminSession(null);
         setNavigationHistory([]);
         setCurrentPage('admin-login');
+        window.history.replaceState({ page: 'admin-login' }, '', publicPagePaths['admin-login']);
 
         window.scrollTo(0, 0);
     };
 
     if (isRestoringSession) {
-        return <div className="App" role="status">Verifying saved session...</div>;
+        return <div className="session-restore-state" role="status" aria-live="polite">Verifying saved session…</div>;
     }
 
     const isStudentPortalPage = Boolean(session)
@@ -276,22 +337,11 @@ function App() {
         >
             {/* User landing page */}
             {currentPage === 'landing' && (
-                <>
-                    <Landing onNavigate={handleNavigate} />
+                <Landing onNavigate={handleNavigate} showAdminPortal />
+            )}
 
-                    <button
-                        type="button"
-                        onClick={() => handleNavigate('admin-login')}
-                        style={{
-                            display: 'block',
-                            margin: '16px auto',
-                            padding: '8px 16px',
-                            cursor: 'pointer',
-                        }}
-                    >
-                        Admin Portal
-                    </button>
-                </>
+            {currentPage === 'admin-portal' && (
+                <AdminLanding onNavigate={handleNavigate} />
             )}
 
             {/* User authentication */}
@@ -345,7 +395,7 @@ function App() {
             )}
 
             {currentPage === 'requests' && session && (
-                <MyRequest onNavigate={handleNavigate} token={session.token} notice={notice} />
+                <MyRequest onNavigate={handleNavigate} token={session.token} notice={notice} user={session.user} />
             )}
 
             {currentPage === 'requests' && !session && (
@@ -363,6 +413,8 @@ function App() {
             {currentPage === 'profile' && session && (
                 <Profile
                     user={session.user}
+                    token={session.token}
+                    onUserUpdated={handleStudentProfileUpdated}
                     onNavigate={handleNavigate}
                     onLogout={handleLogout}
                 />
