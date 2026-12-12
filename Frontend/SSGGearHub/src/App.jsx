@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { apiRequest, isPreviewMode } from './api';
+import { apiRequest, createPreviewAdminSession, isPreviewMode } from './api';
 
 import Landing from './pages/Landing';
 import Login from './pages/student/Login';
@@ -248,6 +248,15 @@ function App() {
         window.scrollTo(0, 0);
     };
 
+    const handleAdminPortal = () => {
+        if (isPreviewMode) {
+            handleAdminLogin(createPreviewAdminSession());
+            return;
+        }
+
+        handleNavigate('admin-login');
+    };
+
     const handleAdminLogout = () => {
         clearStoredSession(adminTokenKey, adminUserKey);
         setAdminSession(null);
@@ -281,7 +290,7 @@ function App() {
 
                     <button
                         type="button"
-                        onClick={() => handleNavigate('admin-login')}
+                        onClick={handleAdminPortal}
                         style={{
                             display: 'block',
                             margin: '16px auto',

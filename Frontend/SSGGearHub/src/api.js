@@ -1,5 +1,16 @@
 export const isPreviewMode = import.meta.env.DEV
-    && import.meta.env.VITE_DEMO_MODE === 'true';
+    && import.meta.env.VITE_DEMO_MODE !== 'false';
+
+export const createPreviewAdminSession = () => ({
+    token: null,
+    user: {
+        email: 'preview@gearhub.local',
+        fullName: 'Administrator',
+        role: 'Admin',
+    },
+    mode: 'preview',
+    rememberMe: false,
+});
 
 const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 

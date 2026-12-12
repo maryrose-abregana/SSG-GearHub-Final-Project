@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import logo from '../../assets/logo.png';
 import Icon from '../../components/Icon';
-import { getApiErrorMessage, isPreviewMode } from '../../api';
+import { createPreviewAdminSession, getApiErrorMessage, isPreviewMode } from '../../api';
 import { loginUser } from '../../services/authApi';
 
 const AdminLogin = ({ onLogin, sessionNotice }) => {
@@ -50,16 +50,7 @@ const AdminLogin = ({ onLogin, sessionNotice }) => {
         setSubmitting(true);
         try {
             await new Promise((resolve) => window.setTimeout(resolve, 300));
-            onLogin({
-                token: null,
-                user: {
-                    email: 'preview@gearhub.local',
-                    fullName: 'Administrator',
-                    role: 'Admin',
-                },
-                mode: 'preview',
-                rememberMe: false,
-            });
+            onLogin(createPreviewAdminSession());
         } finally {
             setSubmitting(false);
         }
@@ -83,7 +74,7 @@ const AdminLogin = ({ onLogin, sessionNotice }) => {
 
                 {isPreviewMode && (
                     <p className="admin-preview-note" role="status">
-                        Preview mode is enabled. Sign in uses real credentials; sample data is available only through the separate preview action.
+                        Preview mode is enabled. The Admin Portal button opens sample data without an API or credentials.
                     </p>
                 )}
 

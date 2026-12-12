@@ -16,7 +16,7 @@ Start the frontend from the repository root:
 npm run dev
 ```
 
-In development, Preview mode is enabled by default. Enter any non-empty admin email or ID and password to open the dashboard. Preview data is sample-only and is not saved. Request review, equipment release, equipment management, and feedback actions update the in-memory preview only.
+In development, Preview mode is enabled by default. Select **Admin Portal** on the landing page to open the dashboard without credentials or API calls. Preview data is sample-only and is not saved. Request review, equipment release, equipment management, and feedback actions update the in-memory preview only.
 
 ## Connect to the API
 
